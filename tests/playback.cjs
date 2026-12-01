@@ -60,7 +60,7 @@ const fs = require("node:fs");
   await page.click('#track-choices [data-track="tribe"]');
   await page.waitForTimeout(50);
   assert.equal(
-    await page.locator("#track-title").textContent(),
+    await page.locator("#track-title en-text").textContent(),
     "Can I Kick It?",
   );
   assert.equal(await page.locator("iframe").count(), 1);

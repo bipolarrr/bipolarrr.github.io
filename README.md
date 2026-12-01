@@ -1,6 +1,6 @@
 # Hip-Hop: From the Streets to the Mainstream
 
-대학교 「미국문화와사회」 수업을 위한 한국어 웹 프레젠테이션이다. 브롱크스의 공동체 문화부터 저항, 산업화, 인터넷 세대, 종교, 세계화까지 미국 사회와 힙합의 상호 영향을 설명한다.
+대학교 「미국문화와사회」 수업을 위한 영어 웹 프레젠테이션이다. 영어 문구 아래에 해당 글자 크기의 30%로 한국어 번역을 배치하며, 발표자 해설은 영어로 작성하였다. 브롱크스의 공동체 문화부터 저항, 산업화, 인터넷 세대, 종교, 세계화까지 미국 사회와 힙합의 상호 영향을 설명한다.
 
 ## 실행
 
@@ -40,7 +40,9 @@ npm start
 
 | 파일 | 역할 |
 |---|---|
-| `scripts/content.mjs` | 장면 본문, 보충 해설, 핵심 경로, 참고문헌 |
+| `scripts/content.mjs` | 장면 메타데이터, 핵심 경로, 참고문헌 |
+| `scripts/slides.mjs` | 영어 본문·발표자 해설과 한국어 보조문 |
+| `scripts/bilingual.mjs` | 영어·한국어 문구 및 곡·사진 마크업 |
 | `scripts/build.mjs` | 정적 HTML 생성, 사진 크레딧 반영, `_site` 패키징 |
 | `styles.css` | 시대별 디자인과 반응형 화면 |
 | `app.js` | 발표 조작, 음악 플레이어, Web Audio 리듬 예시 |
@@ -52,7 +54,7 @@ npm run build
 npm run check
 ```
 
-Node.js 20 이상에서 실행한다. `index.html`은 생성 결과이므로 본문 수정은 `scripts/content.mjs`에 반영한다. `core: true`인 장면이 핵심 발표에 포함된다. 출처 화면은 두 경로의 끝에 자동으로 추가된다. 일반 방문자의 브라우저는 서버·API·외부 폰트·프레임워크에 의존하지 않는다.
+Node.js 20 이상에서 실행한다. `index.html`은 생성 결과이므로 본문과 발표자 해설은 `scripts/slides.mjs`에서, 참고문헌과 장면 메타데이터는 `scripts/content.mjs`에서 수정한다. `core: true`인 장면이 핵심 발표에 포함된다. 출처 화면은 두 경로의 끝에 자동으로 추가된다. 일반 방문자의 브라우저는 서버·API·외부 폰트·프레임워크에 의존하지 않는다.
 
 ## GitHub Pages
 
@@ -76,8 +78,11 @@ Node.js 20 이상에서 실행한다. `index.html`은 생성 결과이므로 본
 # 별도 QA 환경에 Playwright를 설치한 경우
 NODE_PATH=/path/to/qa/node_modules BROWSER_PATH=/path/to/chromium node tests/browser.cjs
 NODE_PATH=/path/to/qa/node_modules BROWSER_PATH=/path/to/chromium node tests/playback.cjs
+NODE_PATH=/path/to/qa/node_modules BROWSER_PATH=/path/to/chromium node tests/bilingual.cjs
 ```
 
 브라우저 검증 결과와 스크린샷은 추적하지 않는 `test-results` 폴더에 저장한다. 외부 영상의 실제 재생 가능 여부는 강의실 네트워크와 권리자의 설정에 따라 달라질 수 있다.
+
+영문판 검증에서는 20개 화면의 영어·한국어 문구 339쌍을 확인하였다. 한국어 보조문이 영어 아래에 위치하고 글자 크기가 30%인지, 곡·도시·리듬 선택 후에도 두 언어가 유지되는지 검사하였다. 발표자 해설의 본문은 영어로 확인하였다.
 
 2026-12-01 검증에서는 1440×900, 1366×768, 1280×720, 390×844의 80개 화면에서 가로 넘침과 깨진 이미지를 확인하였으며 모두 통과하였다. 데스크톱에서는 긴 참고문헌을 제외한 모든 장면이 세로 넘침 없이 표시되었다. 키보드·전체화면·열람 모드, 외부 플레이어의 선택적 로딩과 제거, 오프라인 리듬 5종의 실제 오디오 신호, 하위 경로 로딩도 통과하였다. 20개 장면의 axe WCAG A·AA 자동 검사에서 위반이 검출되지 않았다. 한국어 문체·구조 검사를 수행하였으며 형태소 검사는 제외하였다.

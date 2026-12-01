@@ -1,0 +1,132 @@
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+
+(async () => {
+  const browser = await chromium.launch({
+    headless: true,
+    executablePath:
+      process.env.BROWSER_PATH || "/run/current-system/sw/bin/brave",
+    args: ["--no-sandbox", "--mute-audio"],
+  });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1440, height: 900 },
+      reducedMotion: "reduce",
+    });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.route("https://www.youtube.com/embed/**", (r) =>
+      r.fulfill({ contentType: "text/html", body: "<button>Play</button>" }),
+    );
+    await page.goto(process.env.TEST_URL || "http://127.0.0.1:4173");
+    await page.evaluate(() => document.fonts.ready);
+    assert.equal(await page.locator("html").getAttribute("lang"), "en");
+    const ids = await page
+      .locator(".scene")
+      .evaluateAll((nodes) => nodes.map((n) => n.id));
+    const report = [];
+    for (const id of ids) {
+      await page.evaluate((id) => (location.hash = id), id);
+      await page.waitForFunction(
+        (id) => document.querySelector(".scene.active")?.id === id,
+        id,
+      );
+      const result = await page
+        .locator(".scene.active .scene-body")
+        .evaluate((root) => {
+          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+          const untranslated = [];
+          while (walker.nextNode()) {
+            const n = walker.currentNode;
+            if (
+              /[가-힣]/.test(n.textContent) &&
+              !n.parentElement.closest("ko-text")
+            )
+              untranslated.push(n.textContent);
+          }
+          const pairs = [...root.querySelectorAll("ko-text")];
+          const bad = pairs
+            .filter((ko) => {
+              const en = ko.previousElementSibling;
+              if (en?.tagName !== "EN-TEXT") return true;
+              const ratio =
+                parseFloat(getComputedStyle(ko).fontSize) /
+                parseFloat(getComputedStyle(en).fontSize);
+              return (
+                Math.abs(ratio - 0.3) > 0.005 ||
+                ko.offsetTop < en.offsetTop + en.offsetHeight - 1
+              );
+            })
+            .map((n) => n.textContent);
+          return { pairs: pairs.length, untranslated, bad };
+        });
+      assert(result.pairs > 3, `${id}: missing translations`);
+      assert.deepEqual(
+        result.untranslated,
+        [],
+        `${id}: Korean in primary copy`,
+      );
+      assert.deepEqual(result.bad, [], `${id}: translation size or placement`);
+      report.push({ id, ...result });
+    }
+    await page.evaluate(() => (location.hash = "bronx"));
+    await page.click("#bronx h2");
+    assert.equal(
+      await page.locator("#track-title en-text").textContent(),
+      "Rapper’s Delight",
+    );
+    assert(await page.locator("#track-title ko-text").textContent());
+    assert(
+      !/[가-힣]/.test(
+        await page.locator("#track-reason en-text").textContent(),
+      ),
+    );
+    await page.click("#next");
+    await page.evaluate(() => (location.hash = "south"));
+    await page.click('[data-city="houston"]');
+    assert.equal(
+      await page.locator("#city-detail h3 en-text").textContent(),
+      "Houston",
+    );
+    assert.equal(
+      await page.locator("#city-detail h3 ko-text").textContent(),
+      "휴스턴",
+    );
+    await page.click("#notes-button");
+    const notes = await page.locator("#notes-content > p").allTextContents();
+    assert(
+      notes.length > 0 && notes.every((p) => !/[가-힣]/.test(p)),
+      "Spoken notes must be English",
+    );
+    await page.keyboard.press("Escape");
+    await page.click("#lab-button");
+    await page.click('[data-beat="trap"]');
+    assert(
+      (await page.locator("#beat-description en-text").textContent()).includes(
+        "140 BPM",
+      ),
+    );
+    assert(await page.locator("#beat-description ko-text").textContent());
+    assert.deepEqual(errors, []);
+    fs.mkdirSync("test-results", { recursive: true });
+    fs.writeFileSync(
+      "test-results/bilingual-report.json",
+      JSON.stringify(report, null, 2),
+    );
+    console.log(
+      JSON.stringify({
+        scenes: report.length,
+        translationPairs: report.reduce((n, r) => n + r.pairs, 0),
+        ratio: 0.3,
+        dynamicCopy: "passed",
+        englishNotes: "passed",
+      }),
+    );
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

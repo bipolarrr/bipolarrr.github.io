@@ -2,7 +2,7 @@
   "name": "hiphop-culture-america",
   "version": "1.0.0",
   "private": true,
-  "description": "Hip-Hop: From the Streets to the Mainstream — Korean classroom web presentation",
+  "description": "Hip-Hop: From the Streets to the Mainstream — English classroom presentation with Korean translations",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",

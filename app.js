@@ -2,6 +2,17 @@
   "use strict";
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+  function setBilingual(element, en, ko) {
+    const primary = document.createElement("en-text");
+    primary.lang = "en";
+    primary.textContent = en;
+    const secondary = document.createElement("ko-text");
+    secondary.lang = "ko";
+    secondary.textContent = ko;
+    const pair = document.createElement("bi-text");
+    pair.append(primary, secondary);
+    element.replaceChildren(pair);
+  }
   const scenes = $$(".scene");
   const main = $("#main");
   let current = 0,
@@ -15,70 +26,102 @@
       artist: "A Tribe Called Quest",
       year: "1990",
       video: "O3pyCGnZzYA",
-      why: "샘플 베이스와 여유 있는 랩, 청중과 주고받는 후렴을 듣는다. Jazz Rap 계열 아티스트의 예시이며, 이 곡의 모든 샘플이 재즈에서 유래한 것은 아니다.",
+      why: "Sampled bass, relaxed rap, and a call-and-response chorus. A jazz-rap artist’s track, though not every sample comes from jazz.",
+      titleKo: "나도 함께해도 될까?",
+      whyKo:
+        "샘플 베이스와 여유 있는 랩, 청중과 주고받는 후렴을 듣는다. Jazz Rap 계열 아티스트의 예시이며, 이 곡의 모든 샘플이 재즈에서 유래한 것은 아니다.",
     },
     migos: {
       title: "Bad and Boujee",
       artist: "Migos feat. Lil Uzi Vert",
       year: "2016",
       video: "S-sJp1FfG7Q",
-      why: "긴 저음, 촘촘한 하이햇과 하프타임 리듬의 대비가 두드러진다.",
+      why: "Long bass tones, rapid hi-hats, and a half-time feel create a strong rhythmic contrast.",
+      titleKo: "거칠고 호화로운",
+      whyKo: "긴 저음, 촘촘한 하이햇과 하프타임 리듬의 대비가 두드러진다.",
     },
     outkast: {
       title: "Ms. Jackson",
       artist: "OutKast",
       year: "2000",
       video: "MYxAiK6VnXw",
-      why: "멜로디 있는 후렴, 키보드와 비트의 혼합을 듣는다. 남부 힙합을 Crunk나 Trap 하나로 환원할 수 없음을 보여주는 사례이다.",
+      why: "A melodic chorus blends keyboards and beats. Southern hip-hop extends beyond crunk and trap.",
+      titleKo: "잭슨 부인",
+      whyKo:
+        "멜로디 있는 후렴, 키보드와 비트의 혼합을 듣는다. 남부 힙합을 Crunk나 Trap 하나로 환원할 수 없음을 보여주는 사례이다.",
     },
     delight: {
       title: "Rapper’s Delight",
       artist: "The Sugarhill Gang",
       year: "1979",
       video: "MyMta4RIrlg",
-      why: "디스코의 반복 베이스와 파티 랩의 호응 구조에 주목한다. Chic의 Good Times를 연주로 재현한 베이스는 샘플링과 재연주의 차이도 보여준다.",
+      why: "A repeating disco bass line supports the call and response of party rap. Replaying Chic’s “Good Times” illustrates the difference between sampling and re-recording.",
+      titleKo: "래퍼의 기쁨",
+      whyKo:
+        "디스코의 반복 베이스와 파티 랩의 호응 구조에 주목한다. Chic의 Good Times를 연주로 재현한 베이스는 샘플링과 재연주의 차이도 보여준다.",
     },
     message: {
       title: "The Message",
       artist: "Grandmaster Flash & The Furious Five",
       year: "1982",
       video: "PobrSpMwKk4",
-      why: "느긋하지만 지속적인 리듬 위에 도시 생활의 압박을 서술한다. 가사의 일상 묘사와 파티 랩의 차이를 비교한다.",
+      why: "A relaxed but persistent rhythm carries a narrative of urban pressure, shifting the focus from party rap to everyday life.",
+      titleKo: "메시지",
+      whyKo:
+        "느긋하지만 지속적인 리듬 위에 도시 생활의 압박을 서술한다. 가사의 일상 묘사와 파티 랩의 차이를 비교한다.",
     },
     gfunk: {
       title: "Nuthin’ but a ‘G’ Thang",
       artist: "Dr. Dre feat. Snoop Doggy Dogg",
-      year: "1992 음반 / 1993 싱글",
+      year: "1992 album / 1993 single",
       video: "8GliyDgAGQI",
-      why: "펑크에서 유래한 베이스, 높은 음역의 신시사이저, 느긋한 보컬의 그루브가 어우러진다.",
+      why: "Funk-derived bass, high synthesizer lines, and relaxed vocals create the groove.",
+      titleKo: "갱스터의 방식",
+      whyKo:
+        "펑크에서 유래한 베이스, 높은 음역의 신시사이저, 느긋한 보컬의 그루브가 어우러진다.",
+      yearKo: "1992 음반 / 1993 싱글",
     },
     alright: {
       title: "Alright",
       artist: "Kendrick Lamar",
       year: "2015",
       video: "Z-48u_uWMHY",
-      why: "개인의 불안과 공동체의 희망이 공존한다. 음악 자체의 주제와 실제 시위에서 후렴이 사용된 사례를 구분한다.",
+      why: "Personal anxiety and collective hope coexist. The song’s themes and the use of its chorus at real protests are related but distinct.",
+      titleKo: "괜찮아",
+      whyKo:
+        "개인의 불안과 공동체의 희망이 공존한다. 음악 자체의 주제와 실제 시위에서 후렴이 사용된 사례를 구분한다.",
     },
     peep: {
       title: "Star Shopping",
       artist: "Lil Peep",
-      year: "2015 최초 공개",
+      year: "First released in 2015",
       video: "m8QQR-wQA0I",
-      why: "반복되는 기타와 억제된 비트, 개인의 취약함을 표현하는 보컬을 비교한다. 연결된 공식 업로드는 후대의 재발매 자료이다.",
+      why: "A repeating guitar figure and restrained beat support a vulnerable vocal. The official upload is a later reissue.",
+      titleKo: "별을 바라보며",
+      whyKo:
+        "반복되는 기타와 억제된 비트, 개인의 취약함을 표현하는 보컬을 비교한다. 연결된 공식 업로드는 후대의 재발매 자료이다.",
+      yearKo: "2015 최초 공개",
     },
     lucid: {
       title: "Lucid Dreams",
       artist: "Juice WRLD",
-      year: "2017 온라인 공개 / 2018 싱글",
+      year: "2017 online / 2018 single",
       video: "mzB1VGEGcSU",
-      why: "기타 중심의 반복과 노래하는 랩이 상실감을 전달한다. 멜로디 중심 표현과 Trap 리듬의 공존을 듣는다.",
+      why: "Guitar loops and melodic rap convey loss, bringing sung expression together with trap rhythms.",
+      titleKo: "자각몽",
+      whyKo:
+        "기타 중심의 반복과 노래하는 랩이 상실감을 전달한다. 멜로디 중심 표현과 Trap 리듬의 공존을 듣는다.",
+      yearKo: "2017 온라인 공개 / 2018 싱글",
     },
     jesus: {
       title: "Jesus Walks",
       artist: "Kanye West",
       year: "2004",
       video: "1fpkdSfPzio",
-      why: "합창의 질감과 행진하는 듯한 리듬, 신앙적 호소에 주목한다. 종교와 세속적인 성공이 같은 음악 안에서 공존한다.",
+      why: "Choir textures, a marching rhythm, and an appeal to faith bring religion and worldly success into the same song.",
+      titleKo: "예수는 함께 걷는다",
+      whyKo:
+        "합창의 질감과 행진하는 듯한 리듬, 신앙적 호소에 주목한다. 종교와 세속적인 성공이 같은 음악 안에서 공존한다.",
     },
   };
   let selectedTrack;
@@ -92,29 +135,38 @@
       name: "Old School",
       bpm: 110,
       description:
+        "110 BPM · Steady kick and snare, with a repeating short bass line: a simple pattern for dancing and call and response.",
+      descriptionKo:
         "110 BPM · 규칙적인 킥과 스네어, 짧은 베이스의 반복. 춤과 관객의 응답을 위한 단순한 반복을 강조한 예시.",
     },
     boombap: {
       name: "Boom Bap",
       bpm: 90,
-      description: "90 BPM · 킥과 스네어의 대비, 약간 뒤로 밀린 하이햇.",
+      description:
+        "90 BPM · Contrasting kick and snare, with slightly delayed hi-hats.",
+      descriptionKo: "90 BPM · 킥과 스네어의 대비, 약간 뒤로 밀린 하이햇.",
     },
     gfunk: {
       name: "G-Funk",
       bpm: 92,
       description:
+        "92 BPM · A relaxed rhythm, funk-inspired bass, and high synth lines. One example, not a fixed pattern for an entire region.",
+      descriptionKo:
         "92 BPM · 느긋한 리듬, 펑크를 연상시키는 베이스와 높은 신시사이저. 지역 전체를 대표하는 고정 패턴은 아니다.",
     },
     trap: {
       name: "Trap",
       bpm: 140,
       description:
+        "140 BPM (70 in half-time) · Long 808-style bass, rapid hi-hats, and widely spaced snares.",
+      descriptionKo:
         "140 BPM (하프타임 감각 70) · 긴 808 계열 저음과 빠른 하이햇, 드문 스네어의 대비.",
     },
     emo: {
       name: "Emo Rap",
       bpm: 80,
-      description: "80 BPM · 반복되는 화음 아르페지오와 절제된 리듬.",
+      description: "80 BPM · Repeated chord arpeggios and a restrained rhythm.",
+      descriptionKo: "80 BPM · 반복되는 화음 아르페지오와 절제된 리듬.",
     },
   };
   let selectedBeat = "oldschool",
@@ -147,7 +199,8 @@
       position = list.indexOf(s);
     $("#page-number").textContent =
       position < 0 ? "＋" : String(position + 1).padStart(2, "0");
-    $("#page-total").textContent = position < 0 ? "보충" : `/ ${list.length}`;
+    $("#page-total").textContent =
+      position < 0 ? "APPENDIX" : `/ ${list.length}`;
     $("#page-era").textContent = s.dataset.era;
     $("#progress-bar").style.width =
       `${position < 0 ? ((current + 1) / scenes.length) * 100 : ((position + 1) / list.length) * 100}%`;
@@ -172,13 +225,10 @@
     );
     $("#notes-button").disabled = !$(".reading-notes", s);
     const hasTrack = Boolean($("[data-track]", s));
-    $("#next").textContent =
-      !reading && !listening && hasTrack ? "음악 감상" : "다음";
-    $("#next").setAttribute(
-      "aria-label",
-      !reading && !listening && hasTrack
-        ? "아래의 음악 플레이어로 이동"
-        : "다음 장면",
+    setBilingual(
+      $("#next"),
+      !reading && !listening && hasTrack ? "Listen" : "Next",
+      !reading && !listening && hasTrack ? "음악 감상" : "다음",
     );
     if (listening) $("#page-era").textContent = `${s.dataset.era} · LISTEN`;
   }
@@ -294,7 +344,11 @@
     reading = value;
     document.body.classList.toggle("is-reading", reading);
     document.body.classList.toggle("is-deck", !reading);
-    $("#mode-button").textContent = reading ? "발표 모드" : "열람 모드";
+    setBilingual(
+      $("#mode-button"),
+      reading ? "Present" : "Read",
+      reading ? "발표" : "열람",
+    );
     $("#mode-button").setAttribute("aria-pressed", String(reading));
     observer?.disconnect();
     if (reading) {
@@ -334,9 +388,11 @@
     closeDialogs();
     stopBeat();
     selectedTrack = t;
-    $("#track-title").textContent = t.title;
-    $("#track-meta").textContent = `${t.artist} · ${t.year}`;
-    $("#track-reason").textContent = t.why;
+    setBilingual($("#track-title"), t.title, t.titleKo);
+    if (t.yearKo)
+      setBilingual($("#track-meta"), `${t.artist} · ${t.year}`, t.yearKo);
+    else $("#track-meta").textContent = `${t.artist} · ${t.year}`;
+    setBilingual($("#track-reason"), t.why, t.whyKo);
     $("#official-track").href = `https://www.youtube.com/watch?v=${t.video}`;
     const trackIds = [
       ...new Set(
@@ -348,7 +404,7 @@
         const button = document.createElement("button");
         button.type = "button";
         button.dataset.track = trackId;
-        button.textContent = tracks[trackId].title;
+        setBilingual(button, tracks[trackId].title, tracks[trackId].titleKo);
         button.setAttribute("aria-pressed", String(trackId === id));
         return button;
       }),
@@ -376,7 +432,7 @@
     if (/^https?:$/.test(location.protocol))
       url.searchParams.set("origin", location.origin);
     frame.src = url.href;
-    frame.title = `${selectedTrack.artist} — ${selectedTrack.title} 공식 영상`;
+    frame.title = `${selectedTrack.artist} — ${selectedTrack.title} official video`;
     frame.allow = "encrypted-media; fullscreen; picture-in-picture";
     frame.referrerPolicy = "strict-origin-when-cross-origin";
     frame.allowFullscreen = true;
@@ -399,7 +455,11 @@
     $$(".lab-tabs button").forEach((b) =>
       b.setAttribute("aria-pressed", String(b.dataset.beat === selectedBeat)),
     );
-    $("#beat-description").textContent = beats[selectedBeat].description;
+    setBilingual(
+      $("#beat-description"),
+      beats[selectedBeat].description,
+      beats[selectedBeat].descriptionKo,
+    );
     $("#beat-bpm").textContent = `${beats[selectedBeat].bpm} BPM`;
   }
   function tone(
@@ -513,7 +573,7 @@
       playing = true;
       step = 0;
       beatEpoch = audioContext.currentTime + 0.06;
-      $("#play-beat").textContent = "리듬 정지";
+      setBilingual($("#play-beat"), "Stop", "정지");
       const duration = 60 / beats[selectedBeat].bpm / 4;
       const schedule = () => {
         while (
@@ -531,7 +591,7 @@
           audioContext.currentTime > beatEpoch + 64 * duration + 0.5
         ) {
           stopBeat();
-          status("리듬 예시 재생 완료");
+          status("Rhythm example finished");
         }
       };
       schedule();
@@ -559,7 +619,7 @@
       old.close().catch(() => {});
     }
     $$(".sequencer i").forEach((el) => el.classList.remove("on"));
-    $("#play-beat").textContent = "리듬 재생";
+    setBilingual($("#play-beat"), "Play rhythm", "리듬 재생");
   }
 
   document.addEventListener("click", (e) => {
@@ -614,32 +674,44 @@
       const cities = {
         ny: [
           "New York",
-          "브레이크, 샘플과 라임의 초기 실험.\nBoom Bap과 Jazz Rap의 중요한 중심.",
+          "뉴욕",
+          "Early experiments in breaks, samples, and rhyme.\nA major center for boom bap and jazz rap.",
+          "브레이크, 샘플과 라임의 초기 실험. 붐뱁과 재즈 랩의 중요한 중심.",
         ],
         la: [
           "Los Angeles",
-          "Gangsta Rap과 G-Funk.\n펑크 베이스와 신시사이저의 그루브.",
+          "로스앤젤레스",
+          "Gangsta rap and G-funk.\nFunk bass and synthesizer grooves.",
+          "갱스터 랩과 지펑크. 펑크 베이스와 신시사이저의 그루브.",
         ],
         houston: [
           "Houston",
-          "DJ Screw의 Chopped and Screwed.\n재생 속도를 낮추고 구간을 반복하는 제작.",
+          "휴스턴",
+          "DJ Screw’s chopped and screwed style.\nSlowed playback and repeated passages.",
+          "DJ Screw의 촙드 앤 스크루드. 재생 속도를 낮추고 구간을 반복하는 제작.",
         ],
         memphis: [
           "Memphis",
-          "Three 6 Mafia 등 지역의 어두운 전자음과\n반복적 패턴. 이후의 Trap과도 연결.",
+          "멤피스",
+          "Dark electronic textures and repeating patterns.\nThree 6 Mafia and connections to later trap.",
+          "Three 6 Mafia 등 지역의 어두운 전자음과 반복적 패턴. 이후의 트랩과도 연결.",
         ],
         orleans: [
           "New Orleans",
-          "Bounce의 빠른 리듬과 관객의 응답.\nNo Limit·Cash Money의 지역 레이블.",
+          "뉴올리언스",
+          "Bounce rhythms and audience response.\nLocal labels: No Limit and Cash Money.",
+          "바운스의 빠른 리듬과 관객의 응답. No Limit·Cash Money의 지역 레이블.",
         ],
         atlanta: [
           "Atlanta",
-          "OutKast의 장르 혼합, Lil Jon의 Crunk,\nT.I.·Jeezy·Gucci Mane의 초기 Trap.",
+          "애틀랜타",
+          "OutKast’s genre blending · Lil Jon’s Crunk\nEarly Trap: T.I., Jeezy, Gucci Mane",
+          "OutKast의 장르 혼합 · Lil Jon의 크렁크 · T.I., Jeezy, Gucci Mane의 초기 트랩.",
         ],
       };
-      const [name, desc] = cities[b.dataset.city];
-      $("#city-detail h3").textContent = name;
-      $("#city-detail p").textContent = desc;
+      const [name, nameKo, desc, descKo] = cities[b.dataset.city];
+      setBilingual($("#city-detail h3"), name, nameKo);
+      setBilingual($("#city-detail p"), desc, descKo);
       $$(".map-cities button").forEach((el) => {
         el.classList.toggle("active", el === b);
         el.setAttribute("aria-pressed", String(el === b));
@@ -701,9 +773,11 @@
     });
   });
   document.addEventListener("fullscreenchange", () => {
-    $("#fullscreen-button").textContent = document.fullscreenElement
-      ? "전체화면 해제"
-      : "전체화면";
+    setBilingual(
+      $("#fullscreen-button"),
+      document.fullscreenElement ? "Exit fullscreen" : "Fullscreen",
+      document.fullscreenElement ? "전체화면 해제" : "전체화면",
+    );
   });
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;

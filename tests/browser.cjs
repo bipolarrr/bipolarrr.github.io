@@ -69,6 +69,11 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
         `${id} overflows horizontally at ${viewport.width}`,
       );
       assert.equal(metrics.broken.length, 0, `${id}: broken images`);
+      if (viewport.width >= 1000 && id !== "sources")
+        assert(
+          !metrics.vertical,
+          `${id} overflows the presentation viewport at ${viewport.width}`,
+        );
       results.layouts.push({ width: viewport.width, id, ...metrics });
       if (
         (viewport.width === 1440 &&
@@ -145,7 +150,10 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
   );
   await page.keyboard.press("ArrowRight");
   await page.click('[data-city="houston"]');
-  assert.equal(await page.locator("#city-detail h3").textContent(), "Houston");
+  assert.equal(
+    await page.locator("#city-detail h3 en-text").textContent(),
+    "Houston",
+  );
   await page.keyboard.press("m");
   await page.click('#contents-dialog [data-goto="mainstream"]');
   await page.click('[data-track="migos"]');
@@ -224,7 +232,7 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
     await p.click(`[data-beat="${beat}"]`);
     await p.click("#play-beat");
     await p.waitForTimeout(180);
-    assert.equal(await p.locator("#play-beat").textContent(), "리듬 정지");
+    assert.equal(await p.locator("#play-beat en-text").textContent(), "Stop");
     assert(
       await p.evaluate(() => window.__contexts.at(-1).state === "running"),
     );
