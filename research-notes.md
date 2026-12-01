@@ -84,8 +84,8 @@
 
 - 자료: The Pulitzer Prizes 공식 수상자 기록.
 - 링크: https://www.pulitzer.org/winners/kendrick-lamar
-- 확인: 2018년 음악 부문 수상작은 Kendrick Lamar의 DAMN.이다. 음반 발매일은 2017-04-14이다.
-- 발표 문구: “2018년 DAMN.의 Pulitzer 수상은 힙합에 대한 제도적 예술 인정의 사례이다.”
+- 확인: 2018년 음악 부문 수상작은 Kendrick Lamar의 D\*\*\*.이다. 음반 발매일은 2017-04-14이다.
+- 발표 문구: “2018년 D\*\*\*.의 Pulitzer 수상은 힙합에 대한 제도적 예술 인정의 사례이다.”
 - 한계: 「Alright」나 To Pimp a Butterfly의 수상으로 표기하지 않는다. 수상 사실을 모든 계층의 동등한 문화적 인정으로 일반화하지 않는다.
 
 ## 종교와 정체성

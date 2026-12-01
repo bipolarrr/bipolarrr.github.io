@@ -247,12 +247,12 @@ export const sources = [
   [
     "pulitzer",
     "The Pulitzer Prizes",
-    "DAMN., by Kendrick Lamar",
+    "D***., by Kendrick Lamar",
     "2018",
     "https://www.pulitzer.org/winners/kendrick-lamar",
     "The 2017 album received the 2018 Pulitzer Prize for Music.",
     "2017년 음반의 2018년 음악 부문 수상.",
-    "켄드릭 라마의 〈DAMN.〉",
+    "켄드릭 라마의 〈D***.〉",
     "",
   ],
   [
