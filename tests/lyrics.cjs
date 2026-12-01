@@ -1,33 +1,50 @@
 const { chromium } = require("playwright");
-const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const vm = require("node:vm");
+const assert = require("node:assert/strict"),
+  fs = require("node:fs"),
+  vm = require("node:vm");
 const catalog = { window: {} };
 vm.runInNewContext(fs.readFileSync("music-excerpts.js", "utf8"), catalog);
 const data = catalog.window.PRESENTATION_LYRICS;
+const expected = {
+  tribe: ["O3pyCGnZzYA", 0, 30],
+  migos: ["S-sJp1FfG7Q", 14, 44],
+  outkast: ["MYxAiK6VnXw", 29, 59],
+  delight: ["MyMta4RIrlg", 13, 43],
+  message: ["PobrSpMwKk4", 62, 92],
+  gfunk: ["i4B5VcoaS9s", 64, 94],
+  alright: ["Z-48u_uWMHY", 174, 204],
+  peep: ["m8QQR-wQA0I", 23, 53],
+  lucid: ["mzB1VGEGcSU", 21, 51],
+  jesus: ["1fpkdSfPzio", 17, 47],
+};
 assert.equal(Object.keys(data).length, 10);
 for (const [id, item] of Object.entries(data)) {
-  assert.equal(item.end - item.start, 20, `${id}: duration`);
-  assert(
-    item.cues.every(
-      (c) => c.start >= item.start && c.end <= item.end && c.end > c.start,
-    ),
-  );
-  const quote = item.cues
-    .filter((c) => c.kind === "lyric")
-    .map((c) => c.en)
-    .join(" ");
-  assert(quote.split(/\s+/).length <= 10, `${id}: brief quotation`);
-  assert(item.cues.every((c) => c.en && c.ko));
+  assert.deepEqual([item.video, item.start, item.end], expected[id]);
+  assert(item.cues.length > 1);
+  item.cues.forEach((c, i) => {
+    assert(
+      c.start < item.end &&
+        c.end > item.start &&
+        c.end > c.start &&
+        c.start >= 0,
+    );
+    assert(c.kind === "lyric" && c.en && c.ko && c.timing);
+    if (i)
+      assert(
+        c.start >= item.cues[i - 1].end,
+        `${id}: disjoint chronological cues`,
+      );
+  });
 }
 const sdk = `window.players=[];window.YT={Player:class {
  constructor(frame,options){this.time=Number(new URL(frame.src).searchParams.get("start"))||0;this.seek=this.time;this.state=2;this.events=options.events;this.frame=frame;this.destroyed=false;window.players.push(this);setTimeout(()=>this.events.onReady({target:this}),0);}
- getCurrentTime(){return this.time;} getPlayerState(){return this.state;}
+ getCurrentTime(){this.sampled=true;return this.time;} getPlayerState(){return this.state;}
  seekTo(t){this.time=t;this.seek=t;} pauseVideo(){this.state=2;this.pauses=(this.pauses||0)+1;}
  playVideo(){this.state=1;this.events.onStateChange({data:1});}
  destroy(){this.destroyed=true;this.frame.remove();}
 }};window.onYouTubeIframeAPIReady();`;
 (async () => {
+  fs.mkdirSync("test-results", { recursive: true });
   const browser = await chromium.launch({
     headless: true,
     executablePath:
@@ -39,7 +56,8 @@ const sdk = `window.players=[];window.YT={Player:class {
       viewport: { width: 1440, height: 900 },
       reducedMotion: "reduce",
     });
-    const errors = [];
+    const errors = [],
+      report = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.route("https://www.youtube.com/embed/**", (r) =>
       r.fulfill({ contentType: "text/html", body: "<button>Video</button>" }),
@@ -47,138 +65,277 @@ const sdk = `window.players=[];window.YT={Player:class {
     await page.route("https://www.youtube.com/iframe_api", (r) =>
       r.fulfill({ contentType: "text/javascript", body: sdk }),
     );
-    await page.goto("http://127.0.0.1:4173/#resistance");
-    await page.click('[data-track="message"]');
-    await page.waitForFunction(
-      () => window.players?.length === 1 && window.players[0].seek === 62,
-    );
-    const src = new URL(
-      await page.locator("#player-slot iframe").getAttribute("src"),
-    );
-    assert.equal(src.searchParams.get("start"), "62");
-    assert.equal(src.searchParams.get("end"), "82");
-    assert.equal(await page.locator(".lyric-line").count(), 3);
+    await page.goto("http://127.0.0.1:4173/");
+    const lines = page.locator("#lyrics-lines .lyric-line"),
+      active = page.locator(".lyric-line[aria-current]");
+    const open = async (id) => {
+      const scene = await page.evaluate((id) => {
+        const scene = document
+          .querySelector(`.scene [data-track="${id}"]`)
+          .closest(".scene");
+        location.hash = scene.id;
+        return scene.id;
+      }, id);
+      await page.waitForFunction(
+        (scene) => document.querySelector(".scene.active")?.id === scene,
+        scene,
+      );
+      const before = await page.evaluate(() => window.players?.length || 0);
+      if (
+        await page.locator(`#track-choices [data-track="${id}"]`).isVisible()
+      ) {
+        await page.click(`#track-choices [data-track="${id}"]`);
+      } else if (
+        await page.locator(`#${scene} [data-track="${id}"]`).isVisible()
+      ) {
+        await page.click(`#${scene} [data-track="${id}"]`);
+      } else {
+        await page.click("#presentation-tools summary");
+        await page.click("#notes-button");
+        await page.click(`#notes-content [data-track="${id}"]`);
+      }
+      await page.waitForFunction(
+        (before) =>
+          window.players?.length > before && window.players.at(-1).sampled,
+        before,
+      );
+    };
     const setTime = async (time, state = 1) => {
       await page.evaluate(
         ({ time, state }) => {
           const p = window.players.at(-1);
           p.time = time;
           p.state = state;
+          p.sampled = false;
         },
         { time, state },
       );
-      await page.waitForTimeout(160);
+      await page.waitForFunction(() => window.players.at(-1).sampled);
     };
-    await setTime(65);
-    assert.equal(
-      await page.locator(".lyric-line[aria-current] .lyric-kind").textContent(),
-      "LYRIC EXCERPT · 가사 인용",
-    );
-    const mainScroll = await page.locator("main").evaluate((x) => x.scrollTop);
-    await setTime(72);
-    assert.equal(
-      await page.locator(".lyric-line[aria-current]").getAttribute("data-cue"),
-      "2",
-    );
-    await setTime(65, 2); // paused backwards seek must resync
-    assert.equal(
-      await page.locator(".lyric-line[aria-current]").getAttribute("data-cue"),
-      "1",
-    );
-    assert.equal(
-      await page.locator("main").evaluate((x) => x.scrollTop),
-      mainScroll,
-      "lyric scroll must not move scene",
-    );
-    const pair = await page
-      .locator(".lyric-line:not(.is-commentary)")
-      .evaluate((e) => {
-        const en = e.querySelector("en-text"),
-          ko = e.querySelector("ko-text");
-        return {
-          en: parseFloat(getComputedStyle(en).fontSize),
-          ko: parseFloat(getComputedStyle(ko).fontSize),
-          ef: getComputedStyle(en).fontFamily,
-          kf: getComputedStyle(ko).fontFamily,
-        };
+    for (const [id, item] of Object.entries(data)) {
+      await open(id);
+      const src = new URL(
+        await page.locator("#player-slot iframe").getAttribute("src"),
+      );
+      assert.equal(src.pathname, `/embed/${item.video}`);
+      assert.equal(Number(src.searchParams.get("start")), item.start);
+      assert.equal(Number(src.searchParams.get("end")), item.end);
+      assert.match(
+        await page.locator("#excerpt-range").textContent(),
+        / · 30 s$/,
+      );
+      assert.equal(
+        await lines.count(),
+        item.cues.length,
+        `${id}: no stale rows`,
+      );
+      assert.equal(
+        await page
+          .locator(
+            "#track-reason, #lyrics-credit, #excerpt-source, .educational-use, .lyric-kind, .is-commentary",
+          )
+          .count(),
+        0,
+      );
+      assert.equal(
+        await page.locator("#lyrics-pane p, #lyrics-pane a").count(),
+        0,
+      );
+      assert(
+        await page.evaluate(() =>
+          window.players.slice(0, -1).every((p) => p.destroyed),
+        ),
+      );
+      const top = await page.locator("main").evaluate((e) => e.scrollTop);
+      for (const [i, cue] of item.cues.entries()) {
+        await setTime(Math.max(item.start, cue.start) + 0.01);
+        assert.equal(
+          await active.getAttribute("data-cue"),
+          String(i),
+          `${id}: cue ${i}`,
+        );
+        assert.equal(
+          await lines.nth(i).locator("ko-text").textContent(),
+          cue.ko,
+        );
+        assert(await lines.nth(i).isVisible());
+        const en = await lines.nth(i).locator("en-text").textContent();
+        assert(
+          !/\b(?:fuck\w*|shit\w*|bitch\w*|nigg(?:a|as|er|ers))\b/i.test(en),
+        );
+        if (id === "alright" && cue.en.startsWith("-,"))
+          assert(en.startsWith("-,"));
+      }
+      let end = item.start;
+      for (const cue of [...item.cues, { start: item.end, end: item.end }]) {
+        if (cue.start > end) {
+          await setTime((end + cue.start) / 2, 2);
+          assert.equal(await active.count(), 0);
+          assert.equal(
+            await lines.first().isVisible(),
+            false,
+            `${id}: blank gap`,
+          );
+        }
+        end = cue.end;
+      }
+      await setTime(Math.max(item.start, item.cues[0].start) + 0.01, 2);
+      assert.equal(
+        await active.getAttribute("data-cue"),
+        "0",
+        `${id}: paused backward seek`,
+      );
+      await lines.first().click();
+      assert.equal(
+        await page.evaluate(() => window.players.at(-1).seek),
+        Math.max(item.start, item.cues[0].start),
+      );
+      await page.keyboard.press("ArrowDown");
+      assert.equal(
+        await page.locator("main").evaluate((e) => e.scrollTop),
+        top,
+        "lyrics must not scroll scene",
+      );
+      await setTime(item.end + 0.1);
+      assert.equal(
+        await page.evaluate(() => window.players.at(-1).state),
+        2,
+        `${id}: stop at end`,
+      );
+      assert.equal(await lines.first().isVisible(), false);
+      await page.click("#replay-excerpt");
+      assert.equal(
+        await page.evaluate(() => window.players.at(-1).seek),
+        item.start,
+      );
+      assert.equal(
+        await page.locator("#lyrics-scroll").evaluate((e) => e.scrollTop),
+        0,
+        `${id}: reset scroll`,
+      );
+      if (item.start) {
+        await setTime(0);
+        assert.equal(
+          await page.evaluate(() => window.players.at(-1).seek),
+          item.start,
+        );
+      }
+      report.push({
+        id,
+        video: item.video,
+        start: item.start,
+        end: item.end,
+        cues: item.cues.length,
       });
-    assert(Math.abs(pair.ko / pair.en - 0.9) < 0.01);
-    assert.equal(pair.ef, pair.kf);
-    await page.locator('.lyric-line[data-cue="1"]').click();
-    assert.equal(await page.evaluate(() => window.players.at(-1).seek), 64.64);
-    await page.keyboard.press("ArrowDown");
+    }
+    await open("migos");
+    await page
+      .locator("#lyrics-scroll")
+      .dispatchEvent("wheel", { deltaY: -100 });
+    await page.locator("#lyrics-scroll").evaluate((e) => (e.scrollTop = 0));
+    await setTime(data.migos.cues.at(-2).start + 0.1);
     assert.equal(
-      await page.locator(".scene.active").getAttribute("id"),
-      "resistance",
+      await page.locator("#lyrics-scroll").evaluate((e) => e.scrollTop),
+      0,
     );
-    await setTime(82.1);
-    assert.equal(
-      await page.evaluate(() => window.players.at(-1).state),
-      2,
-      "clip stops at end",
+    await page.waitForFunction(
+      () => document.querySelector("#lyrics-scroll").scrollTop > 0,
+      null,
+      { timeout: 6000 },
     );
     await page.click("#replay-excerpt");
-    assert.equal(await page.evaluate(() => window.players.at(-1).seek), 62);
-    await setTime(10);
     assert.equal(
-      await page.evaluate(() => window.players.at(-1).seek),
-      62,
-      "outside seek returns to excerpt",
+      await page.locator("#lyrics-scroll").evaluate((e) => e.scrollTop),
+      0,
     );
-    await page.screenshot({ path: "test-results/lyrics-desktop.png" });
-    await page.click("#next");
-    assert.equal(await page.locator("#player-slot iframe").count(), 0);
-    assert(await page.evaluate(() => window.players.every((p) => p.destroyed)));
-    assert.equal(await page.locator(".lyric-line").count(), 0);
-    // Synthetic, original fixture: rendering, masking, empty cues, and no HTML injection.
+    for (const [id, video] of [
+      ["migos", "wrong-video"],
+      ["missing", "missing"],
+    ]) {
+      assert.equal(
+        await page.evaluate(
+          ([id, video]) => window.PresentationLyrics.load(id, video),
+          [id, video],
+        ),
+        false,
+      );
+      assert.equal(await lines.count(), 0);
+    }
+    // Original fixture: masks, clipped boundaries, empty text, and HTML escaping.
     await page.evaluate(() => {
       window.PRESENTATION_LYRICS.tribe = {
         video: "O3pyCGnZzYA",
         start: 100,
-        end: 120,
-        source: "https://www.youtube.com/watch?v=O3pyCGnZzYA",
+        end: 137,
         cues: [
           {
-            start: 100,
+            start: 98,
+            end: 99,
+            kind: "lyric",
+            en: "Outside before",
+            ko: "구간 앞",
+          },
+          {
+            start: 99,
             end: 103,
-            en: "An invented test phrase",
-            ko: "시험 문구",
+            kind: "lyric",
+            en: "First fixture",
+            ko: "첫 시험 문구",
           },
           {
             start: 103,
             end: 106,
+            kind: "lyric",
             en: "Fuck this fictional test",
             ko: "씨발 시험",
           },
-          { start: 106, end: 110, en: "", ko: "" },
+          { start: 106, end: 110, kind: "lyric", en: "", ko: "" },
           {
             start: 110,
-            end: 120,
+            end: 140,
+            kind: "lyric",
             en: "<img src=x onerror=alert(1)>",
             ko: "안전한 문자",
           },
+          {
+            start: 140,
+            end: 145,
+            kind: "lyric",
+            en: "Outside after",
+            ko: "구간 뒤",
+          },
         ],
       };
-      location.hash = "industry";
     });
-    await page.click('[data-track="tribe"]');
-    await page.waitForFunction(() => window.players.at(-1).seek === 100);
-    assert(
-      (await page.locator("#lyrics-lines").textContent()).includes("F***"),
+    await open("tribe");
+    assert.match(
+      await page.locator("#excerpt-range").textContent(),
+      / · 37 s$/,
     );
-    assert(
-      !(await page.locator("#lyrics-lines").textContent()).includes("Fuck"),
+    assert.deepEqual(await lines.locator("en-text").allTextContents(), [
+      "First fixture",
+      "F*** this fictional test",
+      "<img src=x onerror=alert(1)>",
+    ]);
+    assert.equal(
+      await lines.nth(1).locator("ko-text").textContent(),
+      "씨* 시험",
     );
     assert.equal(await page.locator("#lyrics-lines img").count(), 0);
-    await setTime(107);
-    assert.equal(await page.locator(".lyric-line[aria-current]").count(), 0);
+    await lines.first().click();
+    assert.equal(await page.evaluate(() => window.players.at(-1).seek), 100);
+    await setTime(108);
+    assert.equal(await lines.first().isVisible(), false);
     await setTime(111);
-    assert.equal(
-      await page.locator(".lyric-line[aria-current]").getAttribute("data-cue"),
-      "3",
-    );
-    await page.evaluate(() => (location.hash = "resistance"));
-    await page.click('[data-track="message"]');
+    assert.equal(await active.getAttribute("data-cue"), "2");
+    await setTime(137.1);
+    assert.equal(await active.count(), 0);
+    await page.click("#next");
+    assert.equal(await page.locator("#player-slot iframe").count(), 0);
+    assert.equal(await lines.count(), 0);
+    assert(await page.evaluate(() => window.players.every((p) => p.destroyed)));
+    await open("message");
+    await setTime(data.message.cues[2].start + 0.1);
     for (const viewport of [
       { width: 1440, height: 900 },
       { width: 1366, height: 768 },
@@ -197,11 +354,34 @@ const sdk = `window.players=[];window.YT={Player:class {
           metrics.h <= metrics.available + 2,
           JSON.stringify({ viewport, ...metrics }),
         );
+      const pair = await active.evaluate((e) => {
+        const en = e.querySelector("en-text"),
+          ko = e.querySelector("ko-text");
+        return {
+          en: parseFloat(getComputedStyle(en).fontSize),
+          ko: parseFloat(getComputedStyle(ko).fontSize),
+          ef: getComputedStyle(en).fontFamily,
+          kf: getComputedStyle(ko).fontFamily,
+          above: ko.offsetTop >= en.offsetTop + en.offsetHeight - 1,
+        };
+      });
+      assert(pair.en >= 22 && pair.ko >= 19 && pair.ko < pair.en && pair.above);
+      assert.equal(pair.ef, pair.kf);
+      await page.screenshot({
+        path: `test-results/lyrics-${viewport.width}.png`,
+      });
     }
-    await page.screenshot({ path: "test-results/lyrics-mobile.png" });
     assert.deepEqual(errors, []);
+    fs.writeFileSync(
+      "test-results/lyrics-report.json",
+      JSON.stringify(
+        { mode: "mock API; not audio verification", tracks: report },
+        null,
+        2,
+      ),
+    );
     console.log(
-      "10 bounded excerpts; synchronization, seek, pause, replay, cleanup, masking, typography and responsive lyric UI passed.",
+      "10 tracks passed: every cue, bounds, gaps, seeks, replay, switching, cleanup, masks, manual follow, responsive bilingual layout (mock API).",
     );
   } finally {
     await browser.close();

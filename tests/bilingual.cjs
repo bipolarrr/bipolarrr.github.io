@@ -81,11 +81,15 @@ const fs = require("node:fs");
       "Rapper’s Delight",
     );
     assert(await page.locator("#track-title ko-text").textContent());
-    assert(
-      !/[가-힣]/.test(
-        await page.locator("#track-reason en-text").textContent(),
-      ),
+    assert.equal(await page.locator("#track-reason").count(), 0);
+    const lyricPairs = await page.locator(".lyric-line").evaluateAll((rows) =>
+      rows.map((row) => ({
+        en: row.querySelector("en-text")?.textContent,
+        ko: row.querySelector("ko-text")?.textContent,
+      })),
     );
+    assert(lyricPairs.length > 0);
+    assert(lyricPairs.every(({ en, ko }) => en && ko && !/[가-힣]/.test(en)));
     await page.click("#next");
     await page.evaluate(() => (location.hash = "south"));
     await page.click('[data-city="houston"]');
@@ -97,6 +101,7 @@ const fs = require("node:fs");
       await page.locator("#city-detail h3 ko-text").textContent(),
       "휴스턴",
     );
+    await page.locator("#presentation-tools summary").click();
     await page.click("#notes-button");
     const notes = await page.locator("#notes-content > p").allTextContents();
     assert(
@@ -104,6 +109,7 @@ const fs = require("node:fs");
       "Spoken notes must be English",
     );
     await page.keyboard.press("Escape");
+    await page.locator("#presentation-tools summary").click();
     await page.click("#lab-button");
     await page.click('[data-beat="trap"]');
     assert(

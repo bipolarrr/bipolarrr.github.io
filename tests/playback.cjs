@@ -110,6 +110,7 @@ const fs = require("node:fs");
       "resistance",
     );
   }
+  await page.locator("#presentation-tools summary").click();
   await page.click("#mode-button");
   await page.locator('#bronx [data-track="delight"]').click();
   assert.equal(
@@ -118,6 +119,7 @@ const fs = require("node:fs");
       .evaluate((p) => p.previousElementSibling.id),
     "bronx",
   );
+  await page.locator("#presentation-tools summary").click();
   await page.click("#mode-button");
   assert(await page.locator("#listening-panel").isHidden());
   assert.equal(await page.locator("iframe").count(), 0);

@@ -27,7 +27,9 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
   const ids = await page
     .locator(".scene")
     .evaluateAll((els) => els.map((e) => e.id));
-  assert.equal(ids.length, 20);
+  assert.equal(ids.length, 33);
+  assert.equal(await page.locator(".site-header").count(), 0);
+  assert.equal(await page.locator("main").evaluate(el => el.getBoundingClientRect().top), 0);
   assert.equal(await page.locator(".scene.active").getAttribute("id"), "intro");
   assert.equal(await page.locator("iframe").count(), 0);
   assert(
@@ -35,6 +37,8 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
     "Unexpected remote asset on startup",
   );
   for (const viewport of [
+    { width: 1920, height: 1080 },
+    { width: 1600, height: 900 },
     { width: 1440, height: 900 },
     { width: 1366, height: 768 },
     { width: 1280, height: 720 },
@@ -49,10 +53,19 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
         (id) => document.querySelector(".scene.active")?.id === id,
         id,
       );
-      const metrics = await page.evaluate(() => {
+      const metrics = await page.evaluate(async () => {
         const s = document.querySelector(".scene.active"),
           m = document.querySelector("main");
+        const pictures = [...s.querySelectorAll(".ex-photo img")];
+        await Promise.all(pictures.map(async img => {
+          img.loading = "eager";
+          await img.decode();
+        }));
         return {
+          distorted: pictures.filter(img => {
+            const r = img.getBoundingClientRect();
+            return Math.abs((r.width / r.height) / (img.naturalWidth / img.naturalHeight) - 1) > .01;
+          }).map(img => img.src),
           horizontal:
             Math.max(document.documentElement.scrollWidth, m.scrollWidth) >
             innerWidth + 1,
@@ -69,6 +82,7 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
         `${id} overflows horizontally at ${viewport.width}`,
       );
       assert.equal(metrics.broken.length, 0, `${id}: broken images`);
+      assert.deepEqual(metrics.distorted, [], `${id}: photo aspect ratio at ${viewport.width}`);
       if (viewport.width >= 1000 && id !== "sources")
         assert(
           !metrics.vertical,
@@ -125,7 +139,7 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
     await page.locator(".scene.active").getAttribute("id"),
     "fair-use",
   );
-  assert.equal(await page.locator("#page-total").textContent(), "/ 20");
+  assert.equal(await page.locator("#page-total").textContent(), "/ 33");
   await page.keyboard.press("m");
   await page.selectOption("#route-select", "core");
   await page.route("https://www.youtube.com/embed/**", (r) =>
@@ -176,20 +190,24 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
   results.functional.push(
     "Navigation, all/core routes, notes, dialogs, city map, lazy embed and media cleanup",
   );
+  await page.locator("#presentation-tools summary").click();
   await page.click("#mode-button");
   assert(
     await page
       .locator("body")
       .evaluate((el) => el.classList.contains("is-reading")),
   );
-  assert.equal(await page.locator(".scene:visible").count(), 20);
+  assert.equal(await page.locator(".scene:visible").count(), 33);
   await page.locator("#culture .reading-notes summary").click();
   assert(await page.locator("#culture .notes-copy").isVisible());
+  await page.locator("#presentation-tools summary").click();
   await page.click("#mode-button");
   assert.equal(await page.locator(".scene:visible").count(), 1);
+  await page.locator("#presentation-tools summary").click();
   await page.click("#fullscreen-button");
   await page.waitForTimeout(100);
   assert(await page.evaluate(() => Boolean(document.fullscreenElement)));
+  await page.locator("#presentation-tools summary").click();
   await page.click("#fullscreen-button");
   results.functional.push(
     "Reading mode, expanded notes, fullscreen entry and exit",
@@ -227,6 +245,7 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
   const p = await offline.newPage();
   p.on("pageerror", (e) => errors.push(e.message));
   await p.goto("file://" + path.resolve("index.html"));
+  await p.locator("#presentation-tools summary").click();
   await p.click("#lab-button");
   for (const beat of ["oldschool", "boombap", "gfunk", "trap", "emo"]) {
     await p.click(`[data-beat="${beat}"]`);

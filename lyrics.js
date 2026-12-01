@@ -3,13 +3,11 @@
   const pane = document.querySelector("#lyrics-pane");
   const scroll = document.querySelector("#lyrics-scroll");
   const list = document.querySelector("#lyrics-lines");
-  const fallback = document.querySelector("#track-reason");
-  const credit = document.querySelector("#lyrics-credit");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let cues = [],
     rows = [],
     active = -1,
-    offset = 0,
+    range = null,
     seek = null,
     resumeAt = 0;
 
@@ -20,7 +18,7 @@
         (word) => word[0] + "*".repeat(word.length - 1),
       )
       .replace(
-        /(?:씨발|시발|씨팔|시팔|개새끼|새끼|좆|지랄|병신|보지|자지)/g,
+        /(?:씨발|시발|씨팔|시팔|개새끼|새끼|좆|지랄|병신|(?<![가-힣])(?:보지|자지))/g,
         (word) => word[0] + "*".repeat(Math.max(1, word.length - 1)),
       );
   }
@@ -29,15 +27,13 @@
     cues = [];
     rows = [];
     active = -1;
-    offset = 0;
+    range = null;
     seek = null;
     resumeAt = 0;
     list.replaceChildren();
-    credit.textContent = "";
-    scroll.scrollTop = 0;
+    scroll.scrollTo({ top: 0, behavior: "instant" });
     scroll.hidden = true;
-    fallback.hidden = false;
-    credit.hidden = true;
+    showGap(true);
     pane.classList.remove("has-lyrics");
   }
 
@@ -45,17 +41,30 @@
     reset();
     const data = window.PRESENTATION_LYRICS?.[id];
     // Never apply timings for one recording to another video.
-    if (!data || data.video !== video || !Array.isArray(data.cues))
+    if (
+      !data ||
+      data.video !== video ||
+      !Array.isArray(data.cues) ||
+      !Number.isFinite(data.start) ||
+      !Number.isFinite(data.end) ||
+      data.end <= data.start
+    )
       return false;
-    offset = Number.isFinite(data.offset) ? data.offset : 0;
+    range = { start: data.start, end: data.end };
     cues = data.cues
       .filter(
         (cue) =>
+          cue.kind === "lyric" &&
           Number.isFinite(cue.start) &&
           cue.start >= 0 &&
+          Number.isFinite(cue.end) &&
+          cue.end > cue.start &&
+          cue.start < range.end &&
+          cue.end > range.start &&
           typeof cue.en === "string" &&
-          (cue.end == null ||
-            (Number.isFinite(cue.end) && cue.end > cue.start)),
+          cue.en.trim() &&
+          typeof cue.ko === "string" &&
+          cue.ko.trim(),
       )
       .map((cue) => ({ ...cue, en: mask(cue.en), ko: mask(cue.ko) }))
       .sort((a, b) => a.start - b.start);
@@ -66,11 +75,6 @@
     seek = seekTo;
     rows = cues.map((cue, index) => {
       const row = document.createElement("li");
-      if (!cue.en.trim() && !cue.ko.trim()) {
-        row.className = "lyric-gap";
-        row.setAttribute("aria-hidden", "true");
-        return row;
-      }
       const button = document.createElement("button");
       button.type = "button";
       button.className = "lyric-line";
@@ -81,29 +85,37 @@
       en.textContent = cue.en;
       ko.lang = "ko";
       ko.textContent = cue.ko;
-      const label = document.createElement("span");
-      label.className = "lyric-kind";
-      label.textContent =
-        cue.kind === "commentary"
-          ? "COMMENTARY · 해설"
-          : "LYRIC EXCERPT · 가사 인용";
-      button.classList.toggle("is-commentary", cue.kind === "commentary");
-      button.append(label, en);
+      button.append(en);
       if (cue.ko) button.append(ko);
       button.addEventListener("click", () => {
         resumeAt = 0;
-        seek?.(Math.max(0, cue.start + offset));
+        seek?.(Math.max(range.start, cue.start));
       });
       row.append(button);
       return row;
     });
     list.replaceChildren(...rows);
-    credit.textContent = data.credit || "";
-    credit.hidden = !data.credit;
-    fallback.hidden = true;
     scroll.hidden = false;
     pane.classList.add("has-lyrics");
     return true;
+  }
+
+  function showGap(empty) {
+    scroll.classList.toggle("is-gap", empty);
+    list.inert = empty;
+    list.setAttribute("aria-hidden", String(empty));
+  }
+
+  function restart() {
+    active = -1;
+    resumeAt = 0;
+    rows.forEach((row) => {
+      row.firstElementChild?.removeAttribute("aria-current");
+      row.firstElementChild?.classList.remove("is-past");
+    });
+    showGap(true);
+    if (range) update(range.start);
+    scroll.scrollTo({ top: 0, behavior: "instant" });
   }
 
   function center(index) {
@@ -124,7 +136,7 @@
 
   function update(seconds) {
     if (!Number.isFinite(seconds) || !cues.length) return;
-    const time = seconds - offset;
+    const time = seconds;
     let low = 0,
       high = cues.length - 1,
       index = -1;
@@ -137,10 +149,10 @@
     }
     if (
       index >= 0 &&
-      ((cues[index].end != null && time >= cues[index].end) ||
-        !cues[index].en.trim())
+      (time >= cues[index].end || time < range.start || time >= range.end)
     )
       index = -1;
+    showGap(index < 0);
     if (index === active) {
       if (resumeAt && performance.now() >= resumeAt) {
         resumeAt = 0;
@@ -165,6 +177,7 @@
   scroll.addEventListener("wheel", suspendFollow, { passive: true });
   scroll.addEventListener("touchstart", suspendFollow, { passive: true });
   scroll.addEventListener("keydown", (event) => {
+    if (event.key === " " && event.target.closest("button")) return;
     if (
       [
         "ArrowUp",
@@ -175,9 +188,30 @@
         "End",
         " ",
       ].includes(event.key)
-    )
+    ) {
+      // Own the scroll animation so replay can cancel it immediately.
+      event.preventDefault();
       suspendFollow();
+      const page = scroll.clientHeight * 0.8;
+      const top =
+        event.key === "Home"
+          ? 0
+          : event.key === "End"
+            ? scroll.scrollHeight
+            : scroll.scrollTop +
+              {
+                ArrowUp: -48,
+                ArrowDown: 48,
+                PageUp: -page,
+                PageDown: page,
+                " ": event.shiftKey ? -page : page,
+              }[event.key];
+      scroll.scrollTo({
+        top,
+        behavior: reducedMotion.matches ? "instant" : "smooth",
+      });
+    }
   });
   window.addEventListener("resize", () => center(active));
-  window.PresentationLyrics = { load, reset, update };
+  window.PresentationLyrics = { load, reset, restart, update };
 })();

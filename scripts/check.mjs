@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 const html = await readFile("index.html", "utf8");
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
 assert.equal(ids.length, new Set(ids).size, "Duplicate HTML ids");
-assert.equal(scenes.length, 19, "Expected 19 content scenes plus bibliography");
+assert.equal(scenes.length, 32, "Expected 32 content scenes plus bibliography");
 assert.equal(
   scenes.filter((s) => s.core).length,
   17,

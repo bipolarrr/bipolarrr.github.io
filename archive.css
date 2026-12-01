@@ -1,0 +1,137 @@
+button[data-exhibit],
+.record-entry button[data-album] {
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid currentColor;
+  text-align: start;
+  line-height: 1.3;
+}
+
+body.is-reading:has(#exhibit-dialog[open]) {
+  overflow: hidden;
+}
+
+#exhibit-dialog {
+  --exhibit-padding: clamp(1rem, 3.5vw, 2.5rem);
+  width: min(1100px, calc(100% - 24px));
+  max-height: calc(100svh - 24px);
+  padding: 0;
+  overscroll-behavior: contain;
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+#exhibit-dialog .exhibit-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.65rem var(--exhibit-padding);
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+
+#exhibit-dialog .exhibit-header p,
+#exhibit-dialog .exhibit-header button {
+  font-size: 16px;
+}
+
+#exhibit-dialog .exhibit-header .eyebrow {
+  color: var(--muted);
+}
+
+#exhibit-title {
+  margin: 1rem var(--exhibit-padding);
+}
+
+#exhibit-content {
+  padding: 0 var(--exhibit-padding) var(--exhibit-padding);
+}
+
+#exhibit-dialog ko-text {
+  font-size: clamp(14px, 0.85em, 18px);
+}
+
+.exhibit-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.exhibit-object {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  background: #fff5;
+}
+
+.exhibit-object > * + * {
+  margin-top: 0.65rem;
+}
+
+#exhibit-content figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 24rem;
+  object-fit: contain;
+  background: #deded8;
+}
+
+#exhibit-content h3,
+.exhibit-title {
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+
+#exhibit-content figcaption,
+.exhibit-caption {
+  margin-top: 0.65rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+#exhibit-content a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.exhibit-source,
+.exhibit-links {
+  line-height: 1.5;
+}
+
+.record-entry .album-player:has(iframe) {
+  margin-top: 0.75rem;
+  min-width: 0;
+}
+
+.record-entry .album-player iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+
+@media (min-width: 42rem) {
+  .exhibit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 62rem) {
+  .exhibit-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media print {
+  button[data-exhibit],
+  button[data-album],
+  .album-player {
+    display: none;
+  }
+}

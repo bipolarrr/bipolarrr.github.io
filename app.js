@@ -15,70 +15,56 @@
   }
   const scenes = $$(".scene");
   const main = $("#main");
+  const exhibitDialog = $("#exhibit-dialog");
+  const exhibitContent = $("#exhibit-content");
   let current = 0,
     reading = false,
     route = "core",
     observer;
   let returnFocus = null;
+  let exhibitTrigger = null;
   const tracks = {
     tribe: {
       title: "Can I Kick It?",
       artist: "A Tribe Called Quest",
       year: "1990",
       video: "O3pyCGnZzYA",
-      why: "Sampled bass, relaxed rap, and a call-and-response chorus. A jazz-rap artist’s track, though not every sample comes from jazz.",
       titleKo: "나도 함께해도 될까?",
-      whyKo:
-        "샘플 베이스와 여유 있는 랩, 청중과 주고받는 후렴을 듣는다. Jazz Rap 계열 아티스트의 예시이며, 이 곡의 모든 샘플이 재즈에서 유래한 것은 아니다.",
     },
     migos: {
       title: "Bad and Boujee",
       artist: "Migos feat. Lil Uzi Vert",
       year: "2016",
       video: "S-sJp1FfG7Q",
-      why: "Long bass tones, rapid hi-hats, and a half-time feel create a strong rhythmic contrast.",
       titleKo: "거칠고 호화로운",
-      whyKo: "긴 저음, 촘촘한 하이햇과 하프타임 리듬의 대비가 두드러진다.",
     },
     outkast: {
       title: "Ms. Jackson",
       artist: "OutKast",
       year: "2000",
       video: "MYxAiK6VnXw",
-      why: "A melodic chorus blends keyboards and beats. Southern hip-hop extends beyond crunk and trap.",
       titleKo: "잭슨 부인",
-      whyKo:
-        "멜로디 있는 후렴, 키보드와 비트의 혼합을 듣는다. 남부 힙합을 Crunk나 Trap 하나로 환원할 수 없음을 보여주는 사례이다.",
     },
     delight: {
       title: "Rapper’s Delight",
       artist: "The Sugarhill Gang",
       year: "1979",
       video: "MyMta4RIrlg",
-      why: "A repeating disco bass line supports the call and response of party rap. Replaying Chic’s “Good Times” illustrates the difference between sampling and re-recording.",
       titleKo: "래퍼의 기쁨",
-      whyKo:
-        "디스코의 반복 베이스와 파티 랩의 호응 구조에 주목한다. Chic의 Good Times를 연주로 재현한 베이스는 샘플링과 재연주의 차이도 보여준다.",
     },
     message: {
       title: "The Message",
       artist: "Grandmaster Flash & The Furious Five",
       year: "1982",
       video: "PobrSpMwKk4",
-      why: "A relaxed but persistent rhythm carries a narrative of urban pressure, shifting the focus from party rap to everyday life.",
       titleKo: "메시지",
-      whyKo:
-        "느긋하지만 지속적인 리듬 위에 도시 생활의 압박을 서술한다. 가사의 일상 묘사와 파티 랩의 차이를 비교한다.",
     },
     gfunk: {
       title: "Nuthin’ but a ‘G’ Thang",
       artist: "Dr. Dre feat. Snoop Doggy Dogg",
       year: "1992 album / 1993 single",
       video: "i4B5VcoaS9s",
-      why: "Funk-derived bass, high synthesizer lines, and relaxed vocals create the groove.",
       titleKo: "갱스터의 방식",
-      whyKo:
-        "펑크에서 유래한 베이스, 높은 음역의 신시사이저, 느긋한 보컬의 그루브가 어우러진다.",
       yearKo: "1992 음반 / 1993 싱글",
     },
     alright: {
@@ -86,20 +72,14 @@
       artist: "Kendrick Lamar",
       year: "2015",
       video: "Z-48u_uWMHY",
-      why: "Personal anxiety and collective hope coexist. The song’s themes and the use of its chorus at real protests are related but distinct.",
       titleKo: "괜찮아",
-      whyKo:
-        "개인의 불안과 공동체의 희망이 공존한다. 음악 자체의 주제와 실제 시위에서 후렴이 사용된 사례를 구분한다.",
     },
     peep: {
       title: "Star Shopping",
       artist: "Lil Peep",
       year: "First released in 2015",
       video: "m8QQR-wQA0I",
-      why: "A repeating guitar figure and restrained beat support a vulnerable vocal. The official upload is a later reissue.",
       titleKo: "별을 바라보며",
-      whyKo:
-        "반복되는 기타와 억제된 비트, 개인의 취약함을 표현하는 보컬을 비교한다. 연결된 공식 업로드는 후대의 재발매 자료이다.",
       yearKo: "2015 최초 공개",
     },
     lucid: {
@@ -107,10 +87,7 @@
       artist: "Juice WRLD",
       year: "2017 online / 2018 single",
       video: "mzB1VGEGcSU",
-      why: "Guitar loops and melodic rap convey loss, bringing sung expression together with trap rhythms.",
       titleKo: "자각몽",
-      whyKo:
-        "기타 중심의 반복과 노래하는 랩이 상실감을 전달한다. 멜로디 중심 표현과 Trap 리듬의 공존을 듣는다.",
       yearKo: "2017 온라인 공개 / 2018 싱글",
     },
     jesus: {
@@ -118,10 +95,7 @@
       artist: "Kanye West",
       year: "2004",
       video: "1fpkdSfPzio",
-      why: "Choir textures, a marching rhythm, and an appeal to faith bring religion and worldly success into the same song.",
       titleKo: "예수는 함께 걷는다",
-      whyKo:
-        "합창의 질감과 행진하는 듯한 리듬, 신앙적 호소에 주목한다. 종교와 세속적인 성공이 같은 음악 안에서 공존한다.",
     },
   };
   let selectedTrack, selectedExcerpt;
@@ -240,6 +214,8 @@
     const index =
       typeof id === "number" ? id : scenes.findIndex((s) => s.id === id);
     if (index < 0 || index >= scenes.length) return;
+    if (exhibitDialog.open) exhibitDialog.close();
+    closeSlideAlbums();
     cancelScroll();
     stopMedia();
     listening = false;
@@ -275,7 +251,7 @@
         : target.getBoundingClientRect().top +
           scroller.scrollTop -
           (reading
-            ? $(".site-header").offsetHeight
+            ? 0
             : main.getBoundingClientRect().top);
     const destination = Math.max(
       0,
@@ -327,7 +303,7 @@
     stopBeat();
     pauseTrack();
     $$("dialog[open]").forEach((d) => d.close());
-    returnFocus = document.activeElement;
+    returnFocus = document.activeElement?.closest("#presentation-tools") ? $("#presentation-tools summary") : document.activeElement;
     $(id).showModal();
   }
   function closeDialogs() {
@@ -340,7 +316,52 @@
     $("#notes-content").innerHTML = notes.innerHTML;
     openDialog("#notes-dialog");
   }
+  function openExhibit(button) {
+    const scene = button.closest(".scene");
+    const template = scene?.querySelector(".exhibit-template");
+    if (!(template instanceof HTMLTemplateElement)) return;
+    exhibitTrigger = button;
+    setBilingual($("#exhibit-title"), scene.dataset.title, scene.dataset.titleKo);
+    exhibitContent.replaceChildren(template.content.cloneNode(true));
+    openDialog("#exhibit-dialog");
+    exhibitDialog.scrollTop = 0;
+  }
+  function closeAlbum(button, player) {
+    player.replaceChildren();
+    button.setAttribute("aria-expanded", "false");
+    setBilingual(button, "View album", "음반 열람");
+  }
+  function closeSlideAlbums(keepScene) {
+    for (const button of $$('[data-album][aria-expanded="true"]', main)) {
+      if (button.closest(".scene") === keepScene) continue;
+      const record = button.closest(".record-entry");
+      const player = record?.querySelector(".album-player");
+      if (player) closeAlbum(button, player);
+    }
+  }
+  function toggleAlbum(button) {
+    const record = button.closest(".record-entry");
+    const player = record?.querySelector(".album-player");
+    const { album, albumTitle } = button.dataset;
+    if (!player || !album.startsWith("https://embed.music.apple.com/")) return;
+    if (player.querySelector("iframe")) {
+      closeAlbum(button, player);
+      return;
+    }
+    const frame = document.createElement("iframe");
+    frame.title = albumTitle || "Apple Music album";
+    frame.loading = "lazy";
+    frame.width = "100%";
+    frame.height = "450";
+    frame.allow = "encrypted-media; clipboard-write; autoplay";
+    frame.src = album;
+    player.append(frame);
+    button.setAttribute("aria-expanded", "true");
+    setBilingual(button, "Hide album", "음반 닫기");
+  }
   function setMode(value) {
+    if (exhibitDialog.open) exhibitDialog.close();
+    closeSlideAlbums();
     cancelScroll();
     stopMedia();
     listening = false;
@@ -364,7 +385,17 @@
               (a, b) => a.boundingClientRect.top - b.boundingClientRect.top,
             );
           if (visible.length) {
-            current = scenes.indexOf(visible[0].target);
+            const scene = visible[0].target;
+            const index = scenes.indexOf(scene);
+            if (index !== current) {
+              closeSlideAlbums(scene);
+              if (
+                exhibitDialog.open &&
+                scene !== exhibitTrigger?.closest(".scene")
+              )
+                exhibitDialog.close();
+            }
+            current = index;
             updateNavigation();
             setHash(scenes[current].id);
           }
@@ -390,19 +421,18 @@
     const t = tracks[id];
     if (!t) return;
     closeDialogs();
+    closeSlideAlbums();
     stopBeat();
     selectedTrack = t;
     selectedExcerpt = window.PRESENTATION_LYRICS[id];
     const timeLabel = (seconds) =>
       `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
     $("#excerpt-range").textContent =
-      `${timeLabel(selectedExcerpt.start)}–${timeLabel(selectedExcerpt.end)} · 20 s`;
-    $("#excerpt-source").href = selectedExcerpt.source;
+      `${timeLabel(selectedExcerpt.start)}–${timeLabel(selectedExcerpt.end)} · ${selectedExcerpt.end - selectedExcerpt.start} s`;
     setBilingual($("#track-title"), t.title, t.titleKo);
     if (t.yearKo)
       setBilingual($("#track-meta"), `${t.artist} · ${t.year}`, t.yearKo);
     else $("#track-meta").textContent = `${t.artist} · ${t.year}`;
-    setBilingual($("#track-reason"), t.why, t.whyKo);
     $("#official-track").href = `https://www.youtube.com/watch?v=${t.video}`;
     const trackIds = [
       ...new Set(
@@ -475,6 +505,8 @@
     const url = new URL(`https://www.youtube.com/embed/${selectedTrack.video}`);
     url.search = new URLSearchParams({
       autoplay: "0",
+      cc_load_policy: "1",
+      cc_lang_pref: "en",
       rel: "0",
       playsinline: "1",
       enablejsapi: "1",
@@ -491,7 +523,7 @@
     frame.width = "960";
     frame.height = "540";
     $("#player-slot").replaceChildren(frame);
-    const hasLyrics = window.PresentationLyrics.load(
+    window.PresentationLyrics.load(
       id,
       selectedTrack.video,
       (seconds) => {
@@ -502,7 +534,6 @@
       },
     );
     // Ordinary embeds keep working even if the optional sync SDK is blocked.
-    if (!hasLyrics && !excerpt) return;
     getYouTubeAPI()
       .then((YT) => {
         if (generation !== playerGeneration || !frame.isConnected) return;
@@ -514,7 +545,7 @@
           if (seconds >= excerpt.end && state === 1) youtubePlayer.pauseVideo();
           if (seconds < excerpt.start - 0.5 && state === 1)
             youtubePlayer.seekTo(excerpt.start, true);
-          window.PresentationLyrics.update(Math.max(excerpt.start, seconds));
+          window.PresentationLyrics.update(seconds);
         };
         youtubePlayer = new YT.Player(frame, {
           events: {
@@ -719,7 +750,16 @@
     const b = e.target.closest("button");
     if (!b) return;
     if (b.hasAttribute("data-close")) {
-      b.closest("dialog").close();
+      b.closest("dialog")?.close();
+      return;
+    }
+    if (b.hasAttribute("data-album")) {
+      if (!exhibitDialog.open || exhibitDialog.contains(b)) toggleAlbum(b);
+      return;
+    }
+    if (exhibitDialog.open) return;
+    if (b.hasAttribute("data-exhibit")) {
+      openExhibit(b);
       return;
     }
     if (b.dataset.goto) {
@@ -736,6 +776,7 @@
       return;
     }
     if (b.id === "replay-excerpt") {
+      window.PresentationLyrics.restart();
       if (youtubePlayer?.seekTo) {
         youtubePlayer.seekTo(selectedExcerpt.start, true);
         youtubePlayer.playVideo();
@@ -821,10 +862,15 @@
       });
     }
   });
+  const presentationTools = $("#presentation-tools");
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest("#presentation-tools") || event.target.closest("#presentation-tools button"))
+      presentationTools.open = false;
+  });
   $("#previous").addEventListener("click", retreat);
   $("#next").addEventListener("click", advance);
   main.addEventListener("click", (e) => {
-    if (reading || transitioning || e.detail > 1 || $("dialog[open]")) return;
+    if (reading || transitioning || e.detail > 1 || $("dialog[open]") || presentationTools.open) return;
     if (
       e.target.closest(
         "button,a,input,select,textarea,summary,iframe,details,[data-keep-scene]",
@@ -859,6 +905,13 @@
   });
   $$("dialog").forEach((d) => {
     d.addEventListener("close", () => {
+      if (d === exhibitDialog) {
+        if (d.open) return;
+        exhibitContent.replaceChildren();
+        exhibitTrigger?.focus({ preventScroll: true });
+        exhibitTrigger = null;
+        return;
+      }
       stopBeat();
       if (listening) listeningPanel.focus({ preventScroll: true });
       else if (returnFocus?.isConnected)
@@ -886,6 +939,14 @@
   });
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    if (presentationTools.open && !$("dialog[open]")) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        presentationTools.open = false;
+        $("summary", presentationTools).focus();
+      }
+      return;
+    }
     if ($("dialog[open]")) return;
     if (e.target.closest('input,textarea,select,[contenteditable="true"]'))
       return;
@@ -949,6 +1010,8 @@
   main.addEventListener(
     "touchstart",
     (e) => {
+      touchStart = null;
+      if ($("dialog[open]")) return;
       if (e.target.closest("button,a,input,summary,[data-keep-scene]")) return;
       touchStart = {
         x: e.changedTouches[0].clientX,
@@ -960,10 +1023,11 @@
   main.addEventListener(
     "touchend",
     (e) => {
-      if (!touchStart || reading) return;
-      const dx = e.changedTouches[0].clientX - touchStart.x,
-        dy = e.changedTouches[0].clientY - touchStart.y;
+      const start = touchStart;
       touchStart = null;
+      if (!start || reading || $("dialog[open]")) return;
+      const dx = e.changedTouches[0].clientX - start.x,
+        dy = e.changedTouches[0].clientY - start.y;
       if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.8)
         dx < 0 ? advance() : retreat();
     },
