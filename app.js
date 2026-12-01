@@ -106,6 +106,7 @@
   let listening = false;
   let scrollFrame = 0;
   let transitioning = false;
+  let finishPageTurn;
   const listeningPanel = $("#listening-panel");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const beats = {
@@ -216,15 +217,15 @@
     if (index < 0 || index >= scenes.length) return;
     if (exhibitDialog.open) exhibitDialog.close();
     closeSlideAlbums();
-    cancelScroll();
-    stopMedia();
-    listening = false;
-    listeningPanel.hidden = true;
-    current = index;
-    scenes.forEach((s, i) => s.classList.toggle("active", i === current));
+    turnPage(scenes[index], index > current ? 1 : -1, () => {
+      stopBeat();
+      pauseTrack();
+      listening = false;
+      current = index;
+      scenes.forEach((s, i) => s.classList.toggle("active", i === current));
+    }, clearPlayer, focus);
     if (reading)
       scenes[current].scrollIntoView({ behavior: "instant", block: "start" });
-    else main.scrollTo(0, 0);
     setHash(scenes[current].id);
     updateNavigation();
     status(`${current + 1}. ${scenes[current].dataset.title}`);
@@ -240,7 +241,77 @@
   }
   function cancelScroll() {
     cancelAnimationFrame(scrollFrame);
-    transitioning = false;
+  }
+  function turnPage(target, direction, update, onFinish = () => {}, animate = true) {
+    finishPageTurn?.();
+    cancelScroll();
+    const outgoing = listening ? listeningPanel : scenes[current];
+    const offset = main.scrollTop;
+    const shouldAnimate = animate && !reading && !reducedMotion.matches &&
+      outgoing !== target && outgoing.getClientRects().length > 0;
+    const zoomCard = shouldAnimate && direction > 0 &&
+      outgoing.querySelector(`[data-zoom-to="${target.id}"]`);
+    // Measure before hiding the outgoing scene; use the MCing label as the camera focus.
+    let zoomTransform;
+    if (zoomCard) {
+      const label = zoomCard.querySelector("h3 en-text").getBoundingClientRect();
+      const page = outgoing.getBoundingClientRect();
+      const scale = Math.min(4.5, Math.max(2, main.clientWidth / zoomCard.clientWidth * 0.85));
+      const x = label.left + label.width / 2 - page.left;
+      const y = label.top + label.height / 2 - page.top;
+      zoomTransform = `translate3d(${main.clientWidth / 2 - x * scale}px, ${main.clientHeight / 2 - y * scale}px, 0) scale(${scale})`;
+    }
+    if (shouldAnimate) {
+      outgoing.classList.add("page-outgoing");
+      outgoing.classList.toggle("page-zoom-outgoing", Boolean(zoomCard));
+      outgoing.inert = true;
+    }
+    update();
+    main.classList.toggle("is-listening", !reading && listening);
+    listeningPanel.hidden = !listening && !(shouldAnimate && outgoing === listeningPanel);
+    if (!reading) main.scrollTo(0, 0);
+    if (!shouldAnimate) {
+      onFinish();
+      return;
+    }
+    transitioning = true;
+    main.classList.add("is-page-turning");
+    const options = { duration: 720, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "both" };
+    // Keep a scrolled page at its visible position while it leaves the viewport.
+    const animations = zoomCard ? [
+      outgoing.animate([
+        { transform: `translate3d(0, ${-offset}px, 0) scale(1)`, transformOrigin: "0 0", opacity: 1 },
+        { transform: zoomTransform, transformOrigin: "0 0", opacity: 1, offset: 0.62 },
+        { transform: zoomTransform, transformOrigin: "0 0", opacity: 0 },
+      ], { ...options, duration: 960 }),
+      target.animate([
+        { transform: "scale(1.08)", opacity: 0 },
+        { transform: "scale(1.08)", opacity: 0, offset: 0.45 },
+        { transform: "scale(1)", opacity: 1 },
+      ], { ...options, duration: 960 }),
+    ] : [
+      outgoing.animate([
+        { transform: `translate3d(0, ${-offset}px, 0)` },
+        { transform: `translate3d(${-direction * 100}%, ${-offset}px, 0)` },
+      ], options),
+      target.animate([
+        { transform: `translate3d(${direction * 100}%, 0, 0)` },
+        { transform: "translate3d(0, 0, 0)" },
+      ], options),
+    ];
+    const finish = () => {
+      if (finishPageTurn !== finish) return;
+      finishPageTurn = undefined;
+      animations.forEach((animation) => animation.cancel());
+      outgoing.classList.remove("page-outgoing", "page-zoom-outgoing");
+      outgoing.inert = false;
+      main.classList.remove("is-page-turning");
+      listeningPanel.hidden = !listening;
+      transitioning = false;
+      onFinish();
+    };
+    finishPageTurn = finish;
+    Promise.all(animations.map((animation) => animation.finished)).then(finish, finish);
   }
   function scrollToPanel(target, onFinish = () => {}) {
     cancelScroll();
@@ -264,14 +335,12 @@
       return;
     }
     const started = performance.now();
-    transitioning = true;
     function tick(now) {
       const t = Math.min((now - started) / 720, 1);
       const easing = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       scroller.scrollTop = from + (destination - from) * easing;
       if (t < 1) scrollFrame = requestAnimationFrame(tick);
       else {
-        transitioning = false;
         onFinish();
       }
     }
@@ -287,14 +356,11 @@
   function retreat() {
     if (transitioning) return;
     if (!reading && listening) {
-      listening = false;
-      pauseTrack();
-      scrollToPanel(main, () => {
-        if (!listening) {
-          stopMedia();
-          listeningPanel.hidden = true;
-        }
-      });
+      turnPage(scenes[current], -1, () => {
+        stopBeat();
+        listening = false;
+        pauseTrack();
+      }, clearPlayer);
       updateNavigation();
       main.focus({ preventScroll: true });
     } else move(-1);
@@ -362,10 +428,12 @@
   function setMode(value) {
     if (exhibitDialog.open) exhibitDialog.close();
     closeSlideAlbums();
+    finishPageTurn?.();
     cancelScroll();
     stopMedia();
     listening = false;
     listeningPanel.hidden = true;
+    main.classList.remove("is-listening");
     reading = value;
     document.body.classList.toggle("is-reading", reading);
     document.body.classList.toggle("is-deck", !reading);
@@ -419,7 +487,7 @@
   }
   function openTrack(id) {
     const t = tracks[id];
-    if (!t) return;
+    if (!t || transitioning) return;
     closeDialogs();
     closeSlideAlbums();
     stopBeat();
@@ -436,7 +504,8 @@
     $("#official-track").href = `https://www.youtube.com/watch?v=${t.video}`;
     const trackIds = [
       ...new Set(
-        $$("[data-track]", scenes[current]).map((b) => b.dataset.track),
+        scenes.filter((scene) => scene.dataset.group === scenes[current].dataset.group)
+          .flatMap((scene) => $$("[data-track]", scene).map((b) => b.dataset.track)),
       ),
     ];
     $("#track-choices").replaceChildren(
@@ -450,11 +519,13 @@
       }),
     );
     $("#track-choices").hidden = trackIds.length < 2;
-    scenes[current].after(listeningPanel);
-    listeningPanel.hidden = false;
-    listening = true;
-    loadPlayer(id);
-    scrollToPanel(listeningPanel);
+    turnPage(listeningPanel, 1, () => {
+      if (reading) scenes[current].after(listeningPanel);
+      listeningPanel.hidden = false;
+      listening = true;
+      loadPlayer(id);
+    });
+    if (reading) scrollToPanel(listeningPanel);
     updateNavigation();
     listeningPanel.focus({ preventScroll: true });
     status(`${t.artist} — ${t.title}`);
@@ -795,6 +866,7 @@
       return;
     }
     if (b.dataset.track) {
+      if (transitioning) return;
       const scene = b.closest(".scene");
       if (scene) current = scenes.indexOf(scene);
       openTrack(b.dataset.track);
@@ -993,6 +1065,7 @@
       ].includes(e.key)
     )
       e.preventDefault();
+    if (transitioning) return;
     if (
       ["ArrowRight", "ArrowDown", "PageDown"].includes(e.key) ||
       (e.key === " " && !e.shiftKey)
@@ -1045,7 +1118,10 @@
   for (const event of ["wheel", "touchstart"])
     main.addEventListener(event, cancelScroll, { passive: true });
   window.addEventListener("resize", () => {
-    if (!reading && listening) scrollToPanel(listeningPanel);
+    finishPageTurn?.();
+  });
+  reducedMotion.addEventListener("change", () => {
+    if (reducedMotion.matches) finishPageTurn?.();
   });
   window.addEventListener("beforeunload", stopMedia);
   document.body.classList.add("is-deck");

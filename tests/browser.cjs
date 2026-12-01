@@ -5,6 +5,8 @@ const path = require("node:path");
 const base = process.env.TEST_URL || "http://127.0.0.1:4173";
 
 (async () => {
+  const { scenes: expectedScenes } = await import("../scripts/content.mjs");
+  const core = expectedScenes.filter((scene) => scene.core);
   fs.mkdirSync("test-results", { recursive: true });
   const browser = await chromium.launch({
     headless: true,
@@ -27,7 +29,8 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
   const ids = await page
     .locator(".scene")
     .evaluateAll((els) => els.map((e) => e.id));
-  assert.equal(ids.length, 33);
+  assert.deepEqual(ids, [...expectedScenes.map((scene) => scene.id), "sources"]);
+  assert(ids.length >= 61, "Expected separate pages for formerly small content blocks");
   assert.equal(await page.locator(".site-header").count(), 0);
   assert.equal(await page.locator("main").evaluate(el => el.getBoundingClientRect().top), 0);
   assert.equal(await page.locator(".scene.active").getAttribute("id"), "intro");
@@ -61,7 +64,17 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
           img.loading = "eager";
           await img.decode();
         }));
+        const cities = [...s.querySelectorAll(".map-cities button")];
         return {
+          overlappingCities: cities.flatMap((city, i) => cities.slice(i + 1).flatMap((other) => {
+            const a = city.getBoundingClientRect(), b = other.getBoundingClientRect();
+            return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
+              ? [`${city.dataset.city}/${other.dataset.city}`] : [];
+          })),
+          smallBody: [...s.querySelectorAll(".focus-copy p en-text, .focus-copy p ko-text")]
+            .filter((text) => text.getClientRects().length && !text.closest(".track, .record-link, .chart-note"))
+            .filter((text) => parseFloat(getComputedStyle(text).fontSize) < (text.tagName === "KO-TEXT" ? 22 : (innerWidth < 1000 ? 27 : 28)))
+            .map((text) => ({ text: text.textContent, size: getComputedStyle(text).fontSize })),
           distorted: pictures.filter(img => {
             const r = img.getBoundingClientRect();
             return Math.abs((r.width / r.height) / (img.naturalWidth / img.naturalHeight) - 1) > .01;
@@ -83,6 +96,8 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
       );
       assert.equal(metrics.broken.length, 0, `${id}: broken images`);
       assert.deepEqual(metrics.distorted, [], `${id}: photo aspect ratio at ${viewport.width}`);
+      assert.deepEqual(metrics.smallBody, [], `${id}: readable bilingual body size at ${viewport.width}`);
+      assert.deepEqual(metrics.overlappingCities, [], `${id}: city labels overlap at ${viewport.width}`);
       if (viewport.width >= 1000 && id !== "sources")
         assert(
           !metrics.vertical,
@@ -118,14 +133,14 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
   await page.keyboard.press("ArrowRight");
   assert.equal(
     await page.locator(".scene.active").getAttribute("id"),
-    "culture",
+    "bronx",
   );
   await page.keyboard.press("Space");
-  assert.equal(await page.locator(".scene.active").getAttribute("id"), "bronx");
+  assert.equal(await page.locator(".scene.active").getAttribute("id"), core[2].id);
   await page.keyboard.press("Shift+Space");
   assert.equal(
     await page.locator(".scene.active").getAttribute("id"),
-    "culture",
+    "bronx",
   );
   await page.keyboard.press("n");
   assert(await page.locator("#notes-dialog").isVisible());
@@ -139,7 +154,7 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
     await page.locator(".scene.active").getAttribute("id"),
     "fair-use",
   );
-  assert.equal(await page.locator("#page-total").textContent(), "/ 33");
+  assert.equal(await page.locator("#page-total").textContent(), `/ ${ids.length}`);
   await page.keyboard.press("m");
   await page.selectOption("#route-select", "core");
   await page.route("https://www.youtube.com/embed/**", (r) =>
@@ -149,12 +164,14 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
       body: "<p>Isolated player transport test</p>",
     }),
   );
-  await page.click('#contents-dialog [data-goto="industry"]');
+  const lastIndustry = core.filter((scene) => scene.groupId === "industry").at(-1);
+  assert(lastIndustry.body.includes("data-track"), "The regional record example should retain its listening step");
+  await page.click(`#contents-dialog [data-goto="${lastIndustry.id}"]`);
   await page.keyboard.press("ArrowRight");
   assert(await page.locator("#listening-panel").isVisible());
   assert.equal(
     await page.locator(".scene.active").getAttribute("id"),
-    "industry",
+    lastIndustry.id,
   );
   await page.keyboard.press("ArrowRight");
   assert.equal(
@@ -162,15 +179,17 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
     "dream",
     "Core route should skip law appendix",
   );
-  await page.keyboard.press("ArrowRight");
+  await page.evaluate(() => { location.hash = "south"; });
+  await page.waitForFunction(() => document.querySelector(".scene.active").id === "south");
   await page.click('[data-city="houston"]');
   assert.equal(
     await page.locator("#city-detail h3 en-text").textContent(),
     "Houston",
   );
   await page.keyboard.press("m");
-  await page.click('#contents-dialog [data-goto="mainstream"]');
-  await page.click('[data-track="migos"]');
+  const migosScene = await page.locator('.scene [data-track="migos"]').first().evaluate((button) => button.closest(".scene").id);
+  await page.click(`#contents-dialog [data-goto="${migosScene}"]`);
+  await page.click(`#${migosScene} [data-track="migos"]`);
   assert(await page.locator("#listening-panel").isVisible());
   assert.equal(
     await page.locator("iframe").count(),
@@ -197,7 +216,7 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
       .locator("body")
       .evaluate((el) => el.classList.contains("is-reading")),
   );
-  assert.equal(await page.locator(".scene:visible").count(), 33);
+  assert.equal(await page.locator(".scene:visible").count(), ids.length);
   await page.locator("#culture .reading-notes summary").click();
   assert(await page.locator("#culture .notes-copy").isVisible());
   await page.locator("#presentation-tools summary").click();
@@ -279,7 +298,7 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
   await p.keyboard.press("Escape");
   await p.waitForFunction(() => window.__contexts.at(-1).state === "closed");
   await p.keyboard.press("ArrowRight");
-  assert.equal(await p.locator(".scene.active").getAttribute("id"), "culture");
+  assert.equal(await p.locator(".scene.active").getAttribute("id"), "bronx");
   results.functional.push(
     "file:// offline navigation and all five audible Web Audio signals, stop and dialog-close cleanup",
   );

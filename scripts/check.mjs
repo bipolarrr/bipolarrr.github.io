@@ -1,15 +1,29 @@
 import { readFile, access } from "node:fs/promises";
-import { scenes, sources } from "./content.mjs";
+import { sceneGroups, scenes, sources } from "./content.mjs";
 import assert from "node:assert/strict";
 const html = await readFile("index.html", "utf8");
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
 assert.equal(ids.length, new Set(ids).size, "Duplicate HTML ids");
-assert.equal(scenes.length, 32, "Expected 32 content scenes plus bibliography");
+assert.equal(sceneGroups.length, 32, "Preserve the existing 32 content topics");
+assert(scenes.length >= 60, "Dense topics must expand into separate readable pages");
+assert.equal(new Set(scenes.map((s) => s.id)).size, scenes.length, "Duplicate scene ids");
 assert.equal(
-  scenes.filter((s) => s.core).length,
+  sceneGroups.filter((s) => s.core).length,
   17,
-  "Expected 17 core scenes",
+  "Preserve the existing 17 core topics",
 );
+for (const group of sceneGroups) {
+  const pages = scenes.filter((s) => s.groupId === group.id);
+  assert.equal(pages[0].id, group.id, `Preserve the ${group.id} anchor`);
+  for (const [index, page] of pages.entries()) {
+    assert(page.body && page.title && page.titleKo && page.notes, `${page.id}: missing bilingual content or notes`);
+    assert.equal(page.core, group.core, `${page.id}: preserve the topic route`);
+    assert.equal(page.pageIndex, index + 1);
+    assert.equal(page.pageCount, pages.length);
+    for (const ref of page.refs)
+      assert(sources.some((source) => source[0] === ref), `${page.id}: missing source ${ref}`);
+  }
+}
 assert.equal(
   new Set(sources.map((s) => s[0])).size,
   sources.length,

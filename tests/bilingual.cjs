@@ -52,6 +52,11 @@ const fs = require("node:fs");
               if (en?.tagName !== "EN-TEXT") return true;
               const size = parseFloat(getComputedStyle(ko).fontSize);
               const primary = parseFloat(getComputedStyle(en).fontSize);
+              if (ko.closest(".focus-exhibition")) {
+                const minimum = ko.closest(".chart-note") ? 18 : ko.closest(".focus-copy") ? 22
+                  : ko.closest(".ex-heading h2") ? 24 : 16;
+                return size < minimum || ko.offsetTop < en.offsetTop + en.offsetHeight - 1;
+              }
               const heading = !!ko.closest("h1,h2,.protest-type");
               const expected = heading
                 ? Math.max(14, primary * 0.3)
@@ -65,7 +70,7 @@ const fs = require("node:fs");
             .map((n) => n.textContent);
           return { pairs: pairs.length, untranslated, bad };
         });
-      assert(result.pairs > 3, `${id}: missing translations`);
+      assert(result.pairs >= 3, `${id}: missing translations`);
       assert.deepEqual(
         result.untranslated,
         [],
@@ -74,8 +79,9 @@ const fs = require("node:fs");
       assert.deepEqual(result.bad, [], `${id}: translation size or placement`);
       report.push({ id, ...result });
     }
-    await page.evaluate(() => (location.hash = "bronx"));
-    await page.click("#bronx h2");
+    const delightScene = await page.locator('.scene [data-track="delight"]').first().evaluate((button) => button.closest(".scene").id);
+    await page.evaluate((id) => (location.hash = id), delightScene);
+    await page.click(`#${delightScene} [data-track="delight"]`);
     assert.equal(
       await page.locator("#track-title en-text").textContent(),
       "Rapper’s Delight",
@@ -128,7 +134,7 @@ const fs = require("node:fs");
       JSON.stringify({
         scenes: report.length,
         translationPairs: report.reduce((n, r) => n + r.pairs, 0),
-        bodyKorean: "14–18px; display headings 30% with 14px floor",
+        bodyKorean: "Focus pages: body >=22px, heading >=24px, captions/actions >=16px; Korean below English",
         dynamicCopy: "passed",
         englishNotes: "passed",
       }),

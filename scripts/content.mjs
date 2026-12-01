@@ -840,8 +840,8 @@ export const sources = [
   ],
 ];
 
-// The original 17-scene route remains the short presentation. Optional exhibits
-// sit beside the relevant period and are available through Contents or links.
+// Keep the topic order and core/appendix distinction; each topic can now span
+// several readable pages. Optional exhibits stay beside their related period.
 const supplement = (id, era, title, titleKo, theme, refs) => ({
   id, era, title, titleKo, theme, refs, core: false, chapter: "EXHIBITION · FURTHER EXPLORATION",
 });
@@ -883,7 +883,7 @@ const expandedRefs = {
   contradictions: ["queen", "rocawear-close", "mental", "soundcloud", "ab2799"],
 };
 
-export const scenes = [
+export const sceneGroups = [
   {
     id: "intro",
     chapter: "INTRODUCTION",
@@ -895,24 +895,24 @@ export const scenes = [
     titleKo: "거리에서 주류로",
   },
   {
-    id: "culture",
-    chapter: "01 · WHAT IS HIP-HOP?",
-    era: "CULTURE",
-    title: "A Culture Beyond Music",
-    theme: "paper",
-    core: true,
-    refs: ["howard", "delight"],
-    titleKo: "음악을 넘어선 문화",
-  },
-  {
     id: "bronx",
-    chapter: "02 · BORN IN THE BRONX",
+    chapter: "01 · BORN IN THE BRONX",
     era: "1970s",
     title: "Urban Crisis, Community Creation",
     theme: "archive",
     core: true,
     refs: ["birth", "howard", "delight"],
     titleKo: "도시의 위기, 공동체의 창조",
+  },
+  {
+    id: "culture",
+    chapter: "02 · WHAT IS HIP-HOP?",
+    era: "CULTURE",
+    title: "A Culture Beyond Music",
+    theme: "paper",
+    core: true,
+    refs: ["howard", "delight"],
+    titleKo: "음악을 넘어선 문화",
   },
   {
     id: "resistance",
@@ -1085,7 +1085,23 @@ export const scenes = [
 ].flatMap((scene) => [
   { ...scene, refs: expandedRefs[scene.id] || scene.refs },
   ...(supplements[scene.id] || []),
-]).map((scene) => {
-  if (!slideContent[scene.id]) throw new Error(`Missing scene content: ${scene.id}`);
-  return { ...scene, ...slideContent[scene.id] };
+]);
+
+export const scenes = sceneGroups.flatMap((group) => {
+  const content = slideContent[group.id];
+  if (!content) throw new Error(`Missing scene content: ${group.id}`);
+  const { pages, ...shared } = content;
+  const entries = pages || [{ id: group.id }];
+  if (!entries.length || entries[0].id !== group.id)
+    throw new Error(`The first page must preserve the ${group.id} anchor`);
+  return entries.map((page, index) => ({
+    ...group,
+    ...shared,
+    ...page,
+    groupId: group.id,
+    groupTitle: group.title,
+    groupTitleKo: group.titleKo,
+    pageIndex: index + 1,
+    pageCount: entries.length,
+  }));
 });

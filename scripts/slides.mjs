@@ -1,8 +1,7 @@
 import { readFileSync } from "node:fs";
-import { b, track, photo, cause, esc } from "./bilingual.mjs";
+import { b, track, esc } from "./bilingual.mjs";
 const eyebrow = (en, ko) => `<p class="eyebrow">${b(en, ko)}</p>`;
 const heading = (en, ko) => `<h2>${b(en, ko)}</h2>`;
-const lead = (en, ko) => `<p class="lede">${b(en, ko)}</p>`;
 const credits = JSON.parse(readFileSync(new URL('../assets/images/credits.json', import.meta.url), 'utf8'));
 const art = (file, en, ko, cls = '') => {
   const c = credits.find(c => c.file === `assets/images/${file}`);
@@ -10,9 +9,16 @@ const art = (file, en, ko, cls = '') => {
   return `<figure class="ex-photo ${cls}"><img src="${c.file}" alt="${esc(c.title)}" loading="lazy"><figcaption>${b(en, ko)}</figcaption></figure>`;
 };
 const original = (url, en = 'View original record', ko = '원자료 열람') => `<a class="record-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${b(en,ko)}</a>`;
-const annotation = (label, labelKo, en, ko) => `<div class="annotation"><h3>${b(label,labelKo)}</h3><p>${b(en,ko)}</p></div>`;
 const jump = (id,en,ko) => `<button class="ex-jump" data-goto="${id}">${b(en,ko)}</button>`;
-const archive = (items, links = '') => `<div class="ex-actions"><button class="outline" data-exhibit>${b('Explore the archive','사진·음반·기록 열람')}</button>${links}</div><template class="exhibit-template"><div class="exhibit-grid">${items.join('')}</div></template>`;
+const actionLinks = (shared = "") => (links = "") =>
+  shared || links ? `<div class="ex-actions">${shared}${links}</div>` : "";
+const archive = (items, links = "") => {
+  const renderActions = actionLinks(
+    `<button class="outline" data-exhibit>${b("Explore the archive", "사진·음반·기록 열람")}</button>${links}`,
+  );
+  const template = `<template class="exhibit-template"><div class="exhibit-grid">${items.join("")}</div></template>`;
+  return (pageLinks) => renderActions(pageLinks) + template;
+};
 const object = (file, en, ko, text, textKo) => {
   const c=credits.find(c=>c.file===`assets/images/${file}`);
   if(!c) throw Error(`Missing archive credit: ${file}`);
@@ -20,7 +26,6 @@ const object = (file, en, ko, text, textKo) => {
 };
 const record = (artist, title, year, en, ko, url) => `<article class="record-entry exhibit-object"><span class="record-year">${year}</span><h3>${esc(title)}</h3><p class="record-artist">${esc(artist)}</p><p>${b(en,ko)}</p>${url.startsWith('https://music.apple.com/') ? `<button data-album="${esc(url.replace('https://music.apple.com/','https://embed.music.apple.com/'))}" data-album-title="${esc(title+' — '+artist)}" aria-expanded="false">${b('View album','음반 열람')}</button><div class="album-player" data-keep-scene></div>` : ''}${original(url,'Official music / artwork','공식 음원·음반 자료')}</article>`;
 const document = (date,title,en,ko,url) => `<article class="document-entry exhibit-object"><span class="document-date">${date}</span><h3>${title}</h3><p>${b(en,ko)}</p>${original(url)}</article>`;
-const exhibit = (kicker, kickerKo, title, titleKo, body, bottom = '') => `<div class="exhibition"><header class="ex-heading">${eyebrow(kicker,kickerKo)}${heading(title,titleKo)}</header>${body}${bottom}</div>`;
 const listen = (id) => {
  const rows = {
  delight:['Rapper’s Delight','래퍼의 기쁨','The Sugarhill Gang','1979','Replay + party rhymes','베이스 재연주와 파티 랩'],
@@ -36,6 +41,40 @@ const listen = (id) => {
  };return track(id,...rows[id]);
 };
 
+const topic = (id, title, titleKo, en, ko, options = {}) => {
+  const { media = "", track: trackId, zoomTo, actions = "", notes } = options;
+  const label = zoomTo
+    ? `<h3><button class="element-focus" data-goto="${zoomTo}">${b(esc(title), titleKo)}<span aria-hidden="true"> ↗</span></button></h3>`
+    : "";
+  const layout = `<div class="focus-layout${media ? "" : " focus-text-only"}">
+${media ? `    <div class="focus-media">${media}</div>` : ""}
+    <div class="focus-copy"><div class="annotation"${zoomTo ? ` data-zoom-to="${zoomTo}"` : ""}>${label}<p>${b(en, ko)}</p></div>${trackId ? listen(trackId) : ""}</div>
+  </div>`;
+  return { id, title, titleKo, layout, actions, ...(notes ? { notes } : {}) };
+};
+
+const visual = (id, title, titleKo, body) => ({
+  id, title, titleKo, layout: `<div class="focus-visual">${body}</div>`,
+});
+
+const decade = (id, title, titleKo, society, societyKo, music, musicKo) =>
+  visual(id, title, titleKo, `<div class="focus-copy">
+    <div class="annotation"><h3>${b("American society &amp; institutions", "미국 사회·제도")}</h3><p>${b(society, societyKo)}</p></div>
+    <div class="annotation"><h3>${b("Music &amp; culture", "음악·문화")}</h3><p>${b(music, musicKo)}</p></div>
+    <p class="chart-note">${b("Parallel developments alone cannot establish causation.", "같은 시대에 나타난 변화만으로 인과관계를 판단할 수는 없다.")}</p>
+  </div>`);
+
+const loop = (blocks) => `<figure class="early-loop">
+  <div class="early-loop-blocks" aria-hidden="true">${blocks.map((block) => `<span>${block}</span>`).join("")}</div>
+  <figcaption>${b("Conceptual diagram · each block is a repeated phrase", "반복 방식 개념도 · 각 칸은 반복되는 구절")}</figcaption>
+</figure>`;
+
+const focusPages = (kicker, kickerKo, pages, renderActions = actionLinks()) =>
+  pages.map(({ layout, actions, ...page }) => ({
+    ...page,
+    body: `<div class="exhibition focus-exhibition"><header class="ex-heading">${eyebrow(kicker, kickerKo)}${heading(esc(page.title), page.titleKo)}</header>${layout}${renderActions(actions)}</div>`,
+  }));
+
 export const slideContent = {
   intro: {
     title: "From the Streets to the Mainstream",
@@ -45,41 +84,23 @@ export const slideContent = {
       <figure class="cover-image"><img src="assets/images/bronx-street-1973.webp" alt="Children beside a graffiti-covered wall in the Bronx, April 1973" fetchpriority="high"><span class="image-date">${b("THE BRONX", "브롱크스")}<b>1973</b></span><figcaption>${b("Dan McCoy · Bronx, April 1973 · NARA 549865<br>Neighborhood life, not a photograph of a hip-hop party.", "당시 지역의 생활 사진이며 힙합 파티 촬영 자료는 아니다.")}</figcaption></figure>`,
     notes: `<p>Today, I will look at hip-hop as a relationship between culture and society. We will begin with urban inequality, migration, and community creativity, then move through protest, business, and digital platforms. My central question is how America shaped hip-hop, and how hip-hop reshaped America.</p><p>These periods overlap. Party music, social criticism, personal emotion, and commercial success have existed alongside one another throughout hip-hop’s history.</p>`,
   },
-  culture: {
-    title: "A Culture Beyond Music",
-    body: exhibit("01 · FOUR ELEMENTS", "01 · 힙합의 네 가지 요소", "A culture beyond music", "음악을 넘어선 문화",
-      `<div class="element-gallery early-elements">${[
-        ["grandmaster-flash-1999.webp", "Grandmaster Flash · Mar. 9, 1999 · Place unrecorded", "그랜드마스터 플래시 · 1999년 3월 9일 · 장소 미상", "DJing", "디제잉", "Cue records and extend a percussion break.", "음반을 큐잉해 타악기 중심의 브레이크를 늘린다."],
-        ["grandmaster-caz-2007.webp", "Grandmaster Caz · Apr. 10, 2007 · New York City", "그랜드마스터 캐즈 · 2007년 4월 10일 · 뉴욕", "MCing", "엠시잉", "Host the party and trade rhymes with the crowd.", "파티를 진행하고 관객과 라임을 주고받는다."],
-        ["breaking-london-1987.webp", "Breaking · 1987 · Covent Garden, London", "브레이킹 · 1987년 · 런던 코번트가든", "Breaking", "브레이킹", "Answer the beat with movement and footwork.", "몸짓과 발동작으로 비트에 응답한다."],
-        ["nyc-subway-graffiti-1974.webp", "Subway writing · July 1974 · Lexington Avenue Line, NYC", "지하철 그래피티 · 1974년 7월 · 뉴욕 렉싱턴 애비뉴선", "Graffiti", "그래피티", "Put names and styles into public view.", "이름과 글자 양식을 도시 공간에 드러낸다."],
-      ].map(([file, caption, captionKo, name, nameKo, description, descriptionKo]) =>
-        `<article>${art(file, caption, captionKo)}<h3>${b(name, nameKo)}</h3><p>${b(description, descriptionKo)}</p></article>`
-      ).join("")}</div>`,
-      archive([
-        object("nyc-subway-graffiti-1974.webp", "Subway writing · July 1974 · Lexington Avenue Line, NYC", "지하철 그래피티 · 1974년 7월 · 뉴욕 렉싱턴 애비뉴선", "Moving trains carried writers’ lettering across the city.", "운행하는 열차를 따라 그래피티 글자가 도시 곳곳에 노출되었다."),
-        object("grandmaster-flash-1999.webp", "Grandmaster Flash · Mar. 9, 1999 · Place unrecorded", "그랜드마스터 플래시 · 1999년 3월 9일 · 장소 미상", "A later photograph shows an early innovator at the decks.", "초기 디제잉의 개척자가 턴테이블을 다루는 후대 사진이다."),
-        object("grandmaster-caz-2007.webp", "Grandmaster Caz · Apr. 10, 2007 · New York City", "그랜드마스터 캐즈 · 2007년 4월 10일 · 뉴욕", "This later portrait introduces an MC associated with the Cold Crush Brothers.", "콜드 크러시 브라더스의 MC를 소개하는 후대 인물 사진이다."),
-        object("breaking-london-1987.webp", "Breaking · 1987 · Covent Garden, London", "브레이킹 · 1987년 · 런던 코번트가든", "Dancers and spectators share a public space in a later London scene.", "후대 런던의 공공 공간에서 댄서와 관객이 함께한 모습이다."),
-        object("nyc-subway-graffiti-1978.webp", "Painted subway car · 1978 · New York City", "그래피티가 그려진 지하철 차량 · 1978년 · 뉴욕", "Compare the lettering and scale with the 1974 Lexington Avenue Line photograph.", "1974년 렉싱턴 애비뉴선 사진과 글자의 모양과 크기를 비교한다."),
-        document("Dec. 8, 1979", "Buddy Esquire’s P.A.L. flyer", "A hand-designed notice for a Brothers Disco event at P.A.L. on Webster Avenue in the Bronx.", "브롱크스 웹스터 애비뉴 P.A.L.에서 열린 브라더스 디스코 행사의 수제 전단이다.", "https://digital.library.cornell.edu/catalog/ss%3A1333903"),
-        document("1976–1984", "Joe Conzo Jr. Archive", "A Bronx photographer documents early crews, parties and neighborhood life.", "브롱크스 사진가가 초기 크루와 파티, 지역의 일상을 기록하였다.", "https://digital.library.cornell.edu/collections/conzo"),
-      ], `${jump("culture-tools", "See the production tools", "제작 도구 보기")}<button class="ex-jump" data-lab>${b("Rhythm Lab", "리듬 비교실")}</button>`)),
-    notes: `<p>DJing, MCing, breaking and graffiti are a common way of introducing hip-hop. These practices had their own histories and often met at the same events or through shared networks. DJing shapes the beat, while MCing includes hosting as well as rapping. Breaking answers the music in movement. Graffiti writers made names visible on surfaces that could carry them across a city.</p>
-      <p>The 1974 subway image is a period photograph. The Flash, Caz and London photographs illustrate the practices at later dates. Cornell’s event flyers give a different kind of evidence: they preserve the names of crews and performers, venues and details of how live events were organized.</p>`,
-  },
   bronx: {
     title: "Urban Crisis, Community Creation",
-    body: exhibit("02 · THE BRONX, 1970s", "02 · 1970년대 브롱크스", "Making room for hip-hop", "힙합이 자란 공간",
-      `<div class="ex-columns early-bronx">
-        ${art("bronx-aerial-1973.webp", "Lower Bronx from above · May 1973 · New York City", "로어 브롱크스 항공 사진 · 1973년 5월 · 뉴욕", "early-scene-photo")}
-        <div class="ex-stack">
-          ${annotation("Aug. 11, 1973 · 1520 Sedgwick Avenue", "1973년 8월 11일 · 세지윅 애비뉴 1520번지", "Cindy Campbell organized a back-to-school party. Her brother, DJ Kool Herc, played the records.", "신디 캠벨이 개학 파티를 열고 DJ 쿨 허크가 음악을 틀었다.")}
-          ${annotation("A sound built at parties", "파티에서 만들어진 소리", "Funk and soul breaks gave dancers room to move. MCs worked the crowd.", "펑크와 소울의 브레이크에 맞춰 춤을 추고 MC는 관객의 호응을 이끌었다.")}
-          ${listen("delight")}
-        </div>
-      </div>`,
-      archive([
+    pages: focusPages("01 · THE BRONX, 1970s", "01 · 1970년대 브롱크스", [
+      topic("bronx", "The Sedgwick Avenue Party", "세지윅 애비뉴의 파티",
+        "On August 11, 1973, Cindy Campbell organized a back-to-school party at 1520 Sedgwick Avenue. Her brother, DJ Kool Herc, played the records.",
+        "1973년 8월 11일, 신디 캠벨은 세지윅 애비뉴 1520번지에서 개학 파티를 열었다. 신디와 남매인 DJ 쿨 허크가 음악을 틀었다.",
+        { media: art("bronx-aerial-1973.webp", "Lower Bronx from above · May 1973 · New York City", "로어 브롱크스 항공 사진 · 1973년 5월 · 뉴욕") }),
+      topic("bronx-breaks", "A Sound Built at Parties", "파티에서 만들어진 소리",
+        "DJs extended percussion breaks from funk and soul records. Dancers moved to the breaks while MCs drew responses from the crowd.",
+        "DJ는 펑크와 소울 음반의 타악기 구간을 길게 이었다. 댄서는 브레이크에 맞춰 춤을 추고 MC는 관객의 호응을 이끌었다.",
+        { media: art("kool-herc-james-brown-record-1999.webp", "DJ Kool Herc with a James Brown single · 1999", "제임스 브라운 싱글을 든 DJ 쿨 허크 · 1999년"),
+          notes: "<p>Jamaican sound-system practice was part of Herc’s background. Black American funk and soul records supplied breaks. Black American, Caribbean, Puerto Rican and other Latino youth took part in early hip-hop, and these identities often overlapped.</p>" }),
+      topic("bronx-party-record", "Party Rhymes on Record", "음반에 담긴 파티 랩",
+        "In 1979, The Sugarhill Gang’s “Rapper’s Delight” brought party rhymes to record buyers far beyond the Bronx.",
+        "1979년 슈거힐 갱의 〈Rapper’s Delight〉는 파티 랩을 음반에 담아 브롱크스 밖의 청중에게 전하였다.",
+        { track: "delight", notes: "<p>Listen for the recurring bass line under the changing voices. Session bassist Chip Shearin played that line anew from Chic’s “Good Times.”</p>" }),
+    ], archive([
         document("Aug. 11, 1973", "Campbell family collection", "The family collection places the back-to-school party in the recreation room at 1520 Sedgwick Avenue in the Bronx.", "캠벨 가족 소장품으로 브롱크스 세지윅 애비뉴 1520번지의 공동 공간에서 열린 개학 파티를 확인한다.", "https://press.christies.com/christies-presents-dj-kool-herc-amp-the-birth-of-hip-hop/"),
         object("sedgwick-community-room-2023.webp", "50th anniversary · Aug. 11, 2023 · 1520 Sedgwick Avenue, West Bronx, New York City", "50주년 행사 · 2023년 8월 11일 · 뉴욕 웨스트 브롱크스 세지윅 애비뉴 1520번지", "A later gathering marks the party’s place in public memory.", "후대의 기념 행사는 초기 파티가 어떻게 기억되는지 보여 준다."),
         object("sedgwick-avenue-2009.webp", "1520 Sedgwick Avenue · July 21, 2009 · West Bronx, New York City", "세지윅 애비뉴 1520번지 · 2009년 7월 21일 · 뉴욕 웨스트 브롱크스", "The building’s later facade locates the address associated with the party.", "후대 건물 외관 사진에서 파티가 열린 주소를 확인할 수 있다."),
@@ -93,20 +114,53 @@ export const slideContent = {
       <p>Manufacturing job losses, housing discrimination and disinvestment, and highway displacement shaped neighborhood life. The citywide 1975 fiscal crisis came after the Sedgwick party. The evidence of cultural formation lies in what people did: they organized rooms and crowds, worked with the records and equipment they had, and developed ways to dance and perform together.</p>
       <p>The Sugarhill Gang’s “Rapper’s Delight” carried party rhymes to a record-buying audience in 1979. In the excerpt, listen for the recurring bass line under the changing voices. Session bassist Chip Shearin played that line anew from Chic’s “Good Times.”</p>`,
   },
+  culture: {
+    title: "A Culture Beyond Music",
+    pages: focusPages("02 · FOUR ELEMENTS", "02 · 힙합의 네 가지 요소", [
+      topic("culture", "DJing", "디제잉",
+        "DJs cue records and extend the percussion break, making room for dancers and MCs to perform over the beat.",
+        "DJ는 음반의 시작점을 맞추고 타악기 중심의 브레이크를 늘려 댄서와 MC가 비트에 맞춰 공연할 수 있게 한다.",
+        { media: art("grandmaster-flash-1999.webp", "Grandmaster Flash · Mar. 9, 1999 · Place unrecorded", "그랜드마스터 플래시 · 1999년 3월 9일 · 장소 미상") }),
+      topic("culture-breaking", "Breaking", "브레이킹",
+        "Breakers answer the beat with movement and footwork. Dance made the performers’ response to the music visible.",
+        "브레이커는 몸짓과 발동작으로 비트에 응답한다. 음악을 받아들이고 표현하는 방식이 춤의 움직임에 드러난다.",
+        { media: art("breaking-london-1987.webp", "Breaking · 1987 · Covent Garden, London", "브레이킹 · 1987년 · 런던 코번트가든"),
+          notes: "<p>The photograph shows a later London scene. Compare the shared space of the dancers and spectators with the interaction between MCs and crowds at parties.</p>" }),
+      topic("culture-graffiti", "Graffiti", "그래피티",
+        "Writers put their names and lettering styles into public view. Painted subway cars carried those styles across New York.",
+        "그래피티 작가는 이름과 글자 양식을 도시 공간에 드러냈다. 그림과 글자가 그려진 지하철 차량은 그 양식을 뉴욕 곳곳으로 실어 날랐다.",
+        { media: art("nyc-subway-graffiti-1974.webp", "Subway writing · July 1974 · Lexington Avenue Line, NYC", "지하철 그래피티 · 1974년 7월 · 뉴욕 렉싱턴 애비뉴선"),
+          notes: "<p>The Lexington Avenue Line image is a period photograph from 1974. Graffiti had a history of its own and met other hip-hop practices through shared communities and networks.</p>" }),
+      topic("culture-mcing", "MCing", "엠시잉",
+        "MCs host the party and trade rhymes with the crowd. Rap grew from this live exchange into a way to tell stories and speak in public.",
+        "MC는 파티를 진행하고 관객과 라임을 주고받는다. 이런 현장 교류에서 자란 랩은 이야기를 전하고 공적으로 발언하는 방식이 되었다.",
+        { media: art("grandmaster-caz-2007.webp", "Grandmaster Caz · Apr. 10, 2007 · New York City", "그랜드마스터 캐즈 · 2007년 4월 10일 · 뉴욕"),
+          zoomTo: "resistance", notes: "<p>Grandmaster Caz’s photograph is a later portrait of an MC associated with the Cold Crush Brothers. Follow MCing from party rhymes into accounts of daily life and public debate.</p>" }),
+    ], archive([
+        object("nyc-subway-graffiti-1974.webp", "Subway writing · July 1974 · Lexington Avenue Line, NYC", "지하철 그래피티 · 1974년 7월 · 뉴욕 렉싱턴 애비뉴선", "Moving trains carried writers’ lettering across the city.", "운행하는 열차를 따라 그래피티 글자가 도시 곳곳에 노출되었다."),
+        object("grandmaster-flash-1999.webp", "Grandmaster Flash · Mar. 9, 1999 · Place unrecorded", "그랜드마스터 플래시 · 1999년 3월 9일 · 장소 미상", "A later photograph shows an early innovator at the decks.", "초기 디제잉의 개척자가 턴테이블을 다루는 후대 사진이다."),
+        object("grandmaster-caz-2007.webp", "Grandmaster Caz · Apr. 10, 2007 · New York City", "그랜드마스터 캐즈 · 2007년 4월 10일 · 뉴욕", "This later portrait introduces an MC associated with the Cold Crush Brothers.", "콜드 크러시 브라더스의 MC를 소개하는 후대 인물 사진이다."),
+        object("breaking-london-1987.webp", "Breaking · 1987 · Covent Garden, London", "브레이킹 · 1987년 · 런던 코번트가든", "Dancers and spectators share a public space in a later London scene.", "후대 런던의 공공 공간에서 댄서와 관객이 함께한 모습이다."),
+        object("nyc-subway-graffiti-1978.webp", "Painted subway car · 1978 · New York City", "그래피티가 그려진 지하철 차량 · 1978년 · 뉴욕", "Compare the lettering and scale with the 1974 Lexington Avenue Line photograph.", "1974년 렉싱턴 애비뉴선 사진과 글자의 모양과 크기를 비교한다."),
+        document("Dec. 8, 1979", "Buddy Esquire’s P.A.L. flyer", "A hand-designed notice for a Brothers Disco event at P.A.L. on Webster Avenue in the Bronx.", "브롱크스 웹스터 애비뉴 P.A.L.에서 열린 브라더스 디스코 행사의 수제 전단이다.", "https://digital.library.cornell.edu/catalog/ss%3A1333903"),
+        document("1976–1984", "Joe Conzo Jr. Archive", "A Bronx photographer documents early crews, parties and neighborhood life.", "브롱크스 사진가가 초기 크루와 파티, 지역의 일상을 기록하였다.", "https://digital.library.cornell.edu/collections/conzo"),
+      ], `${jump("culture-tools", "See the production tools", "제작 도구 보기")}<button class="ex-jump" data-lab>${b("Rhythm Lab", "리듬 비교실")}</button>`)),
+    notes: `<p>At Bronx parties, music, words, dance and visual art became connected. Follow these connections through DJing, breaking, graffiti and MCing. These practices had their own histories and often met at the same events or through shared networks. DJing shapes the beat, while MCing includes hosting as well as rapping. Breaking answers the music in movement. Graffiti writers made names visible on surfaces that could carry them across a city.</p><p>From these four elements, we will focus on MCing and follow rap from party rhymes into accounts of daily life and public debate.</p>
+      <p>The 1974 subway image is a period photograph. The Flash, Caz and London photographs illustrate the practices at later dates. Cornell’s event flyers give a different kind of evidence: they preserve the names of crews and performers, venues and details of how live events were organized.</p>`,
+  },
   resistance: {
     title: "Voices of Resistance",
-    body: exhibit("03 · RAP IN PUBLIC, 1980s", "03 · 공적 발언이 된 랩, 1980년대", "From daily life to public debate", "일상의 묘사에서 공적 논쟁으로",
-      `<div class="news-ledger early-news">
-        <div>
-          ${art("nwa-fbi-letter-1989.webp", "FBI letter to Priority Records · Aug. 1, 1989 · FBI Headquarters, Washington, D.C.", "프라이어리티 레코드에 보낸 FBI 서한 · 1989년 8월 1일 · 워싱턴 D.C. FBI 본부", "contain early-letter")}
-        </div>
-        <div class="ex-stack">
-          ${annotation("1982 · The Message", "1982년 · The Message", "Rap describes housing conditions and daily stress in a city neighborhood.", "랩으로 도시 주거 환경과 일상의 압박을 묘사하였다.")}
-          ${annotation("1988–1989 · Straight Outta Compton", "1988–1989년 · Straight Outta Compton", "N.W.A. criticized policing. An FBI official objected in a letter to its distributor.", "N.W.A.가 경찰을 비판하자 FBI 공보 담당자가 유통사에 항의 서한을 보냈다.")}
-          ${listen("message")}
-        </div>
-      </div>`,
-      archive([
+    pages: focusPages("03 · RAP IN PUBLIC, 1980s", "03 · 공적 발언이 된 랩, 1980년대", [
+      topic("resistance", "The Message", "〈The Message〉",
+        "In 1982, “The Message” brought housing conditions, economic stress and anxiety into a rap narrative. A repeating beat holds the verses together.",
+        "1982년 〈The Message〉는 주거 환경과 경제적 압박, 불안을 랩으로 풀어냈다. 반복되는 비트가 이야기의 흐름을 이어 준다.",
+        { track: "message" }),
+      topic("resistance-nwa", "N.W.A. and the FBI Letter", "N.W.A.와 FBI 서한",
+        "N.W.A. criticized policing on its 1988 album. In 1989, an FBI public-affairs official sent an objection to the distributor.",
+        "N.W.A.는 1988년 음반에서 경찰을 비판하였다. 1989년 FBI 공보 담당자가 유통사에 항의 서한을 보냈다.",
+        { media: art("nwa-fbi-letter-1989.webp", "FBI letter to Priority Records · Aug. 1, 1989 · Washington, D.C.", "프라이어리티 레코드에 보낸 FBI 서한 · 1989년 8월 1일 · 워싱턴 D.C.", "contain"),
+          notes: "<p>The letter records an FBI official’s correspondence with Priority Records. Read it as a response to the group’s criticism, with its authority and purpose distinct from a court order.</p>" }),
+    ], archive([
         document("1982", "The Message · National Recording Registry", "The Library of Congress describes the record’s attention to urban social conditions.", "미국 의회도서관은 이 음반이 도시의 사회적 현실에 주목하였다고 설명한다.", "https://www.loc.gov/static/programs/national-recording-preservation-board/documents/TheMessage.pdf"),
         document("Sept. 14, 1986", "Reagan’s national address on drug abuse", "The address presents prevention, treatment and enforcement within a national response.", "레이건 부부의 연설은 예방·치료·단속을 국가 차원의 대응으로 제시하였다.", "https://www.reaganlibrary.gov/archives/speech/address-nation-campaign-against-drug-abuse"),
         document("Oct. 27, 1986", "Anti-Drug Abuse Act · §1002", "The same five-year federal mandatory minimum applied at 5 g of cocaine base or 500 g of powder cocaine under the specified trafficking provision.", "해당 연방 유통 범죄 조항은 코카인 베이스 5g과 분말 코카인 500g에 같은 5년 의무최저형을 적용하였다.", "https://www.govinfo.gov/content/pkg/STATUTE-100/pdf/STATUTE-100-Pg3207.pdf#page=3"),
@@ -122,18 +176,20 @@ export const slideContent = {
   },
   industry: {
     title: "Rebellion Becomes an Industry",
-    body: exhibit("04 · REGIONAL SOUNDS, NATIONAL MARKET", "04 · 지역의 사운드와 전국 시장", "Two cities, a growing industry", "두 도시와 커지는 힙합 산업",
-      `<div class="album-spread early-albums">
-        <article>
-          ${art("wu-tang-yo-mtv-raps-1992-95.webp", "Wu-Tang · Yo! MTV Raps, ca. 1992–95", "우탱 클랜 · 1992–95년경 Yo! MTV Raps")}
-          <div class="early-album-caption"><h3>${b("<i>The Low End Theory</i>", "〈The Low End Theory〉")}</h3><p>${b("New York · 1991 · Jazz bass and crisp drums", "뉴욕 · 1991년 · 재즈 베이스와 선명한 드럼")}</p></div>
-        </article>
-        <article>
-          ${art("la-unrest-national-guard-1992.webp", "National Guard · Los Angeles, April 1992", "주방위군 · 1992년 4월 로스앤젤레스")}
-          <div class="early-album-caption"><h3>${b("<i>The Chronic</i>", "〈The Chronic〉")}</h3><p>${b("Los Angeles · 1992 · Funk bass and high synth leads", "로스앤젤레스 · 1992년 · 펑크 베이스와 고음 신시사이저 선율")}</p></div>
-        </article>
-      </div><div class="listening-pair">${listen("tribe")}${listen("gfunk")}</div>`,
-      archive([
+    pages: focusPages("04 · REGIONAL SOUNDS, NATIONAL MARKET", "04 · 지역의 사운드와 전국 시장", [
+      topic("industry", "New York Jazz Rap", "뉴욕의 재즈 랩",
+        "On A Tribe Called Quest’s 1991 album <i>The Low End Theory</i>, jazz-derived bass lines and crisp drums give the MCs room to trade verses.",
+        "어 트라이브 콜드 퀘스트의 1991년작 〈The Low End Theory〉에서는 재즈풍 베이스와 선명한 드럼 위로 MC들이 벌스를 주고받는다.",
+        { media: art("phife-dawg-cologne-1999.webp", "Tribe member Phife Dawg · Cologne, Germany, 1999", "트라이브의 멤버 파이프 도그 · 1999년 독일 쾰른") }),
+      topic("industry-can-i-kick-it", "“Can I Kick It?”", "〈Can I Kick It?〉",
+        "A sampled bass groove supports a call-and-response hook. This excerpt comes from the group’s 1990 debut, one year before <i>The Low End Theory</i>.",
+        "샘플 베이스 그루브 위로 주고받는 후렴이 이어진다. 이 곡은 〈The Low End Theory〉보다 1년 앞선 1990년 데뷔 음반에 실렸다.",
+        { track: "tribe", notes: "<p>Listen for the repeating bass figure and the exchanges between the lead voice and the responses. This is a separate recording from the 1991 album discussed on the preceding page.</p>" }),
+      topic("industry-west-coast", "Los Angeles G-Funk", "로스앤젤레스의 지펑크",
+        "Dr. Dre’s 1992 album <i>The Chronic</i> pairs funk bass and high synthesizer leads with relaxed vocal timing.",
+        "Dr. Dre의 1992년작 〈The Chronic〉은 펑크 베이스와 높은 신시사이저 선율에 여유로운 랩 타이밍을 결합하였다.",
+        { track: "gfunk", notes: "<p>“Nuthin’ but a ‘G’ Thang” is from <i>The Chronic</i>. The archive’s Guard photograph documents the Los Angeles unrest, a separate history of policing and racial inequality.</p>" }),
+    ], archive([
         record("A Tribe Called Quest", "The Low End Theory", "1991", "A featured New York album. Listen for the space bass and drums leave for the MCs.", "뉴욕 대표 전시 음반이다. 베이스와 드럼이 MC의 목소리에 남겨 주는 여백을 들어 본다.", "https://atribecalledquest.com/blogs/discography/1991-the-low-end-theory"),
         record("Dr. Dre", "The Chronic", "1992", "A featured Los Angeles album. Follow the contrast between deep funk bass, a high synthesizer lead and relaxed voices.", "LA 대표 전시 음반이다. 낮은 펑크 베이스, 높은 신시사이저 선율, 느긋한 목소리의 대비를 들어 본다.", "https://music.apple.com/us/album/the-chronic/1668460963"),
         record("Wu-Tang Clan", "Enter the Wu-Tang (36 Chambers)", "1993", "The ensemble changes voices over spare, rough-edged loops.", "거친 질감의 간결한 루프 위에서 여러 멤버의 목소리가 바뀐다.", "https://music.apple.com/us/album/enter-the-wu-tang-36-chambers/1746566237"),
@@ -143,29 +199,21 @@ export const slideContent = {
         record("2Pac", "All Eyez on Me", "1996", "A Death Row album that places bravado and vulnerability alongside each other.", "과시와 취약함이 함께 나타나는 데스 로 레코드 음반이다.", "https://music.apple.com/us/album/all-eyez-on-me/1588480719"),
         object("wu-tang-yo-mtv-raps-1992-95.webp", "Wu-Tang Clan on Yo! MTV Raps · ca. 1992–1995 · Place unrecorded", "〈Yo! MTV Raps〉에 출연한 우탱 클랜 · 1992–1995년경 · 장소 미상", "This television still points to national music-video circulation in the 1990s.", "이 방송 장면은 1990년대 음악 전문 방송의 전국 유통을 보여 준다."),
         object("phife-dawg-cologne-1999.webp", "Phife Dawg · 1999 · Cologne, Germany", "파이프 도그 · 1999년 · 독일 쾰른", "A concert image records an A Tribe Called Quest member performing abroad.", "어 트라이브 콜드 퀘스트 멤버의 해외 공연을 기록한 사진이다."),
+        object("la-unrest-national-guard-1992.webp", "California Army National Guard · April 1992 · Los Angeles", "캘리포니아 육군 주방위군 · 1992년 4월 · 로스앤젤레스", "A separate city-history document: Guard deployment during the unrest, not a G-funk recording session.", "소요 당시 주방위군 배치를 기록한 별도의 도시사 자료다. 지펑크 녹음 현장을 촬영한 사진은 아니다."),
         object("nas-hamburg-2003.webp", "Nas · Mar. 22, 2003 · Hamburg, Germany", "나스 · 2003년 3월 22일 · 독일 함부르크", "This later concert photo follows the New York artist beyond the decade of Illmatic.", "〈Illmatic〉 발표 이후 나스의 활동을 보여 주는 후대 해외 공연 사진이다."),
       ], `${jump("la-1992", "See the 1992 Los Angeles records", "1992년 로스앤젤레스 기록 보기")}${jump("women", "Hear women’s voices", "여성 음악가의 목소리 듣기")}${jump("fair-use", "Read the parody case", "패러디 판결 보기")}`)),
     notes: `<p>Record labels, national retail distribution and programs such as Yo! MTV Raps carried local records to new audiences. The broadcast still shows Wu-Tang Clan in that media context. The photograph from Los Angeles documents the 1992 unrest, a separate history of policing and racial inequality. Both archives help place the records in the cities where artists worked.</p>
-      <p>These coasts contained many sounds. New York boom bap often emphasized the kick and snare, while jazz rap explored jazz-derived bass lines and other textures. Dr. Dre’s G-funk used a combination of funk-derived grooves, synthesizers and voice. “Nuthin’ but a ‘G’ Thang” is from The Chronic. The second listening example, “Can I Kick It?”, is from A Tribe Called Quest’s 1990 debut, before The Low End Theory.</p>
+      <p>These coasts contained many sounds. New York boom bap often emphasized the kick and snare, while jazz rap explored jazz-derived bass lines and other textures. Dr. Dre’s G-funk used a combination of funk-derived grooves, synthesizers and voice. “Nuthin’ but a ‘G’ Thang” is from The Chronic. “Can I Kick It?” is from A Tribe Called Quest’s 1990 debut, before The Low End Theory.</p>
       <p>Major-label circulation brought attention and rewarded some marketable images of masculinity. Listen across the archive and the companion scene on women’s voices for a wider range of approaches, including jazz rap, humor and melodic storytelling. The records show a broader cultural and commercial geography than the publicity around a coastal rivalry suggests.</p>`,
   },
   "fair-use": {
     title: "Parody and Fair Use",
-    body: exhibit("COURT RECORD · MARCH 7, 1994", "법원 기록 · 1994년 3월 7일", "Can a commercial parody be fair use?", "상업적 패러디도 공정 이용이 될 수 있는가?",
-      `<div class="court-spread early-court">
-        ${art("campbell-opinion-1994.webp", "First page of the opinion, printed p. 571 · Mar. 7, 1994 · U.S. Supreme Court, Washington, D.C.", "다수의견 첫 페이지, 인쇄본 571쪽 · 1994년 3월 7일 · 워싱턴 D.C. 미국 연방대법원")}
-        <div class="early-court-text">
-          ${annotation("Campbell v. Acuff-Rose Music", "캠벨 대 어커프 로즈 뮤직", "2 Live Crew parodied the composition “Oh, Pretty Woman.” The Court reversed and remanded.", "2 라이브 크루가 〈Oh, Pretty Woman〉의 곡 자체를 패러디하였다. 대법원은 원심을 파기·환송하였다.")}
-          <ol class="early-factors">
-            <li>${b("Purpose and character of the use", "이용의 목적과 성격")}</li>
-            <li>${b("Nature of the copyrighted work", "저작물의 성격")}</li>
-            <li>${b("Amount and substantiality used", "이용한 부분의 양과 중요성")}</li>
-            <li>${b("Effect on the work’s potential market or value", "저작물의 잠재 시장 또는 가치에 미치는 영향")}</li>
-          </ol>
-          <p>${b("Commercial parody can qualify. Each use calls for its own four-factor review.", "상업적 패러디도 공정 이용이 될 수 있다. 개별 이용마다 네 요소를 따져야 한다.")}</p>
-        </div>
-      </div>`,
-      archive([
+    pages: focusPages("COURT RECORD · MARCH 7, 1994", "법원 기록 · 1994년 3월 7일", [
+      topic("fair-use", "Parody and Fair Use", "패러디와 공정 이용",
+        "In <i>Campbell v. Acuff-Rose Music</i>, the Supreme Court ruled that commercial parody can qualify as fair use under a case-by-case four-factor review. It reversed and remanded.",
+        "캠벨 대 어커프 로즈 뮤직 사건에서 미국 대법원은 상업적 패러디도 사안별로 네 가지 요소를 심사해 공정 이용으로 인정할 수 있다고 판단하였다. 대법원은 원심을 파기·환송하였다.",
+        { media: art("campbell-opinion-1994.webp", "First page of the opinion · printed p. 571 · March 7, 1994", "대법원 의견서 첫 페이지 · 인쇄본 571쪽 · 1994년 3월 7일", "contain") }),
+    ], archive([
         object("campbell-opinion-1994.webp", "First page of the opinion, printed p. 571 · Mar. 7, 1994 · U.S. Supreme Court, Washington, D.C.", "다수의견 첫 페이지, 인쇄본 571쪽 · 1994년 3월 7일 · 워싱턴 D.C. 미국 연방대법원", "Justice Souter opens the opinion by identifying the commercial parody question.", "수터 대법관은 상업적 패러디의 공정 이용 가능성을 쟁점으로 제시하였다."),
         document("1994", "510 U.S. 569 · Full opinion", "The Court rejected a presumption against commercial parody and returned the case for further proceedings.", "대법원은 상업적 패러디에 불리한 추정을 배제하고 사건을 하급심으로 돌려보냈다.", "https://tile.loc.gov/storage-services/service/ll/usrep/usrep510/usrep510569/usrep510569.pdf"),
         document("17 U.S.C. §107", "U.S. Copyright Office · Fair Use Index", "The Office explains the four statutory factors and the need for a case-specific inquiry.", "미국 저작권청은 네 가지 법정 요소와 개별 판단의 필요성을 설명한다.", "https://www.copyright.gov/fair-use/"),
@@ -177,9 +225,25 @@ export const slideContent = {
   },
   dream: {
     title: "From Artist to Entrepreneur",
-    body: exhibit('2000s · THE AMERICAN DREAM, REMIXED','2000년대 · 재구성된 아메리칸 드림','THE NAME. <em>THE BUSINESS.</em>','음악가의 이름과 브랜드 사업.',
-      `<div class="brand-ledger"><article>${art('adidas-superstar-2008.webp','Superstar sneakers · product photo, 2008','슈퍼스타 신발 · 2008년 제품 사진','contain')}<p class="deal">1986</p><h3>Run-DMC × adidas</h3><p>${b('A 1980s precedent: music and streetwear became an endorsement deal.','음악·거리 패션을 후원 계약으로 연결한 1980년대의 선례.')}</p></article><article class="brand-document"><span class="document-date">SEC · 2007</span><p class="deal">$204 MILLION</p><h3>Rocawear</h3><p>${b('Iconix bought brand and licensing assets: cultural recognition became a business asset.','Iconix가 브랜드·라이선스 자산을 인수하였다. 문화적 인지도의 사업 자산화 사례이다.')}</p><p class="brand-foundation">${b('Roc-A-Fella Records → Rocawear (1999)','Roc-A-Fella Records에서 1999년 Rocawear로 사업 확장')}</p></article><article>${art('beats-headphones-2019.webp','Beats headphones · later product, 2019','Beats 헤드폰 · 2019년 후대 제품','contain')}<p class="deal">2008 / 2014</p><h3>Beats → Apple</h3><p>${b('Launched in 2008; a $3 billion Apple acquisition announced in 2014.','2008년 출범, 2014년 Apple의 30억 달러 인수 발표.')}</p></article></div><p class="ex-caption">${b('Ownership can increase bargaining power; celebrity success does not measure a community’s opportunity.','사업 소유는 협상력을 높일 수 있다. 유명인의 성공과 공동체 전체의 기회는 구분한다.')}</p>`,
-      archive([
+    pages: focusPages("THE AMERICAN DREAM, REMIXED", "재구성된 아메리칸 드림", [
+      topic("dream", "Run-DMC × adidas", "Run-DMC와 아디다스",
+        "Run-DMC’s 1986 adidas endorsement turned the group’s music and streetwear into a brand partnership, an earlier example of hip-hop’s commercial influence.",
+        "Run-DMC의 1986년 아디다스 후원 계약은 음악과 거리 패션을 브랜드 협업으로 연결한 초기 사례였다.",
+        { media: art("adidas-superstar-2008.webp", "Superstar sneakers · product photo, 2008", "슈퍼스타 신발 · 2008년 제품 사진", "contain") }),
+      topic("dream-rocawear", "From Roc-A-Fella to Rocawear", "Roc-A-Fella에서 Rocawear로",
+        "Jay-Z expanded from recorded music into fashion. In 2007, Iconix paid $204 million in cash for specified Rocawear licensing and brand-management assets.",
+        "Jay-Z는 음반 사업에서 패션으로 영역을 넓혔다. 2007년 Iconix는 Rocawear의 특정 라이선스·브랜드 관리 자산을 현금 2억 400만 달러에 인수하였다.",
+        { notes: "<p>Rocawear dates to 1999. The transaction included a possible stock earn-out in addition to the cash payment for the assets. The SEC document describes the transaction rather than Jay-Z’s personal earnings. Sean John, founded in 1998, offers another fashion example in the archive.</p>" }),
+      topic("dream-beats", "Beats and Apple", "Beats와 Apple",
+        "Beats formally launched in 2008. In 2014 Apple announced a $3 billion acquisition that covered both Beats Music and Beats Electronics.",
+        "Beats는 2008년 정식 출범하였다. 2014년 Apple은 Beats Music과 Beats Electronics를 총 30억 달러에 인수한다고 발표하였다.",
+        { media: art("beats-headphones-2019.webp", "Beats headphones · later product, 2019", "Beats 헤드폰 · 2019년 후대 제품", "contain"),
+          notes: "<p>The total is the announced price for both businesses. The product photograph dates to 2019. Use the announcement to identify what was acquired and distinguish the business valuation from any founder’s personal payment.</p>" }),
+      topic("dream-ownership", "What Ownership Changes", "사업 소유가 바꾸는 것",
+        "Owning a brand or a label can strengthen an artist’s bargaining power. Celebrity deals show commercial influence while leaving broader access to opportunity an open question.",
+        "브랜드나 레이블을 소유하면 음악가의 협상력이 커질 수 있다. 유명인의 거래는 상업적 영향력을 보여 주며, 공동체 전체의 기회는 별도의 근거가 필요한 문제이다.",
+        { notes: "<p>Use the American Dream here as an interpretive question: how does owning an asset change bargaining power compared with making a living from recording and touring? Individual deals cannot measure class mobility or equal opportunity for Black Americans generally.</p>" }),
+    ], archive([
         object('run-dmc-music-express-1986.webp','Run-DMC · photographed in 1986','Run-DMC · 1986년 촬영','Sneakers, streetwear and rap performance became a visible commercial connection. This photograph dates to the endorsement era.','스니커즈·거리 패션·랩 공연의 상업적 연결. 후원 계약이 형성된 시기의 사진이다.'),
         object('adidas-superstar-2008.webp','Adidas Superstar · 2008 product photograph','아디다스 슈퍼스타 · 2008년 제품 사진','The object illustrates the shoe model; it is not a photograph of the 1986 concert or an original campaign advertisement.','신발 모델의 형태를 보여주는 자료이며 1986년 공연이나 당시 광고 사진은 아니다.'),
         document('1998 / 2010','Sean John × Macy’s','Launched in 1998, Sean John later announced a department-store sportswear partnership with Macy’s in 2010: hip-hop fashion in a national retail network.','1998년 출범한 Sean John은 2010년 Macy’s와 백화점 스포츠웨어 제휴를 발표하였다. 전국 유통망으로 확대된 힙합 패션 사례이다.','https://www.macysinc.com/newsroom/news/news-details/2010/Sean-John-Sportswear-to-be-Sold-Exclusively-at-Macys-05-05-2010/default.aspx'),
@@ -191,14 +255,15 @@ export const slideContent = {
   },
   south: {
     title: "A New Musical Geography",
-    body: exhibit('1990s–2000s · A NEW MUSICAL GEOGRAPHY','1990–2000년대 · 확장된 음악 지도','THE SOUTH <em>HAS A SAY.</em>','남부의 독자적인 음악적 표현.',
-      `<div class="ex-columns southern-map"><div class="ex-stack">${art('outkast-2001.webp','OutKast · Area:One, July 11, 2001','OutKast · 2001년 7월 11일 Area:One 공연')}<div class="city-detail" id="city-detail" aria-live="polite"><h3>${b('Atlanta','애틀랜타')}</h3><p>${b('OutKast’s experimentation · Lil Jon’s crunk<br>T.I., Jeezy and Gucci Mane’s early trap','OutKast의 실험 · Lil Jon의 크렁크 · T.I.·Jeezy·Gucci Mane의 초기 트랩')}</p></div></div><figure class="city-map"><svg viewBox="0 0 680 420" role="img" aria-label="Schematic map of major US hip-hop cities"><path class="land" d="M70 60 L250 86 405 84 485 66 525 102 564 96 594 122 568 153 547 203 514 237 521 289 540 342 526 347 502 304 482 278 451 282 419 272 391 291 361 283 338 295 318 327 296 312 276 271 232 260 215 229 173 220 148 199 113 193 90 162 78 121Z"/><text x="334" y="169" class="map-watermark">UNITED STATES</text></svg><div class="map-cities">${[
-        ["ny", "New York", "뉴욕", 81, 30],
-        ["la", "Los Angeles", "로스앤젤레스", 14, 44],
-        ["houston", "Houston", "휴스턴", 47, 74],
-        ["memphis", "Memphis", "멤피스", 58, 49],
-        ["orleans", "New Orleans", "뉴올리언스", 62, 68],
-        ["atlanta", "Atlanta", "애틀랜타", 72, 57],
+    pages: focusPages("1990s–2000s · A NEW MUSICAL GEOGRAPHY", "1990–2000년대 · 확장된 음악 지도", [
+      visual("south", "The Southern Hip-Hop Map", "미국 남부 힙합 지도",
+        `<div class="ex-columns southern-map"><div class="ex-stack"><div class="city-detail" id="city-detail" aria-live="polite"><h3>${b('Atlanta','애틀랜타')}</h3><p>${b('OutKast’s experimentation · Lil Jon’s crunk<br>T.I., Jeezy and Gucci Mane’s early trap','OutKast의 실험 · Lil Jon의 크렁크 · T.I.·Jeezy·Gucci Mane의 초기 트랩')}</p></div></div><figure class="city-map"><svg viewBox="0 0 680 420" role="img" aria-label="Schematic map of major US hip-hop cities"><path class="land" d="M70 60 L250 86 405 84 485 66 525 102 564 96 594 122 568 153 547 203 514 237 521 289 540 342 526 347 502 304 482 278 451 282 419 272 391 291 361 283 338 295 318 327 296 312 276 271 232 260 215 229 173 220 148 199 113 193 90 162 78 121Z"/><text x="334" y="169" class="map-watermark">UNITED STATES</text></svg><div class="map-cities">${[
+        ["ny", "New York", "뉴욕", 87, 17],
+        ["la", "Los Angeles", "로스앤젤레스", 14, 42],
+        ["houston", "Houston", "휴스턴", 39, 81],
+        ["memphis", "Memphis", "멤피스", 57, 24],
+        ["orleans", "New Orleans", "뉴올리언스", 64, 84],
+        ["atlanta", "Atlanta", "애틀랜타", 84, 52],
       ]
         .map(
           ([id, en, ko, x, y]) =>
@@ -206,8 +271,13 @@ export const slideContent = {
         )
         .join(
           "",
-        )}</div><figcaption>${b("Schematic positions. Select a city to compare sounds.", "위치를 단순화한 지도이다. 도시를 선택하면 음악적 특징을 비교할 수 있다.")}</figcaption></figure></div>`,
-      archive([
+        )}</div><figcaption>${b("Schematic positions. Select a city to compare sounds.", "위치를 단순화한 지도이다. 도시를 선택하면 음악적 특징을 비교할 수 있다.")}</figcaption></figure></div>`),
+      topic("south-atlanta", "OutKast’s Atlanta Sound", "애틀랜타의 OutKast",
+        "OutKast brought melodic hooks, funk and electronic textures into Atlanta rap. Listen to “Ms. Jackson” for one approach to Southern storytelling.",
+        "OutKast는 애틀랜타 랩에 멜로디 중심의 후렴과 펑크·전자음 질감을 담았다. 〈Ms. Jackson〉에서 이야기와 멜로디가 어우러지는 방식을 들어 보자.",
+        { media: art("outkast-2001.webp", "OutKast · Area:One, July 11, 2001", "OutKast · 2001년 7월 11일 Area:One 공연"),
+          track: "outkast", notes: "<p>OutKast’s melodic and experimental work sits alongside Lil Jon’s crunk and the early trap of T.I., Jeezy and Gucci Mane. Use the map and the Southern record collection to compare regional practices.</p>" }),
+    ], archive([
         object('outkast-2001.webp','OutKast on tour · 2001','투어 무대의 OutKast · 2001년','The Stankonia-era photograph puts Atlanta’s experimentation in a national touring context.','Stankonia 시기의 공연 사진으로 애틀랜타의 음악적 실험과 전국 투어의 연결을 보여준다.'),
         object('three-six-mafia-2007.webp','Three 6 Mafia · 2007','Three 6 Mafia · 2007년','DJ Paul and Juicy J represent one part of Memphis music. Their 1995 Mystic Stylez recording provides a dated listening example.','DJ Paul과 Juicy J는 멤피스 음악의 한 흐름을 보여준다. 1995년 Mystic Stylez로 당시 소리를 비교할 수 있다.'),
         record('OutKast','Stankonia','2000','Compare melodic hooks with dense funk and electronic arrangements.','멜로디 중심 후렴과 펑크·전자음 편곡을 비교한다.','https://music.apple.com/us/album/stankonia/255836651'),
@@ -215,13 +285,30 @@ export const slideContent = {
         document('HOUSTON','DJ Screw’s records and tapes','The University of Houston’s collection documents slowed records, local collaboration and mixtape circulation.','휴스턴대학교 소장 자료에서 느린 재생·지역 협업·믹스테이프 유통을 확인할 수 있다.','https://exhibits.lib.uh.edu/s/dj-screw-records/page/june-27th'),
         document('1997–2007','Local scenes, national markets','Matt Miller’s Southern Spaces essay traces regional institutions and national distribution. The South is a geography of different musical practices.','Matt Miller의 Southern Spaces 연구에 지역 기반과 전국 유통의 관계가 제시되어 있다. 남부는 서로 다른 음악적 실천의 집합이다.','https://southernspaces.org/2008/dirty-decade-rap-music-and-us-south-1997-2007/')
       ],jump('southern-records','Four cities: a record collection','남부 네 도시의 음반 컬렉션'))),
-    notes: `<p>Select a city on this schematic map to compare sounds. The positions are simplified and the map does not claim a single historical migration route. New York and Los Angeles remained active while Atlanta, Houston, Memphis and New Orleans became increasingly visible nationally.</p><p>Local labels, clubs, tape networks and audiences developed distinctive musical practices. OutKast’s stylistic range differs from Lil Jon’s shouted crunk, and both differ from the early trap records of T.I., Jeezy and Gucci Mane. In Houston, DJ Screw slowed and repeated recordings. Memphis rap’s darker loop textures and New Orleans bounce’s call and response reflect other local histories.</p><p>The archive and the four-city collection provide specific albums and original sources. OutKast’s Ms. Jackson offers a melodic Southern listening example rather than a substitute for every scene on the map.</p>${listen('outkast')}`
+    notes: `<p>Select a city on this schematic map to compare sounds. The positions are simplified and the map does not claim a single historical migration route. New York and Los Angeles remained active while Atlanta, Houston, Memphis and New Orleans became increasingly visible nationally.</p><p>Local labels, clubs, tape networks and audiences developed distinctive musical practices. OutKast’s stylistic range differs from Lil Jon’s shouted crunk, and both differ from the early trap records of T.I., Jeezy and Gucci Mane. In Houston, DJ Screw slowed and repeated recordings. Memphis rap’s darker loop textures and New Orleans bounce’s call and response reflect other local histories.</p><p>The archive and the four-city collection provide specific albums and original sources. OutKast’s Ms. Jackson offers a melodic Southern listening example rather than a substitute for every scene on the map.</p>`
   },
   politics: {
     title: "From Protest to Participation",
-    body: exhibit('1989–2015 · PROTEST & PARTICIPATION','1989–2015년 · 저항과 정치 참여','A RECORD. <em>A PUBLIC ACTION.</em>','음악에서 공적 참여로.',
-      `<div class="ex-columns"><div class="ex-stack">${art('obama-jayz-springsteen-2012.webp','Columbus, Ohio · November 5, 2012','오하이오주 콜럼버스 · 2012년 11월 5일')}<p class="ex-caption">${b('Jay-Z, Barack Obama and Bruce Springsteen at a campaign rally.','선거 유세에 참여한 Jay-Z·버락 오바마·브루스 스프링스틴.')}</p>${listen('alright')}</div><div class="ex-stack">${annotation('2004 · Vote or Die','2004년 · Vote or Die','Celebrity visibility was directed toward voter registration and turnout.','유명인의 인지도를 유권자 등록·투표 독려에 활용하였다.')}${annotation('2008 / 2012 · Campaigns','2008·2012년 · 선거운동','Artists endorsed candidates and performed at rallies; the effect on votes is a separate question.','음악가들이 후보 지지와 유세 공연에 참여하였다. 득표 효과는 별도의 검증 대상이다.')}${annotation('2015 · Alright in Cleveland','2015년 · 클리블랜드의 Alright','Protesters sang the refrain: listeners turned a record into collective speech.','시위대가 후렴을 합창하며 노래를 집단적 발언으로 활용하였다.')}</div></div>`,
-      archive([
+    pages: focusPages("1989–2015 · PROTEST & PARTICIPATION", "1989–2015년 · 저항과 정치 참여", [
+      topic("politics", "Vote or Die", "Vote or Die 캠페인",
+        "The 2004 campaign used celebrities’ public visibility to encourage voter registration and turnout, especially among young people.",
+        "2004년 Vote or Die 캠페인은 유명인의 인지도를 활용해 청년층의 유권자 등록과 투표 참여를 독려하였다."),
+      topic("politics-2008", "Artists on the Campaign Trail", "선거운동에 참여한 음악가",
+        "Jay-Z publicly supported Barack Obama in 2008. The Philadelphia photograph documents a campaign appearance.",
+        "Jay-Z는 2008년 버락 오바마를 공개적으로 지지하였다. 사진은 필라델피아 선거운동 행사에 참여한 모습을 기록한다.",
+        { media: art("jayz-obama-rally-2008.webp", "Jay-Z · Philadelphia, November 3, 2008", "Jay-Z · 2008년 11월 3일 필라델피아"),
+          notes: "<p>Artists endorsed candidates and performed at rallies. A photograph establishes a dated public appearance. Measuring persuasion or votes calls for separate evidence.</p>" }),
+      topic("politics-2012", "The 2012 Columbus Rally", "2012년 콜럼버스 유세",
+        "Jay-Z and Bruce Springsteen joined Barack Obama at a Columbus campaign rally. Performers’ presence shows one way they took part in electoral politics.",
+        "Jay-Z와 브루스 스프링스틴은 콜럼버스에서 버락 오바마의 선거 유세에 참여하였다. 음악가가 선거 정치에 관여한 한 방식이다.",
+        { media: art("obama-jayz-springsteen-2012.webp", "Columbus, Ohio · November 5, 2012", "오하이오주 콜럼버스 · 2012년 11월 5일"),
+          notes: "<p>The Columbus photograph dates to 2012, four years after the Philadelphia appearance. Each documents public support at a particular event. The political positions of artists, organizers and listeners varied.</p>" }),
+      topic("politics-alright", "“Alright” in Cleveland", "클리블랜드에서 울려 퍼진 〈Alright〉",
+        "In 2015, Cleveland protesters sang the refrain of Kendrick Lamar’s “Alright.” The crowd used a recording as a shared public statement.",
+        "2015년 클리블랜드 시위 참가자들은 켄드릭 라마의 〈Alright〉 후렴을 함께 불렀다. 청중은 노래를 집단적 발언으로 활용하였다.",
+        { media: art("kendrick-2015.webp", "Kendrick Lamar · 2015 performance, Hollywood Palladium", "켄드릭 라마 · 2015년 할리우드 팔라디움 공연"),
+          track: "alright", notes: "<p>REVOLT’s footage documents the Cleveland crowd protesting police violence and singing the refrain. The portrait on this page is a concert image. The archive’s San Jose photo documents a different protest in 2020.</p>" }),
+    ], archive([
         object('jayz-obama-rally-2008.webp','Jay-Z · Philadelphia, November 3, 2008','Jay-Z · 2008년 11월 3일 필라델피아','This image belongs to the 2008 campaign, separately from the Columbus photograph of 2012.','2008년 선거운동 사진이며 2012년 콜럼버스 사진과 구분한다.'),
         object('obama-jayz-springsteen-2012.webp','Columbus campaign appearance · 2012','콜럼버스 선거 유세 · 2012년','Campaign participation connects performance, celebrity and electoral organization. The photograph does not measure persuasion or votes.','공연·인지도·선거 조직의 연결 사례이다. 사진으로 설득 효과나 득표수를 측정할 수는 없다.'),
         document('2004','Vote or Die: a participant’s account','Sean Combs explains the campaign in a contemporary CNN interview. Read the original statements alongside the later campaign imagery.','당시 CNN 인터뷰에 기록된 Sean Combs의 캠페인 설명. 활동 당사자의 발언으로 검토한다.','https://transcripts.cnn.com/show/acd/date/2004-09-02/segment/01'),
@@ -233,9 +320,24 @@ export const slideContent = {
   },
   mainstream: {
     title: "Market Leadership and Artistic Recognition",
-    body: exhibit('2010s · MARKET SHARE & INSTITUTIONAL RECOGNITION','2010년대 · 시장 점유율과 제도적 인정','THE CHARTS. <em>THE PRIZE.</em>','음악시장의 중심과 예술적 인정.',
-      `<div class="ex-columns"><figure class="market-chart"><h3>${b('2017 U.S. total music consumption','2017년 미국 전체 음악 소비량')}</h3><div class="market-row"><b>R&B / HIP-HOP</b><div><i style="--share:81.6667%">24.5%</i></div></div><div class="market-row rock"><b>ROCK</b><div><i style="--share:69.3333%">20.8%</i></div></div><p class="chart-note">${b('Scale: 0–30% · Two categories shown, not the whole market.<br>Nielsen: albums + track-equivalent + on-demand streaming-equivalent albums.','축 범위 0–30% · 전체 시장 중 두 범주만 표시. 음반 판매·트랙 환산·주문형 스트리밍 환산 음반을 합산한 Nielsen 지표.')}</p><figcaption>${b('R&B and hip-hop are a combined category. This is not album-sales share or hip-hop alone.','R&B와 힙합의 합산 범주이다. 음반 판매량 점유율이나 힙합 단독 수치가 아니다.')}</figcaption></figure><div class="ex-stack"><div class="award-record"><p>${b('2018 · PULITZER PRIZE FOR MUSIC','2018년 · 퓰리처상 음악 부문')}</p><p class="award-title">DAMN.</p><h3>Kendrick Lamar</h3><p>${b('2017 album · A landmark beyond the prize’s classical and jazz tradition.','2017년 발매 음반. 클래식·재즈 중심 수상 역사 밖의 중요한 인정 사례.')}</p>${original('https://www.pulitzer.org/winners/kendrick-lamar','Read the award record','공식 수상 기록')}</div>${listen('migos')}</div></div>`,
-      archive([
+    pages: focusPages("2010s · MARKET SHARE & INSTITUTIONAL RECOGNITION", "2010년대 · 시장 점유율과 제도적 인정", [
+      visual("mainstream", "The 2017 U.S. Music Market", "2017년 미국 음악 시장",
+        `<figure class="market-chart" aria-label="2017 U.S. total music consumption"><div class="market-row"><b>R&B / HIP-HOP</b><div><i style="--share:81.6667%">24.5%</i></div></div><div class="market-row rock"><b>ROCK</b><div><i style="--share:69.3333%">20.8%</i></div></div><p class="chart-note">${b('Scale: 0–30% · Two categories shown.','축 범위 0–30% · 전체 시장 중 두 범주만 표시.')}</p><figcaption>${b('Album-equivalent consumption · R&B and hip-hop combined.','환산 음반 소비량 · R&B와 힙합의 합산 범주.')}</figcaption></figure>`),
+      topic("mainstream-measure", "What the Market Share Measures", "음악 소비량의 집계 기준",
+        "Nielsen combines album sales with track and on-demand audio/video streaming equivalents. R&B/Hip-Hop is a combined category, not hip-hop alone or album sales alone.",
+        "Nielsen은 음반 판매와 개별 곡·주문형 음원 및 영상 스트리밍의 음반 환산량을 합산하였다. R&B/Hip-Hop은 합산 범주이며 힙합 단독 수치나 음반 판매량 점유율이 아니다."),
+      topic("mainstream-pulitzer", "A Pulitzer for DAMN.", "〈DAMN.〉의 퓰리처상 수상",
+        "Kendrick Lamar’s 2017 album <i>DAMN.</i> won the 2018 Pulitzer Prize for Music, the first winning work outside classical music or jazz.",
+        "켄드릭 라마의 2017년작 〈DAMN.〉은 2018년 퓰리처상 음악 부문을 수상하였다. 클래식과 재즈 이외 장르의 작품으로는 처음이었다.",
+        { media: art("kendrick-2015.webp", "Kendrick Lamar · 2015 performance", "켄드릭 라마 · 2015년 공연"),
+          actions: original("https://www.pulitzer.org/winners/kendrick-lamar", "Read the award record", "공식 수상 기록"),
+          notes: "<p><i>DAMN.</i> and <i>To Pimp a Butterfly</i> are separate albums. The award documents institutional recognition. The portrait shows a 2015 performance, and the official citation identifies the 2017 album honored in 2018.</p>" }),
+      topic("mainstream-trap", "Trap in the Mainstream", "주류에 진입한 트랩",
+        "In “Bad and Boujee,” Migos put quick hi-hat subdivisions and alternating voices against a slower-feeling pulse.",
+        "Migos의 〈Bad and Boujee〉에서는 느리게 느껴지는 박 위로 하이햇이 빠르게 잘게 나뉘고 목소리가 번갈아 등장한다.",
+        { media: art("tr808-phoenix-museum-2019.webp", "Roland TR-808 · museum photograph, 2019", "Roland TR-808 · 2019년 박물관 사진", "contain"),
+          track: "migos", notes: "<p>The TR-808 was released in 1980. Trap often uses sampled or emulated descendants of its long kick. The photograph supplies hardware context for listening to the record’s production.</p>" }),
+    ], archive([
         document('2017 · p. 31','The original Nielsen genre table','Total Volume: R&B/Hip-Hop 24.5%, Rock 20.8%. These are shares of album-equivalent consumption, not a listener survey or two categories adding to 100%.','Total Volume 기준 R&B/Hip-Hop 24.5%, Rock 20.8%. 환산 소비량의 점유율이며 청취자 설문이나 두 범주의 합계 100%를 뜻하지 않는다.','https://strivesponsorship.com/wp-content/uploads/2018/02/Nielsen-US-year-end-music-report-2017.pdf#page=31'),
         document('2017 · p. 4','What the denominator contains','636.6 million album-equivalent units across genres. Ten digital track purchases or 1,500 on-demand audio/video streams equal one album in this report.','전체 장르 합계 6억 3,660만 환산 음반 단위. 해당 보고서는 디지털 트랙 구매 10회 또는 주문형 오디오·비디오 스트리밍 1,500회를 음반 1장으로 환산한다.','https://strivesponsorship.com/wp-content/uploads/2018/02/Nielsen-US-year-end-music-report-2017.pdf#page=4'),
         document('2017 / 2016','72% is growth, not market share','The combined category’s on-demand audio streams rose 72% over 2016. Streaming growth helped shape consumption; the measure differs from the 24.5% total-volume share.','합산 범주의 주문형 오디오 스트리밍이 2016년 대비 72% 증가하였다. 전체 소비량 점유율 24.5%와 다른 지표이다.','https://www.nielsen.com/insights/2018/2017-music-us-year-end-report/'),
@@ -247,17 +349,20 @@ export const slideContent = {
   },
   internet: {
     title: "Music from the Bedroom",
-    body: exhibit("08 · INTERNET DISTRIBUTION", "08 · 인터넷 유통", "Music from the bedroom", "침실에서 시작된 음악",
-      `<div class="ex-columns late-exhibit late-distribution">
-        ${art("lil-peep-los-angeles-2017.webp", "Lil Peep onstage in Los Angeles · May 10, 2017", "로스앤젤레스 무대의 Lil Peep · 2017년 5월 10일", "late-peep")}
-        <div class="ex-stack late-routes">
-          ${annotation("Before an upload", "업로드 이전", "Lil Peep made “Star Shopping” in his bedroom in 2015.", "Lil Peep은 2015년 침실에서 〈Star Shopping〉을 만들었다.")}
-          ${annotation("Record distribution", "음반 유통", "Artist → label → retail or broadcast → listeners", "아티스트 → 레이블 → 판매점·방송 → 청중")}
-          ${annotation("One online route", "인터넷 유통 경로의 예", "Artist → platform → listeners who share and respond", "아티스트 → 플랫폼 → 곡을 공유하고 반응을 전하는 청중")}
-          <p class="ex-caption">${b("An upload opens access; recommendation systems and revenue rules still shape who is heard and paid.", "업로드 기회는 확대되었지만 추천 구조와 수익 배분은 여전히 노출과 소득에 영향을 미친다.")}</p>
-        </div>
-      </div>`,
-      archive([
+    pages: focusPages("08 · INTERNET DISTRIBUTION", "08 · 인터넷 유통", [
+      topic("internet", "Music from the Bedroom", "침실에서 시작된 음악",
+        "Lil Peep made “Star Shopping” in his bedroom in 2015. The spare guitar and intimate vocal could travel well beyond the room where he worked.",
+        "Lil Peep은 2015년 침실에서 〈Star Shopping〉을 만들었다. 간결한 기타와 친밀하게 들리는 보컬은 작업 공간을 넘어 더 넓은 청중에게 전해졌다.",
+        { media: art("lil-peep-los-angeles-2017.webp", "Lil Peep onstage in Los Angeles · May 10, 2017", "로스앤젤레스 무대의 Lil Peep · 2017년 5월 10일") }),
+      topic("internet-distribution", "How Recordings Reach Listeners", "녹음이 청중에게 닿는 경로",
+        "A label could distribute records through stores and broadcasters. An artist could upload directly to SoundCloud, where listeners helped circulate songs through reposts and responses.",
+        "레이블은 판매점과 방송을 통해 음반을 유통할 수 있었다. 음악가는 SoundCloud에 직접 곡을 올릴 수 있었고, 청중은 공유와 반응을 통해 곡을 퍼뜨렸다.",
+        { notes: "<p>These are two possible routes. Managers, digital distributors and labels could still become involved after a release, and online discovery could feed live touring as well as record deals.</p>" }),
+      topic("internet-platforms", "Access and Platform Power", "공개 기회와 플랫폼의 영향력",
+        "An upload can make a song public before a record deal. Recommendation systems and revenue rules still shape who gets heard and paid.",
+        "음악가는 레이블과 계약하기 전에도 곡을 올려 공개할 수 있다. 추천 방식과 수익 배분 규칙은 여전히 노출과 수익에 영향을 미친다.",
+        { notes: "<p>Access to upload gives no guarantee of visibility or steady revenue. SoundCloud can describe a scene and its routes of discovery. For musical comparisons, name the audible traits of individual recordings.</p>" }),
+    ], archive([
         object("lil-peep-los-angeles-2017.webp", "Lil Peep · Los Angeles, 2017", "Lil Peep · 로스앤젤레스, 2017년", "The concert photograph documents Peep performing two years after he made “Star Shopping.”", "〈Star Shopping〉을 만든 지 2년 뒤의 공연이다."),
         object("yung-lean-brooklyn-2014.webp", "Yung Lean · Brooklyn, 2014", "Yung Lean · 브루클린, 2014년", "The Swedish artist’s Brooklyn appearance places the online scene within a touring circuit.", "스웨덴 아티스트의 브루클린 공연은 온라인에서 형성된 음악이 공연장에서도 유통된 사례다."),
         record("Lil Peep", "Star Shopping", "2015 · recording", "A guitar loop and an intimate delivery carry the song. The estate describes its bedroom recording.", "기타 반복과 친밀한 보컬이 중심이다. 유족 자료에 침실에서의 녹음 경위가 실려 있다.", "https://uk.lilpeep.com/products/star-shopping-7-lp"),
@@ -266,23 +371,26 @@ export const slideContent = {
         document("2019", "SoundCloud and the music business", "Alphonse Pierre recounts how artists used the platform for discovery and built industry relationships.", "Alphonse Pierre가 새 음악의 발견 경로와 아티스트의 업계 진입 과정을 설명한다.", "https://pitchfork.com/thepitch/how-raps-soundcloud-generation-changed-the-music-business-forever/"),
       ], jump("digital-sounds", "Compare the sounds", "음악 양식 비교"))),
     notes: `<p>Start with a traceable production story. Lil Peep’s estate places the making of “Star Shopping” in a bedroom in the summer of 2015. The 2017 Los Angeles photograph shows the artist onstage. The recording story and the later image document two different settings in one career, from an inexpensive place to work to a live audience.</p>
-      <p>The arrows are schematics for two possible routes. An artist could post a track to SoundCloud, where comments, reposts and fan circulation could help it travel. By making public release possible before a record deal, platforms changed when labels might enter the process. Managers, digital distributors and labels could still enter later, and the ability to put a track online gave artists no guarantee of visibility or steady revenue.</p>
+      <p>The distribution pages describe two possible routes. An artist could post a track to SoundCloud, where comments, reposts and fan circulation could help it travel. By making public release possible before a record deal, platforms changed when labels might enter the process. Managers, digital distributors and labels could still enter later, and the ability to put a track online gave artists no guarantee of visibility or steady revenue.</p>
       <p>Compare Peep’s quiet guitar with the synthetic atmosphere of Yung Lean’s 2013 tape. The same online channels could carry both, so treat “SoundCloud rap” as a name for a scene and its routes of discovery. For a musical comparison, use the recordings in the archive and name the audible traits separately.</p>`,
   },
   "inner-voice": {
     title: "Strength and Vulnerability",
-    body: exhibit("08 · THE INNER VOICE", "08 · 내면의 목소리", "Strength and vulnerability", "강인함과 취약함의 공존",
-      `<div class="ex-columns late-exhibit">
-        <div class="photo-diptych late-listening-photos">
-          ${art("lil-peep-portrait-2016.webp", "Lil Peep · portrait, August 19, 2016", "Lil Peep의 초상 · 2016년 8월 19일", "portrait")}
-          ${art("juice-wrld-vmas-2018.webp", "Juice WRLD · MTV VMAs, August 20, 2018", "Juice WRLD · MTV VMAs, 2018년 8월 20일", "portrait")}
-        </div>
-        <div class="ex-stack">
-          ${annotation("A different performance of strength", "강인함을 표현하는 또 다른 방식", "Peep and Juice WRLD voice insecurity and loss through melody, repetition and different vocal intensities.", "Peep과 Juice WRLD는 멜로디, 반복, 서로 다른 보컬 강도로 불안과 상실을 표현한다.")}
-          <div class="listening-pair late-listen">${listen("peep")}${listen("lucid")}</div>
-        </div>
-      </div>`,
-      archive([
+    pages: focusPages("08 · THE INNER VOICE", "08 · 내면의 목소리", [
+      topic("inner-voice", "Lil Peep: “Star Shopping”", "Lil Peep의 〈Star Shopping〉",
+        "Peep’s quiet delivery leaves space around a repeating guitar figure. The spare production makes insecurity and vulnerability part of what the listener hears.",
+        "Peep의 절제된 보컬은 반복되는 기타 사이에 여백을 남긴다. 간결한 편곡 속에서 불안과 취약함이 드러난다.",
+        { media: art("lil-peep-portrait-2016.webp", "Lil Peep · portrait, August 19, 2016", "Lil Peep의 초상 · 2016년 8월 19일", "portrait"), track: "peep" }),
+      topic("inner-voice-juice-wrld", "Juice WRLD: “Lucid Dreams”", "Juice WRLD의 〈Lucid Dreams〉",
+        "A guitar loop supports a full-voiced sung hook. The return of both phrases gives the narrator’s recurring thoughts about a breakup a musical shape.",
+        "반복되는 기타 위에 힘 있게 부른 후렴이 놓인다. 두 구절이 거듭 돌아오며 이별을 곱씹는 화자의 생각을 음악으로 표현한다.",
+        { media: art("juice-wrld-vmas-2018.webp", "Juice WRLD · MTV VMAs, August 20, 2018", "Juice WRLD · MTV VMAs, 2018년 8월 20일", "portrait"),
+          track: "lucid", notes: "<p>The official video documents the 2018 single period. Listen for the contrast with Peep’s subdued delivery. The recording presents a narrator’s feelings through the sound and lyrics.</p>" }),
+      topic("inner-voice-jocelyn-flores", "XXXTentacion: “Jocelyn Flores”", "XXXTentacion의 〈Jocelyn Flores〉",
+        "On <i>17</i> (2017), “Jocelyn Flores” frames grief with a soft recurring vocal fragment and a spare beat.",
+        "2017년 음반 〈17〉에 실린 〈Jocelyn Flores〉는 잔잔하게 반복되는 목소리와 간결한 비트로 슬픔을 표현한다.",
+        { notes: "<p>Keep the discussion on how the work expresses grief. The lyric study addresses changes in the frequency of subjects in songs and does not assess individual diagnoses or the effects of listening.</p>" }),
+    ], archive([
         object("lil-peep-portrait-2016.webp", "Lil Peep · 2016", "Lil Peep · 2016년", "Pretty Puke’s portrait dates from the year after Peep made “Star Shopping.”", "Pretty Puke가 〈Star Shopping〉 녹음 이듬해에 촬영한 초상이다."),
         object("juice-wrld-vmas-2018.webp", "Juice WRLD · 2018 MTV VMAs", "Juice WRLD · 2018년 MTV VMAs", "The awards appearance documents one public setting for the artist in the year of the single’s wider release.", "싱글이 널리 유통된 해에 시상식에 참석한 모습이다."),
         record("Lil Peep", "Star Shopping", "2015 · recording", "Peep’s restrained delivery leaves room for the repeating guitar figure.", "절제된 보컬 사이로 반복되는 기타 선율이 들린다.", "https://uk.lilpeep.com/products/star-shopping-7-lp"),
@@ -292,11 +400,13 @@ export const slideContent = {
       ], jump("emo-lineage", "Melodic precedents", "멜로디 중심의 선행 작품") + jump("mental-health", "Lyric study", "가사 연구"))),
     notes: `<p>In “Star Shopping,” attend to the space left by the repeating guitar and the relatively subdued voice. Juice WRLD’s “Lucid Dreams” returns to a guitar phrase too, but the much more projecting, sung hook gives thoughts about a breakup a different shape. XXXTentacion’s “Jocelyn Flores,” from <i>17</i> (2017), is another comparison. It sets grief against a soft recurring vocal fragment and a spare beat.</p>
       <p>These records make insecurity, grief and loneliness part of public performance. The voices in the songs tell us about how the lyrics and production express those experiences. Keep the discussion on the works and the narratives they construct. In classroom listening, take the pain seriously without treating self-destruction as an artistic prerequisite.</p>
-      <p>The dates refer to different evidence. The Peep estate describes a 2015 recording, and the Juice WRLD official video documents the 2018 single period. For a separate question about changes in the frequency of these subjects, use the next scene’s five-year sample of popular rap lyrics. It measures language in songs and leaves clinical diagnoses and listener outcomes outside its scope.</p>`,
+      <p>The dates refer to different evidence. The Peep estate describes a 2015 recording, and the Juice WRLD official video documents the 2018 single period. For a separate question about changes in the frequency of these subjects, use the lyric study’s five-year sample of popular rap lyrics. It measures language in songs and leaves clinical diagnoses and listener outcomes outside its scope.</p>`,
   },
   "mental-health": {
     title: "Mental Health in Rap Lyrics",
-    body: `<div class="heading">${eyebrow("08 · THE EVIDENCE / JAMA PEDIATRICS", "08 · 연구에서 확인한 변화")}${heading("A change<br><em>in the lyrics.</em>", "가사에서 확인한 변화.")}${lead("A content analysis of 125 popular US rap songs: more references to mental health.", "미국 인기 랩 125곡의 내용 분석: 정신건강 관련 표현의 증가.")}</div><figure class="mental-chart"><div class="chart-legend"><span><i class="before"></i>1998</span><span><i class="after"></i>2018</span><span>${b("Share of each year’s top 25 songs", "각 연도 상위 25곡 중 비율")}</span></div>${[
+    pages: focusPages("08 · THE EVIDENCE / JAMA PEDIATRICS", "08 · 연구에서 확인한 변화", [
+      visual("mental-health", "Mental Health in Rap Lyrics", "랩 가사와 정신건강",
+        `<figure class="mental-chart"><div class="chart-legend"><span><i class="before"></i>1998</span><span><i class="after"></i>2018</span><span>${b("Share of each year’s top 25 songs", "각 연도 상위 25곡 중 비율")}</span></div>${[
       ["Depression references", "우울 표현", 16, 32],
       ["Mental-health metaphors", "정신건강 관련 은유", 8, 44],
       ["Suicide references", "자살 언급", 0, 12],
@@ -307,20 +417,34 @@ export const slideContent = {
       )
       .join(
         "",
-      )}<div class="chart-axis"><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></div><figcaption>${b("Kresovich et al. · Online 2020 / journal 2021 · 5 years × 25 songs = 125<br>Categories may overlap. Chart compares the first and last sampled years.", "Kresovich 외 · 온라인 발표 2020 / 학술지 2021 · 5개 연도 × 25곡 = 125곡 · 표현 범주는 중복될 수 있으며 첫 조사연도와 마지막 조사연도를 비교하였다.")}</figcaption></figure><p class="evidence-limit"><b>${b("Changes in lyrics ≠ effects on listeners", "표현의 변화 ≠ 청취자의 정신건강 효과")}</b><span>${b("This study does not establish reduced stigma or harmful effects.", "낙인 완화나 유해한 영향은 이 가사 분석만으로 입증되지 않는다.")}</span></p>`,
+      )}<div class="chart-axis"><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></div><figcaption>${b("125 popular U.S. rap songs · First and last sampled years shown.<br>Kresovich et al. · Online 2020 / journal 2021 · Categories may overlap.", "미국 인기 랩 125곡 · 첫 조사연도와 마지막 조사연도 비교. Kresovich 외 · 온라인 2020 / 학술지 2021 · 표현 범주 중복 가능.")}</figcaption></figure>`),
+      topic("mental-health-limits", "Lyrics Are Not Listener Outcomes", "가사 표현과 청취 효과의 구분",
+        "The study measures references in song lyrics. It does not establish changes in listeners’ mental health, reduced stigma or harmful effects. The categories overlap and cannot be added together.",
+        "이 연구는 가사 속 표현을 분석하였다. 청취자의 정신건강 변화나 낙인 완화·유해한 영향을 입증한 결과가 아니다. 표현 범주는 중복될 수 있으므로 비율을 합산할 수 없다."),
+    ]),
     notes: `<p>This study analyzed 125 popular US rap songs: 25 songs from each of five years, 1998, 2003, 2008, 2013, and 2018. Two coders examined the lyrics. Comparing the first and last years, depression references rose from 16 to 32 percent, mental-health metaphors from 8 to 44 percent, and suicide references from zero to 12 percent.</p><p>These percentages describe the sampled songs. They are not rates of illness among young Americans or shares of all hip-hop. Categories overlap, so the percentages cannot simply be added. Most importantly, the study measured lyrical content, not whether listening improved or worsened mental health. Greater public expression is observable; its effects on stigma or behavior require different evidence.</p>`,
   },
   fusion: {
     title: "Genre Boundaries and Cultural Identity",
-    body: exhibit("09 · CROSS-GENRE RECORDS", "09 · 장르를 넘나드는 음반", "Genre boundaries", "장르의 경계",
-      `<div class="ex-columns reverse late-exhibit late-reverse">
-        ${art("lil-nas-x-vmas-2019.webp", "Lil Nas X backstage at the MTV VMAs · August 26, 2019", "MTV VMAs 무대 뒤의 Lil Nas X · 2019년 8월 26일", "portrait")}
-        <div class="ex-stack">
-          ${annotation("2019 · The “Old Town Road” chart dispute", "2019년 · 〈Old Town Road〉 차트 논쟁", "Banjo-like plucking and trap drums share the track. Billboard cited its musical criteria when it removed the song from Hot Country Songs.", "밴조를 닮은 발현음과 트랩 드럼이 한 곡에 공존한다. Billboard는 음악적 기준을 들어 컨트리 차트에서 제외하였다.")}
-          ${annotation("2020–2021 · New textures", "2020–2021년 · 새로운 음향 질감", "<i>Whole Lotta Red</i> emphasizes rasp and abrupt ad-libs. “My Everything” sets a familiar R&amp;B sample against drill drums.", "〈Whole Lotta Red〉는 거친 발성과 짧은 애드리브를 강조한다. 〈My Everything〉은 친숙한 R&B 샘플에 드릴 리듬을 얹는다.")}
-        </div>
-      </div>`,
-      archive([
+    pages: focusPages("09 · CROSS-GENRE RECORDS", "09 · 장르를 넘나드는 음반", [
+      topic("fusion", "“Old Town Road” on the Country Chart", "컨트리 차트의 〈Old Town Road〉",
+        "Banjo-like plucking and trap drums share the original track. Billboard cited its musical criteria when it removed the song from Hot Country Songs in 2019.",
+        "원곡에는 밴조를 닮은 발현음과 트랩 드럼이 공존한다. Billboard는 2019년 음악적 기준을 들어 이 곡을 Hot Country Songs 차트에서 제외하였다.",
+        { media: art("lil-nas-x-vmas-2019.webp", "Lil Nas X backstage at the MTV VMAs · August 26, 2019", "MTV VMAs 무대 뒤의 Lil Nas X · 2019년 8월 26일", "portrait") }),
+      topic("fusion-old-town-remix", "Billy Ray Cyrus and the Remix", "빌리 레이 사이러스와 리믹스",
+        "The 2019 remix adds Billy Ray Cyrus’s voice to the original’s combination of country imagery and trap production.",
+        "2019년 리믹스는 컨트리 이미지와 트랩 사운드를 결합한 원곡에 빌리 레이 사이러스의 목소리를 더하였다.",
+        { notes: "<p>Compare the two versions as arrangements. The original appeared in late 2018. Lil Nas X described it as country trap, while critics raised questions about how race and access to country music shaped the debate.</p>" }),
+      topic("fusion-whole-lotta-red", "Carti’s Whole Lotta Red", "Carti의 〈Whole Lotta Red〉",
+        "On 2020’s <i>Whole Lotta Red</i>, Carti uses rasp and abrupt ad-libs. “Stop Breathing” sets those vocal choices against a forceful repeated beat.",
+        "Carti는 2020년작 〈Whole Lotta Red〉에서 거친 발성과 짧은 애드리브를 활용한다. 〈Stop Breathing〉에서는 강하게 반복되는 비트 위로 이런 발성이 드러난다.",
+        { media: art("playboi-carti-toronto-2016.webp", "Playboi Carti in Toronto · November 28, 2016", "토론토 무대의 Playboi Carti · 2016년 11월 28일", "portrait"),
+          notes: "<p>The Toronto photograph predates the album. Compare the raspy delivery with the bright, dominant synth loop in the later “Miss the Rage.”</p>" }),
+      topic("fusion-my-everything", "“My Everything” and Sample Drill", "〈My Everything〉과 샘플 드릴",
+        "In B-Lovee’s 2021 “My Everything,” Cash Cobain cuts a familiar Mary J. Blige sample into a fast, syncopated drill arrangement.",
+        "2021년 B-Lovee의 〈My Everything〉에서 Cash Cobain은 친숙한 메리 J. 블라이즈의 샘플을 잘라 빠르고 엇박이 두드러지는 드릴 비트에 얹었다.",
+        { notes: "<p>Compare the role of the familiar sample with the shifting bass and low voice of Pop Smoke’s “Dior” (2019). These are selected recordings with different producers and histories.</p>" }),
+    ], archive([
         object("lil-nas-x-vmas-2019.webp", "Lil Nas X · August 2019", "Lil Nas X · 2019년 8월", "The backstage photograph comes from later in the year of the country-chart dispute.", "컨트리 차트 논쟁이 벌어진 뒤 같은 해 열린 시상식의 무대 뒤 사진이다."),
         record("Lil Nas X", "Old Town Road", "2018 · original", "Hear the plucked loop and trap beat on the solo version in Columbia’s later catalog.", "Columbia의 후속 음반에 수록된 솔로 버전에서 발현음의 반복과 트랩 비트를 들을 수 있다.", "https://www.youtube.com/watch?v=9YpvNgCSaCU"),
         record("Lil Nas X feat. Billy Ray Cyrus", "Old Town Road (Remix)", "2019", "Cyrus adds a second vocal approach to the country–trap combination. This is the later remix discussed in the notes.", "사이러스가 컨트리와 트랩을 결합한 곡에 또 하나의 창법을 더한 후속 리믹스다.", "https://www.youtube.com/watch?v=r7qovpFAGrQ"),
@@ -338,21 +462,26 @@ export const slideContent = {
   },
   faith: {
     title: "Faith, Doubt, and Identity",
-    body: exhibit("10 · FAITH, IDENTITY & HIP-HOP", "10 · 신앙, 정체성과 힙합", "Faith, doubt, and identity", "신앙, 의심, 정체성",
-      `<div class="album-spread late-exhibit late-faith">
-        <article>
-          ${art("mahalia-jackson-amsterdam-1961.webp", "Mahalia Jackson at the Concertgebouw · April 23, 1961", "콘세르트헤바우 무대의 Mahalia Jackson · 1961년 4월 23일")}
-          <h3>${b("Gospel in rap", "랩에서 들리는 가스펠")}</h3>
-          <p>${b("“Jesus Walks”: choir, marching beat, sin and salvation.", "〈Jesus Walks〉의 합창·행진 비트와 죄·구원의 주제.")}</p>
-          ${listen("jesus")}
-        </article>
-        <article>
-          ${art("rakim-hamburg-1998.webp", "Rakim in Hamburg · June 3, 1998", "함부르크 무대의 Rakim · 1998년 6월 3일")}
-          <h3>${b("Five Percenter ideas", "Five Percent Nation의 사상")}</h3>
-          <p>${b("Rakim describes the influence of its lessons. Five Percenter language also appears in Wu-Tang’s work.", "Rakim은 이 운동의 가르침이 준 영향을 설명하였다. Wu-Tang의 작품에도 관련 어휘가 등장한다.")}</p>
-        </article>
-      </div>`,
-      archive([
+    pages: focusPages("10 · FAITH, IDENTITY & HIP-HOP", "10 · 신앙, 정체성과 힙합", [
+      topic("faith", "Gospel in “Jesus Walks”", "〈Jesus Walks〉에서 들리는 가스펠",
+        "The choir-like sound and marching beat in Kanye West’s 2004 single bring questions of faith, sin and salvation into mainstream rap.",
+        "카니예 웨스트의 2004년 싱글은 합창을 닮은 음색과 행진 비트를 통해 신앙·죄·구원의 질문을 주류 랩에 담았다.",
+        { media: art("mahalia-jackson-amsterdam-1961.webp", "Mahalia Jackson · Concertgebouw, Amsterdam, April 23, 1961", "Mahalia Jackson · 1961년 4월 23일 암스테르담 콘세르트헤바우"),
+          track: "jesus" }),
+      topic("faith-coloring-book", "Group Singing on Coloring Book", "〈Coloring Book〉의 함께 부르는 목소리",
+        "On “Blessings,” from Chance the Rapper’s 2016 <i>Coloring Book</i>, group singing and a repeated refrain evoke the sound of a congregation.",
+        "Chance the Rapper의 2016년작 〈Coloring Book〉에 실린 〈Blessings〉에서는 여러 목소리가 후렴을 반복하며 회중의 노래를 연상시킨다.",
+        { notes: "<p>Compare the sound of the group refrain here with the choir-like timbre on “Jesus Walks.” These are descriptions of the recordings’ musical vocabulary.</p>" }),
+      topic("faith-jesus-is-king", "Worship on Jesus Is King", "〈Jesus Is King〉에 담긴 예배",
+        "Kanye West’s 2019 <i>Jesus Is King</i> places Christian worship at the center through devotional themes and the Sunday Service Choir.",
+        "카니예 웨스트의 2019년작 〈Jesus Is King〉은 신앙을 직접 드러낸 가사와 Sunday Service Choir를 통해 기독교 예배를 작품의 중심에 둔다.",
+        { notes: "<p>Compare how the choir and devotional subject matter shape an entire album with the questions of faith and moral conflict in the earlier single “Jesus Walks.”</p>" }),
+      topic("faith-five-percent", "Five Percenter Ideas in Rap", "랩에 나타난 Five Percent Nation의 사상",
+        "Rakim describes how Five Percenter lessons informed his writing. Scholars also trace the movement’s vocabulary in Wu-Tang Clan’s recorded work.",
+        "Rakim은 Five Percent Nation의 가르침이 자신의 작사에 준 영향을 설명하였다. 연구자들은 Wu-Tang Clan의 작품에서도 이 운동의 어휘를 분석한다.",
+        { media: art("rakim-hamburg-1998.webp", "Rakim in Hamburg · June 3, 1998", "함부르크 무대의 Rakim · 1998년 6월 3일"),
+          notes: "<p>Clarence 13X founded the Five Percent Nation after leaving the Nation of Islam. The organizations are historically connected and distinct. Attribute evidence to the artist who spoke or the recording being studied. A recorded reference alone cannot establish the affiliations of every performer.</p>" }),
+    ], archive([
         object("mahalia-jackson-amsterdam-1961.webp", "Mahalia Jackson · Amsterdam, 1961", "Mahalia Jackson · 암스테르담, 1961년", "This performance documents a Black American gospel artist in concert and provides historical context for the church sounds heard elsewhere in the collection.", "미국 흑인 가스펠 아티스트의 공연 기록으로, 이 전시에 수록한 교회 음악의 역사적 배경을 보여 준다."),
         record("Mahalia Jackson", "Trouble of the World", "Columbia recording", "Listen to the long phrases and the rise and fall of intensity in Jackson’s solo gospel interpretation.", "잭슨의 가스펠 독창에서 길게 이어지는 구절과 강약의 변화를 들을 수 있다.", "https://www.youtube.com/watch?v=-BXigKjIrIc"),
         record("Kanye West", "Jesus Walks · The College Dropout", "2004", "Choral timbre and marching percussion give the song’s religious appeal a public voice.", "합창 음색과 행진풍 타악기가 신앙에 관한 호소를 두드러지게 한다.", "https://www.youtube.com/watch?v=1fpkdSfPzio"),
@@ -370,19 +499,21 @@ export const slideContent = {
   },
   global: {
     title: "From Export to Exchange",
-    body: exhibit("11 · GLOBAL HIP-HOP", "11 · 세계의 힙합", "From export to exchange", "수출에서 상호 교류로",
-      `<div class="ex-columns late-exhibit">
-        <div class="photo-diptych late-global-photos">
-          ${art("shing02-new-york-2011.webp", "Japanese rapper Shing02 in New York · September 24, 2011", "뉴욕 무대의 일본 래퍼 Shing02 · 2011년 9월 24일", "portrait")}
-          ${art("iam-fete-humanite-2014.webp", "IAM at Fête de l’Humanité · September 13, 2014", "Fête de l’Humanité 무대의 IAM · 2014년 9월 13일")}
-        </div>
-        <div class="ex-stack">
-          ${annotation("Korea ↔ United States", "한국 ↔ 미국", "j-hope and J. Cole share a track with Korean and English verses on “on the street” (2023).", "j-hope와 J. Cole의 〈on the street〉(2023)에 한국어와 영어 벌스가 담겼다.")}
-          ${annotation("Japan ↔ United States", "일본 ↔ 미국", "Nujabes and CYNE members Cise Starr and Akin make “Feather” (2005).", "Nujabes가 미국 그룹 CYNE의 Cise Starr·Akin과 〈Feather〉(2005)를 만들었다.")}
-          ${annotation("France ↔ United States", "프랑스 ↔ 미국", "Marseille’s IAM and Sunz of Man share “La saga” (1997).", "마르세유의 IAM과 Sunz of Man이 〈La saga〉(1997)에서 협업하였다.")}
-        </div>
-      </div>`,
-      archive([
+    pages: focusPages("11 · GLOBAL HIP-HOP", "11 · 세계의 힙합", [
+      topic("global", "j-hope and J. Cole", "j-hope와 J. Cole",
+        "On “on the street” (2023), South Korea’s j-hope and American rapper J. Cole take turns in Korean and English over a repeating whistle figure.",
+        "2023년 〈on the street〉에서 한국의 j-hope와 미국의 J. Cole은 반복되는 휘파람 선율 위로 한국어와 영어 벌스를 주고받는다."),
+      topic("global-nujabes", "Nujabes and CYNE", "Nujabes와 CYNE",
+        "The 2005 track “Feather” pairs a piano-led beat by Japan’s Nujabes with verses from Cise Starr and Akin of the U.S. group CYNE.",
+        "2005년 〈Feather〉는 일본의 Nujabes가 만든 피아노 중심 비트에 미국 그룹 CYNE의 Cise Starr와 Akin의 벌스를 결합하였다.",
+        { media: art("shing02-new-york-2011.webp", "Separate performance: Shing02 · New York, September 24, 2011", "별도의 공연 사례: Shing02 · 2011년 9월 24일 뉴욕", "portrait"),
+          notes: "<p>“Feather” appeared on <i>Modal Soul</i>. Shing02’s 2011 New York performance photograph documents a separate example of Japanese hip-hop in the United States. Use the official recording credits to identify the collaborators on “Feather.”</p>" }),
+      topic("global-iam", "IAM and Sunz of Man", "IAM과 Sunz of Man",
+        "Marseille’s IAM and U.S. group Sunz of Man share a beat and take turns in French and English on 1997’s “La saga.”",
+        "마르세유의 IAM과 미국 그룹 Sunz of Man은 1997년 〈La saga〉에서 하나의 비트 위로 프랑스어와 영어 벌스를 주고받았다.",
+        { media: art("iam-fete-humanite-2014.webp", "IAM at Fête de l’Humanité · September 13, 2014", "Fête de l’Humanité 무대의 IAM · 2014년 9월 13일"),
+          notes: "<p>The release credits document the collaboration. The 2014 concert photograph documents a later IAM performance in France. These are specific relationships within wider national scenes.</p>" }),
+    ], archive([
         record("IAM feat. Sunz of Man", "La saga", "1997", "French and English verses share a beat on IAM’s album from Marseille.", "마르세유 그룹 IAM의 음반에서 프랑스어와 영어 벌스가 같은 비트 위에 놓인다.", "https://www.youtube.com/watch?v=oK2uRn_uUqg"),
         object("iam-fete-humanite-2014.webp", "IAM · Fête de l’Humanité, 2014", "IAM · Fête de l’Humanité, 2014년", "This later concert documents IAM’s live presence in France. The official recording supplies the collaboration credit.", "이후 프랑스에서 열린 IAM의 공연이다. 협업 참여진은 공식 음원에서 확인할 수 있다."),
         record("Nujabes feat. Cise Starr & Akin", "Feather · Modal Soul", "2005", "A piano-led groove from Japan meets verses by two members of U.S. group CYNE.", "일본에서 제작한 피아노 중심의 그루브에 미국 그룹 CYNE 두 멤버의 랩이 더해졌다.", "https://www.youtube.com/watch?v=hQ5x8pHoIPA"),
@@ -398,28 +529,25 @@ export const slideContent = {
   },
   contradictions: {
     title: "Greater Influence, Unresolved Tensions",
-    body: exhibit("12 · HIP-HOP AND U.S. INSTITUTIONS", "12 · 힙합과 미국의 제도", "Greater influence, unresolved tensions", "영향력의 확대와 남은 모순",
-      `<div class="case-synthesis late-exhibit late-cases">
-        <article>
-          ${art("queen-latifah-kennedy-center-honors-2023.webp", "Queen Latifah · Kennedy Center Honors dinner, December 2, 2023", "케네디센터 공로상 만찬의 Queen Latifah · 2023년 12월 2일")}
-          <h3>${b("1993 · “U.N.I.T.Y.”", "1993년 · 〈U.N.I.T.Y.〉")}</h3>
-          <p>${b("A commercially released record speaks against misogyny and abuse.", "상업적으로 발매한 음반에서 여성혐오와 폭력을 비판하였다.")}</p>
-          ${jump("women", "Women’s voices", "여성의 발언")}
-        </article>
-        <article>
-          ${art("beats-headphones-2019.webp", "Beats headphones · photograph from May 2, 2019", "Beats 헤드폰 · 2019년 5월 2일 촬영", "contain")}
-          <h3>${b("2014 · Apple and Beats", "2014년 · Apple과 Beats")}</h3>
-          <p>${b("Brand ownership created value. A celebrity deal does not establish equality across the industry.", "브랜드 소유를 통해 사업 가치를 형성하였다. 유명인의 거래가 산업 전체의 평등을 입증하지는 않는다.")}</p>
-          ${jump("dream", "Brand ownership", "브랜드 소유")}
-        </article>
-        <article>
-          ${art("lil-nas-x-vmas-2019.webp", "Lil Nas X · MTV VMAs, August 26, 2019", "MTV VMAs의 Lil Nas X · 2019년 8월 26일", "portrait")}
-          <h3>${b("2019 · “Old Town Road”", "2019년 · 〈Old Town Road〉")}</h3>
-          <p>${b("A genre-crossing hit tests the criteria for a country chart.", "두 장르를 넘나든 히트곡이 컨트리 차트의 분류 기준을 쟁점으로 만들었다.")}</p>
-          ${jump("fusion", "Chart decisions", "차트 분류")}
-        </article>
-      </div>`,
-      archive([
+    pages: focusPages("12 · HIP-HOP AND U.S. INSTITUTIONS", "12 · 힙합과 미국의 제도", [
+      topic("contradictions", "A Record That Challenges Misogyny", "여성혐오에 맞선 음반",
+        "Queen Latifah used a commercial release, 1993’s “U.N.I.T.Y.,” to speak against misogyny and abuse within and beyond hip-hop.",
+        "퀸 라티파는 1993년 상업적으로 발매한 〈U.N.I.T.Y.〉에서 힙합 안팎의 여성혐오와 폭력을 비판하였다.",
+        { media: art("queen-latifah-kennedy-center-honors-2023.webp", "Queen Latifah · Kennedy Center Honors dinner, December 2, 2023", "케네디센터 공로상 만찬의 Queen Latifah · 2023년 12월 2일"),
+          actions: jump("women", "Women’s voices", "여성의 발언") }),
+      topic("contradictions-beats", "The Limits of a Celebrity Deal", "유명인의 거래가 보여 주는 범위",
+        "Brand ownership created value that Apple acquired in 2014. A single celebrity deal leaves industry-wide ownership and income distribution unanswered.",
+        "브랜드 소유로 형성된 사업 가치를 Apple이 2014년 인수하였다. 유명인의 단일 거래만으로 산업 전반의 소유나 소득 분포를 알 수는 없다.",
+        { media: art("beats-headphones-2019.webp", "Beats headphones · photograph from May 2, 2019", "Beats 헤드폰 · 2019년 5월 2일 촬영", "contain"),
+          actions: jump("dream-ownership", "Brand ownership", "브랜드 소유"),
+          notes: "<p>Apple acquired two Beats businesses. The 2019 photo shows a later product. Ask who owns the assets and how a larger company enters the picture.</p>" }),
+      topic("contradictions-country-chart", "A Hit Meets a Genre Boundary", "히트곡이 마주한 장르의 경계",
+        "“Old Town Road” reached a broad public in 2019 while its removal from Hot Country Songs raised questions about who gets classified as country.",
+        "2019년 〈Old Town Road〉는 넓은 청중에게 인기를 얻었고, Hot Country Songs 차트에서 제외되면서 누가 컨트리로 분류되는지가 쟁점이 되었다.",
+        { media: art("lil-nas-x-vmas-2019.webp", "Lil Nas X · MTV VMAs, August 26, 2019", "MTV VMAs의 Lil Nas X · 2019년 8월 26일", "portrait"),
+          actions: jump("fusion", "Chart decisions", "차트 분류"),
+          notes: "<p>Separate Billboard’s stated criteria from the public debate over genre and access for Black artists. A decision about one chart gives limited evidence about the motives of a wider industry.</p>" }),
+    ], archive([
         document("2024 · later institutional evidence", "Access and platform dependence", "SoundCloud’s transparency report describes personalized recommendations and some commercial considerations. Direct upload expands access while discovery still depends on platform rules.", "SoundCloud의 투명성 보고서는 맞춤형 추천과 일부 상업적 고려를 명시한다. 직접 업로드 기회와 추천 규칙에 대한 의존이 함께 존재한다.", "https://pages.soundcloud.com/en/transparency-reports/resources/Recommendations_on_SoundCloud_Report_2024.06.25_English.pdf"),
         document("2015", "“Alright” in Cleveland", "Protesters singing the song demonstrate how a commercial recording can become collective political speech.", "시위대의 〈Alright〉 합창은 상업 음원이 집단의 정치적 발언에 쓰인 사례다.", "https://www.youtube.com/watch?v=Z6bNTun3ZXg"),
         document("2020 / 2021", "Mental-health language in sampled lyrics", "The authors discuss potential openness and reduced stigma, alongside concerns about harmful imitation. The lyric study does not measure listener effects or prove either outcome.", "연구진은 대화·낙인 완화의 가능성과 위험한 행동의 모방 우려를 함께 논의한다. 가사 분석으로 어느 쪽의 청취 효과도 입증하지는 않는다.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC7921905/#t2"),
@@ -427,87 +555,78 @@ export const slideContent = {
         record("Queen Latifah", "U.N.I.T.Y.", "1993", "The recurring call for respect carries the record’s criticism of misogyny and abuse.", "존중을 요구하는 반복구가 여성혐오와 폭력에 대한 비판을 전한다.", "https://artsandculture.google.com/asset/u-n-i-t-y-video-0100/JgE594ZZ5puzEA"),
         document("May 2014", "Apple’s Beats acquisition announcement", "The announcement describes the acquisition of Beats Music and Beats Electronics.", "Apple은 Beats Music과 Beats Electronics의 인수 내용을 발표하였다.", "https://www.apple.com/newsroom/2014/05/28Apple-to-Acquire-Beats-Music-Beats-Electronics/"),
         document("March 2019", "Lil Nas X on genre and the charts", "The artist discusses his classification of “Old Town Road” as country trap.", "Lil Nas X는 〈Old Town Road〉를 컨트리 트랩으로 분류한 이유를 설명한다.", "https://time.com/5561466/lil-nas-x-old-town-road-billboard/"),
-      ], jump("politics", "Protest", "시위") + jump("mental-health", "Lyric evidence", "가사 연구") + jump("lyrics-law", "Creative work in court", "재판과 창작물"))),
-    notes: `<p>The three cases on screen place creative agency next to different forms of institutional power. Queen Latifah’s 1993 “U.N.I.T.Y.” uses a commercial record to criticize misogyny and abuse. The photo shows her at the 2023 Kennedy Center Honors dinner. Apple’s 2014 Beats deal shows the value built through hip-hop entrepreneurship and then acquired by a larger company. That deal cannot measure how ownership or earnings are distributed across the industry. The photograph shows headphones in 2019.</p>
+      ], jump("politics-alright", "Protest", "시위") + jump("mental-health", "Lyric evidence", "가사 연구") + jump("lyrics-law", "Creative work in court", "재판과 창작물"))),
+    notes: `<p>The three cases in this section place creative agency next to different forms of institutional power. Queen Latifah’s 1993 “U.N.I.T.Y.” uses a commercial record to criticize misogyny and abuse. The photo shows her at the 2023 Kennedy Center Honors dinner. Apple’s 2014 Beats deal shows the value built through hip-hop entrepreneurship and then acquired by a larger company. That deal cannot measure how ownership or earnings are distributed across the industry. The photograph shows headphones in 2019.</p>
       <p>“Old Town Road” reached a broad public while Billboard removed its initial version from Hot Country Songs. The debate concerned genre classification and access for Black artists. Billboard’s criteria and the public criticism document different positions. A change in one chart supplies limited evidence about the reasons people and institutions classify music the way they do.</p>
       <p>Three more cases in the archive locate the tensions elsewhere. Cleveland protesters repurposed “Alright” in 2015, an example of public action rather than a measure of policy change. The 125-song study records changes in mental-health expression within its sample, with effects on listeners outside its design. California’s AB 2799 treats possible bias as an evidentiary issue where creative work is offered in criminal court. These six cases place artists, audiences, companies, chart editors, researchers and courts in view, each with a different role.</p>`,
   },
   conclusion: {
     title: "A Record of America, a Force for Change",
-    body: `${eyebrow("13 · CONCLUSION", "13 · 결론")}${heading("A RECORD.<br><em>A FORCE.</em>", "미국의 기록, 변화의 힘.")}<p class="closing-ko">${b("Hip-hop records a changing America.<br>It also helps change America.", "힙합은 변화해 온 미국 사회의 기록이자 미국 사회를 변화시킨 문화적 힘이다.")}</p><div class="closing-timeline">${[
-      ["1970s", "Community & creation", "공동체와 창조"],
-      ["1980s", "Protest & voice", "저항과 발언"],
-      ["1990s", "Commerce & reach", "상업화와 대중화"],
-      ["2000s", "Ownership & participation", "소유와 참여"],
-      ["2010s", "Mainstream & inner life", "주류와 내면"],
-      ["2020s", "Fusion & exchange", "융합과 교류"],
-    ]
-      .map(([year, en, ko]) => `<p><b>${year}</b><span>${b(en, ko)}</span></p>`)
-      .join(
-        "",
-      )}</div><p class="closing-question">${b("When a culture becomes mainstream,<br>whose voices grow louder—and whose remain unheard?", "문화가 주류가 되었을 때 누구의 목소리는 더 커지고 누구의 목소리는 남겨지는가?")}</p><div class="closing-actions"><button class="solid" data-goto="sources">${b("Sources & image credits", "출처와 이미지 크레딧")}</button><button class="outline" data-goto="timeline">${b("America & hip-hop: a timeline", "미국 사회와 힙합 연표")}</button></div>`,
-    notes: `<p>Hip-hop brings together central themes in American society: racial diversity and inequality, freedom of expression, individual ambition, entrepreneurship, religious identity, and technological change. Its history is a record of America, but it is also a force that changes how people speak, organize, create, and do business.</p><p>The evidence takes different forms. A party shows cultural formation; Nielsen measures an industry; the Pulitzer Prize shows institutional recognition; legal cases and legislation show institutional change. The mental-health study measures lyrical expression, not effects on listeners. Keeping those distinctions clear lets us explain hip-hop’s influence without exaggerating it.</p><p>I want to end with this question: when a culture becomes mainstream, whose voices grow louder, and whose remain unheard?</p>`,
+    pages: focusPages("13 · CONCLUSION", "13 · 결론", [
+      topic("conclusion", "A Record of America, a Force for Change", "미국의 기록, 변화의 힘",
+        "Hip-hop records a changing America and helps change it. When a culture becomes mainstream, whose voices grow louder, and whose remain unheard?",
+        "힙합은 변해 온 미국 사회의 기록이자 미국 사회를 바꾸는 문화적 힘이다. 문화가 주류가 되었을 때 누구의 목소리는 더 커지고 누구의 목소리는 여전히 들리지 않는가?",
+        { actions: jump("sources", "Sources & image credits", "출처와 이미지 크레딧") + jump("timeline", "America & hip-hop: a timeline", "미국 사회와 힙합 연표") }),
+    ]),
+    notes: `<p>Hip-hop brings together central themes in American society: racial diversity and inequality, freedom of expression, individual ambition, entrepreneurship, religious identity, and technological change. Its history is a record of America, but it is also a force that changes how people speak, organize, create, and do business.</p><p>The evidence takes different forms. A party shows cultural formation; Nielsen measures an industry; the Pulitzer Prize shows institutional recognition; legal cases and legislation show institutional change. The mental-health study measures lyrical expression, not effects on listeners. Keeping those distinctions clear lets us explain hip-hop’s influence without exaggerating it.</p><p>The decades offer a shorthand for the presentation: the 1970s, community and creation; the 1980s, protest and voice; the 1990s, commerce and reach; the 2000s, ownership and participation; the 2010s, mainstream and inner life; the 2020s, fusion and exchange. See the timeline for the overlapping social and musical developments.</p><p>I want to end with this question: when a culture becomes mainstream, whose voices grow louder, and whose remain unheard?</p>`,
   },
   timeline: {
     title: "America and Hip-Hop: Parallel Histories",
-    body: `${eyebrow("APPENDIX · PARALLEL TIMELINE", "보충 · 병렬 연표")}${heading("The same decades.<br><em>Intersecting changes.</em>", "같은 시대, 서로의 변화.")}<div class="parallel-timeline"><div class="timeline-labels"><span>${b("Period", "시대")}</span><span>${b("American society & institutions", "미국 사회·제도")}</span><span>${b("Music & culture", "음악·문화")}</span></div>${[
-      [
-        "1970s",
-        "Deindustrialization · segregation · NYC fiscal crisis",
+    pages: focusPages("APPENDIX · PARALLEL TIMELINE", "보충 · 병렬 연표", [
+      decade("timeline", "1970s", "1970년대",
+        "Deindustrialization · segregation · New York City fiscal crisis",
         "탈산업화 · 주거 분리 · 뉴욕 재정 위기",
-        "The 1973 party · breaks · Rapper’s Delight (1979)",
-        "1973년 파티 · 브레이크 · 1979년 Rapper’s Delight",
-      ],
-      [
-        "1980s",
+        "The 1973 party · breaks · “Rapper’s Delight” (1979)",
+        "1973년 파티 · 브레이크 · 〈Rapper’s Delight〉(1979)"),
+      decade("timeline-1980s", "1980s", "1980년대",
         "Reagan era · tough policing · racial conflict",
         "레이건 시대 · 강경한 치안 정책 · 인종적 갈등",
-        "The Message · political hip-hop · early gangsta rap",
-        "The Message · 정치적 힙합 · 초기 갱스터 랩",
-      ],
-      [
-        "1990s",
-        "1992 LA unrest · MTV · consumer culture",
-        "1992년 LA 소요 · MTV와 소비문화",
+        "“The Message” · political hip-hop · early gangsta rap",
+        "〈The Message〉 · 정치적 힙합 · 초기 갱스터 랩"),
+      decade("timeline-1990s", "1990s", "1990년대",
+        "1992 Los Angeles unrest · MTV · consumer culture",
+        "1992년 로스앤젤레스 소요 · MTV와 소비문화",
         "Boom bap · G-funk · women’s voices",
-        "붐뱁 · 지펑크 · 여성 음악가의 자기표현",
-      ],
-      [
-        "2000s",
+        "붐뱁 · 지펑크 · 여성 음악가의 자기표현"),
+      decade("timeline-2000s", "2000s", "2000년대",
         "Brand economy · voter mobilization",
         "브랜드 경제 · 투표 독려와 정치적 참여",
         "The South · crunk · early trap · pop rap",
-        "남부의 부상 · 크렁크 · 초기 트랩 · 팝 랩",
-      ],
-      [
-        "2010s",
+        "남부의 부상 · 크렁크 · 초기 트랩 · 팝 랩"),
+      decade("timeline-2010s", "2010s", "2010년대",
         "Streaming · Black Lives Matter · online communities",
         "스트리밍 · 흑인 생명도 소중하다 운동 · 온라인 공동체",
         "Trap · SoundCloud · emo rap · 2018 Pulitzer",
-        "트랩 · 사운드클라우드 · 이모 랩 · 2018년 퓰리처상",
-      ],
-      [
-        "2020s",
+        "트랩 · 사운드클라우드 · 이모 랩 · 2018년 퓰리처상"),
+      decade("timeline-2020s", "2020s", "2020년대",
         "Platform dependence · creative-evidence laws · exchange",
         "플랫폼 의존 · 창작물 증거 법제 · 국제 교류",
         "Rage · sample drill · Paris 2024 breaking",
-        "레이지 · 샘플 드릴 · 파리 2024 브레이킹",
-      ],
-    ]
-      .map(
-        ([year, a, ak, z, zk]) =>
-          `<div><b>${year}</b><p>${b(a, ak)}</p><p>${b(z, zk)}</p></div>`,
-      )
-      .join(
-        "",
-      )}</div><p class="micro">${b("Parallel developments do not, by themselves, establish direct causation.", "나란히 놓인 사건 사이에 직접적인 인과관계를 주장하는 것은 아니다.")}</p>`,
-    notes: `<p>This timeline places social and musical changes alongside one another. The periods overlap, and genres develop at different speeds in different places. Sharing a row does not establish a single cause-and-effect relationship. The chart helps us connect the themes of the presentation while preserving those distinctions.</p>`,
+        "레이지 · 샘플 드릴 · 파리 2024 브레이킹"),
+    ]),
+    notes: `<p>This timeline places social and musical changes alongside one another. The periods overlap, and genres develop at different speeds in different places. Sharing a decade does not establish a single cause-and-effect relationship. These pages help us connect the themes of the presentation while preserving those distinctions.</p>`,
   },
   'southern-records': {
     title: "Four Cities, Different Sounds",
-    body: exhibit('1990s–2000s · THE SOUTHERN RECORD SHELF','1990–2000년대 · 남부의 음반과 지역 문화','FOUR CITIES. <em>DIFFERENT SOUNDS.</em>','네 도시, 서로 다른 남부의 소리.',
-      `<div class="ex-columns"><div class="ex-stack">${art('three-six-mafia-2007.webp','Three 6 Mafia: DJ Paul & Juicy J · 2007','Three 6 Mafia의 DJ Paul·Juicy J · 2007년')}<p class="ex-caption">${b('Independent labels, local tapes and dance floors built audiences before a single “Southern sound” could be defined.','독립 레이블·지역 테이프·클럽을 통해 서로 다른 청중과 소리가 형성되었다.')}</p></div><div class="genre-ledger">${annotation('ATLANTA','애틀랜타','OutKast: layered funk and unusual voices. Lil Jon: shouted hooks and crunk. T.I., Jeezy and Gucci Mane: early trap narratives.','OutKast의 펑크·보컬 실험, Lil Jon의 크렁크, T.I.·Jeezy·Gucci Mane의 초기 트랩 서사.')}${annotation('HOUSTON','휴스턴','DJ Screw slowed records and repeated fragments. The mixtape was a local social network as well as a sound.','DJ Screw의 느린 재생과 구절 반복. 믹스테이프는 소리이자 지역적 교류의 매체였다.')}${annotation('MEMPHIS','멤피스','Three 6 Mafia: dark loops, insistent chants and programmed drums; an important later sample source.','Three 6 Mafia의 어두운 반복음·구호·전자 드럼. 후대에 재사용된 음악적 재료.')}${annotation('NEW ORLEANS','뉴올리언스','Bounce: repeated rhythmic cells, call and response, and dance participation.','바운스의 반복 리듬·문답식 호응·참여형 춤 문화.')}</div></div>`,
-      archive([
+    pages: focusPages("1990s–2000s · THE SOUTHERN RECORD SHELF", "1990–2000년대 · 남부의 음반과 지역 문화", [
+      topic("southern-records", "Atlanta: Funk, Crunk, and Trap", "애틀랜타의 펑크·크렁크·트랩",
+        "OutKast layered funk and experimental vocals. Lil Jon used shouted hooks, while T.I., Jeezy and Gucci Mane developed distinct early trap narratives.",
+        "OutKast는 펑크와 실험적인 보컬을 겹쳤다. Lil Jon은 외치는 후렴을 활용했고, T.I.·Jeezy·Gucci Mane은 저마다 다른 초기 트랩 서사를 만들었다.",
+        { media: art("outkast-2001.webp", "OutKast · Area:One, July 11, 2001", "OutKast · 2001년 7월 11일 Area:One 공연") }),
+      topic("southern-records-houston", "Houston: DJ Screw and Mixtapes", "휴스턴의 DJ Screw와 믹스테이프",
+        "DJ Screw slowed records and repeated fragments. Houston’s mixtapes connected local artists and audiences while developing a distinctive sound.",
+        "DJ Screw는 음반을 느리게 틀고 일부 구절을 반복하였다. 휴스턴의 믹스테이프는 지역 음악가와 청중을 연결하며 독자적인 소리를 만들었다.",
+        { notes: "<p>DJ Screw’s slowed playback and repetition alter the time and texture of an existing recording. The University of Houston archive pairs the history of <i>June 27th</i> with listening material.</p>" }),
+      topic("southern-records-memphis", "Memphis: Three 6 Mafia", "멤피스의 Three 6 Mafia",
+        "On <i>Mystic Stylez</i>, dark loops, recurring chants and programmed drums create a distinct Memphis example that later artists drew on for samples.",
+        "〈Mystic Stylez〉의 어두운 루프, 반복되는 구호와 전자 드럼은 멤피스 랩의 한 사례이며, 후대 음악가의 샘플 재료가 되었다.",
+        { media: art("three-six-mafia-2007.webp", "Three 6 Mafia: DJ Paul and Juicy J · 2007", "Three 6 Mafia의 DJ Paul과 Juicy J · 2007년"),
+          notes: "<p>The performance portrait dates to 2007. Listen to the 1995 recording for the interaction of looping motifs and collective vocal hooks.</p>" }),
+      topic("southern-records-new-orleans", "New Orleans: Bounce", "뉴올리언스의 바운스",
+        "In New Orleans bounce, repeated rhythmic patterns leave space for call and response and invite the audience to join the dance.",
+        "뉴올리언스 바운스는 반복 리듬 위에 문답식 호응이 들어갈 여지를 만들고, 관객이 춤으로 참여하도록 이끈다.",
+        { notes: "<p>Dance floors, local labels and tapes built audiences across Southern cities. Bounce provides one listening example of how audience participation shapes the sound.</p>" }),
+    ], archive([
         record('OutKast','Stankonia','2000','Dense funk, electronic textures and melodic storytelling; hear “Ms. Jackson.”','펑크·전자음 질감과 멜로디 중심의 서사. 〈Ms. Jackson〉 비교.','https://music.apple.com/us/album/stankonia/255836651'),
         record('OutKast','Speakerboxxx/The Love Below','2003','A double album contrasts Big Boi’s Southern rap and André 3000’s pop, funk and sung experimentation.','Big Boi의 남부 랩과 André 3000의 팝·펑크·노래 중심 실험을 대비한 이중 음반.','https://music.apple.com/us/album/speakerboxxx-the-love-below/1774796485'),
         record('T.I.','Trap Muzik','2003','Southern street narratives and programmed low end; “trap” names a local context as well as a later production vocabulary.','남부 거리의 서사와 프로그래밍된 저음. 트랩은 지역적 맥락과 후대 제작 어휘를 함께 지칭한다.','https://music.apple.com/us/album/trap-muzik-deluxe-version/1260772249'),
@@ -521,16 +640,53 @@ export const slideContent = {
   },
   'politics-chain': {
     title: "Different Ways to Enter Politics",
-    body: exhibit('POLITICS · THREE KINDS OF EVIDENCE','정치 · 서로 다른 참여의 근거','CRITICIZE. <em>ORGANIZE. PARTICIPATE.</em>','비판·조직·참여의 서로 다른 방식.',
-      `<div class="relay"><article>${art('nwa-fbi-letter-1989.webp','FBI public-affairs correspondence · 1989','FBI 공보 담당자의 서한 · 1989년','small contain')}<h3>1989</h3><p>${b('An FBI objection to N.W.A.; Public Enemy’s political rap in Spike Lee’s film.','N.W.A.에 대한 FBI의 항의, Spike Lee 영화에 삽입된 Public Enemy의 정치적 랩.')}</p></article><article><span class="ex-big-date">1990s / 2004</span>${annotation('Organization beyond a song','노래를 넘어선 조직 활동','Political attacks on rap coexisted with voter registration campaigns. Vote or Die made youth participation a public campaign.','랩에 대한 정치권의 비판과 유권자 등록 운동이 공존하였다. Vote or Die는 청년 참여를 공개 캠페인으로 제시하였다.')}${original('https://transcripts.cnn.com/show/acd/date/2004-09-02/segment/01','2004 interview record','2004년 인터뷰 기록')}</article><article>${art('jayz-obama-rally-2008.webp','Jay-Z · Philadelphia, 2008','Jay-Z · 2008년 필라델피아','small')}<h3>2008 / 2012 / 2015</h3><p>${b('Artists endorsed candidates. Protesters later used songs beyond electoral politics.','후보 지지와 선거 유세에 이어 제도 밖의 시위에서도 노래가 활용되었다.')}</p></article></div>`,
-      `<div class="ex-actions">${jump('resistance','Music and official objection','음악과 공적 항의')}${jump('politics','Campaigns and protest footage','캠페인과 시위 영상')}</div>`),
+    pages: focusPages("POLITICS · THREE KINDS OF EVIDENCE", "정치 · 서로 다른 참여의 근거", [
+      topic("politics-chain", "Political Rap in Public", "공론장에 들어선 정치적 랩",
+        "In 1989, an FBI official objected to N.W.A. while Public Enemy’s “Fight the Power” appeared in Spike Lee’s film.",
+        "1989년 FBI 공보 담당자가 N.W.A.의 곡에 항의 서한을 보냈다. 같은 해 퍼블릭 에너미의 〈Fight the Power〉가 스파이크 리의 영화에 쓰였다.",
+        { media: art("nwa-fbi-letter-1989.webp", "FBI public-affairs correspondence · 1989", "FBI 공보 담당자의 서한 · 1989년", "contain") }),
+      topic("politics-chain-organize", "Organization beyond a Song", "노래를 넘어선 조직 활동",
+        "Political attacks on rap coexisted with voter registration drives. Vote or Die made youth participation the focus of a public campaign in 2004.",
+        "랩에 대한 정치권의 비판과 유권자 등록 운동이 같은 시기에 이어졌다. 2004년 Vote or Die는 청년의 참여를 공개 캠페인의 중심에 두었다.",
+        { actions: original("https://transcripts.cnn.com/show/acd/date/2004-09-02/segment/01", "2004 interview record", "2004년 인터뷰 기록"),
+          notes: "<p>The Stop the Violence Movement’s 1989 record tied music to organized advocacy. Rock the Vote began in 1990, and the Hip-Hop Coalition for Political Power ran a voter drive in 1996. Vote or Die was one prominent campaign in this longer history.</p>" }),
+      topic("politics-chain-participate", "Campaigns and Street Protest", "선거운동과 거리 시위",
+        "Artists endorsed candidates in 2008 and 2012. A crowd’s use of “Alright” in 2015 shows how political participation also took shape outside elections.",
+        "음악가들은 2008년과 2012년에 후보를 지지하였다. 2015년 시위 참가자들이 〈Alright〉를 함께 부른 사례는 선거 밖의 정치 참여를 보여 준다.",
+        { media: art("jayz-obama-rally-2008.webp", "Jay-Z · Philadelphia, 2008", "Jay-Z · 2008년 필라델피아"),
+          notes: "<p>Campaign photographs show public endorsements. Footage from Cleveland shows what listeners did with a record. Estimating votes or changes in policy requires different evidence.</p>" }),
+    ], actionLinks(`${jump('resistance','Music and official objection','음악과 공적 항의')}${jump('politics','Campaigns and protest footage','캠페인과 시위 영상')}`)),
     notes: `<p>The trajectory is not a simple story in which angry musicians became respectable political supporters. Protest, institution-building, commercial promotion and party politics continued at the same time. Public Enemy’s work and N.W.A.’s police narratives posed different arguments, while politicians’ attacks on rap in the 1990s also differed in their claims.</p><p>The Stop the Violence Movement’s 1989 record connected music with organized advocacy. Rock the Vote was founded in 1990; the Hip-Hop Coalition for Political Power’s 1996 voter drive linked popular culture to registration. Vote or Die was one prominent 2004 initiative, not the first instance of hip-hop civic action.</p><p>Use the 2008 and 2012 images to identify artists’ public support for a candidate. Use the Cleveland footage to identify what listeners did with a record. Neither kind of evidence establishes an election’s causal outcome or a specific policy change.</p>`
   },
   'mainstream-records': {
     title: "Six Albums, Different Digital Sounds",
-    body: exhibit('2012–2018 · A DIGITAL RECORD COLLECTION','2012–2018년 · 디지털 시대의 음반 컬렉션','SAME DECADE. <em>DIFFERENT SOUNDS.</em>','같은 시대, 서로 다른 소리.',
-      `<div class="ex-columns"><div class="ex-stack">${art('tr808-phoenix-museum-2019.webp','The TR-808 in a museum · Phoenix, 2019','박물관의 TR-808 · 2019년 피닉스','contain')}<p class="ex-caption">${b('A drum machine from 1980; its sampled and emulated bass sounds outlived the hardware.','1980년 출시 기기. 샘플링·모방된 저음은 실물 기기의 시대를 넘어 확산되었다.')}</p></div><div class="genre-ledger">${annotation('CHICAGO DRILL','시카고 드릴','Chief Keef · Finally Rich (2012): blunt repeated hooks and forceful, dark programmed beats.','Chief Keef · Finally Rich(2012): 직접적인 반복 후렴과 강하고 어두운 전자 비트.')}${annotation('TRAP & MELODIC RAP','트랩과 멜로딕 랩','Future · DS2 (2015), Migos · Culture (2017): pitch-shaped melody, triplet flow, quick hi-hats and long low end.','Future · DS2(2015), Migos · Culture(2017): 가공된 멜로디·셋잇단음 플로·빠른 하이햇·긴 저음.')}${annotation('NARRATIVE & LIVE TEXTURE','서사와 연주 질감','Kendrick Lamar · good kid (2012), Butterfly (2015): scenes, shifting perspectives, jazz and funk.','Kendrick Lamar · good kid(2012), Butterfly(2015): 장면별 서사·시점 변화·재즈와 펑크.')}${annotation('PSYCHEDELIC ARRANGEMENT','몽환적인 편곡','Travis Scott · ASTROWORLD (2018): layered voices, beat switches and spacious effects.','Travis Scott · ASTROWORLD(2018): 중첩된 보컬·비트 전환·넓은 공간 효과.')}</div></div>`,
-      archive([
+    pages: focusPages("2012–2018 · A DIGITAL RECORD COLLECTION", "2012–2018년 · 디지털 시대의 음반 컬렉션", [
+      topic("mainstream-records", "Chief Keef: Finally Rich", "Chief Keef의 〈Finally Rich〉",
+        "On 2012’s <i>Finally Rich</i>, blunt repeated hooks and forceful programmed beats offer one reference point for Chicago drill.",
+        "2012년작 〈Finally Rich〉의 직설적인 반복 후렴과 강한 전자 비트는 시카고 드릴의 한 사례이다.",
+        { media: art("tr808-phoenix-museum-2019.webp", "The TR-808 in a museum · Phoenix, 2019", "박물관의 TR-808 · 2019년 피닉스", "contain") }),
+      topic("mainstream-records-good-kid", "good kid, m.A.A.d city", "〈good kid, m.A.A.d city〉",
+        "On Kendrick Lamar’s 2012 album, scenes and shifting narrators build a story about a young person and his surroundings.",
+        "켄드릭 라마의 2012년작은 장면을 이어 붙이고 화자의 시점을 바꾸며 한 청년과 그가 사는 환경을 이야기한다.",
+        { notes: "<p>Listen for skit-like transitions and who speaks in each scene. These are choices in narrative form tied to this particular record.</p>" }),
+      topic("mainstream-records-ds2", "Future: DS2", "Future의 〈DS2〉",
+        "Future’s pitch-shaped, partly sung phrasing adds melody to the long low end of the trap arrangements on 2015’s <i>DS2</i>.",
+        "Future는 2015년작 〈DS2〉에서 음정을 가공한 창법으로 트랩 편곡의 길게 이어지는 저음에 멜로디를 더한다.",
+        { notes: "<p>Hear the voice as a musical texture. Contrast the phrasing with Migos’s exchanges and ad-libs, which use the low end and subdivisions differently.</p>" }),
+      topic("mainstream-records-butterfly", "To Pimp a Butterfly", "〈To Pimp a Butterfly〉",
+        "On Kendrick Lamar’s 2015 album, jazz and funk playing sit alongside layered voices and political reflection.",
+        "켄드릭 라마의 2015년작에서는 재즈와 펑크 연주, 겹겹이 쌓인 목소리, 정치적 성찰이 함께 들린다.",
+        { media: art("kendrick-2015.webp", "Kendrick Lamar · Hollywood Palladium, 2015", "켄드릭 라마 · 2015년 할리우드 팔라디움"),
+          notes: "<p>The recorded jazz and funk textures work with layered voices and narrative. This is the album that includes “Alright.”</p>" }),
+      topic("mainstream-records-culture", "Migos: Culture", "Migos의 〈Culture〉",
+        "On 2017’s <i>Culture</i>, triplet phrasing, quick hi-hats, vocal exchanges and ad-libs lend trap arrangements a conversational rhythm.",
+        "2017년작 〈Culture〉에서는 셋잇단음 플로와 빠른 하이햇, 교대하는 목소리와 애드리브가 트랩 비트에 대화 같은 리듬을 더한다.",
+        { notes: "<p>Compare the interaction among voices with Future’s pitch-shaped melodic delivery. Both give the voice a strong rhythmic role.</p>" }),
+      topic("mainstream-records-astroworld", "Travis Scott: ASTROWORLD", "Travis Scott의 〈ASTROWORLD〉",
+        "Layered voices, beat switches and spacious effects on 2018’s <i>ASTROWORLD</i> place rap and melody in shifting electronic sound spaces.",
+        "2018년작 〈ASTROWORLD〉는 겹쳐 쌓은 보컬과 비트 전환, 넓은 공간 효과를 이용해 랩과 멜로디가 들리는 음향을 바꾸어 간다.",
+        { notes: "<p>The original album year identifies the release being discussed. Official album embeds may point to a later digital edition of the record.</p>" }),
+    ], archive([
         record('Chief Keef','Finally Rich','2012','“Love Sosa”: listen for the repeated hook, large drum accents and Young Chop’s dense arrangement.','〈Love Sosa〉의 반복 후렴·강한 드럼 강세·Young Chop의 밀도 높은 편곡.','https://music.apple.com/us/album/finally-rich/1444005836'),
         record('Kendrick Lamar','good kid, m.A.A.d city','2012','Skit-like transitions and shifting voices organize a story about a young person’s environment and choices.','짧은 극과 유사한 전환·목소리 변화로 환경과 선택에 관한 청년의 이야기를 조직한다.','https://music.apple.com/us/album/good-kid-m-a-a-d-city/1471263898'),
         record('Kendrick Lamar','To Pimp a Butterfly','2015','Listen for bass, jazz and funk instruments, layered voices and a larger political narrative.','베이스·재즈와 펑크의 악기·중첩된 보컬·정치적 서사를 비교한다.','https://music.apple.com/us/album/to-pimp-a-butterfly/1440871877'),
@@ -542,16 +698,22 @@ export const slideContent = {
   },
   "culture-tools": {
     title: "Turntables, Drum Machines, and Samplers",
-    body: exhibit("WORKSHOP · PRODUCTION TOOLS", "제작실 · 힙합의 도구", "How a beat is built", "비트를 만드는 방법",
-      `<div class="early-tool-grid">
-        <article class="early-tool">
-          <div class="early-decks"><div>${b("Deck A · play the break", "턴테이블 A · 브레이크 재생")}</div><span aria-hidden="true">⇄</span><div>${b("Deck B · cue the break", "턴테이블 B · 브레이크 대기")}</div></div>
-          ${annotation("Two turntables", "턴테이블 두 대", "Alternate records to keep the break going.", "두 음반의 재생을 번갈아 브레이크를 이어 간다.")}
-        </article>
-        <article class="early-tool">${art("roland-tr808-photo-2005.webp", "TR-808 · May 15, 2005 · Place unrecorded", "TR-808 · 2005년 5월 15일 · 장소 미상", "early-equipment")}${annotation("TR-808 · drum machine", "TR-808 · 드럼머신", "The 1980 model generates drum sounds and sequences them.", "1980년 출시 모델로, 드럼 소리를 합성하고 패턴을 배열한다.")}</article>
-        <article class="early-tool">${art("akai-mpc2000-photo-2005.webp", "MPC2000 · Feb. 6, 2005 · Place unrecorded", "MPC2000 · 2005년 2월 6일 · 장소 미상", "early-equipment")}${annotation("MPC2000 · later sampler", "MPC2000 · 후대 샘플러", "Trigger and sequence pieces of recorded audio.", "녹음에서 잘라 낸 소리를 재생하고 배열한다.")}</article>
-      </div>`,
-      archive([
+    pages: focusPages("WORKSHOP · PRODUCTION TOOLS", "제작실 · 힙합의 도구", [
+      topic("culture-tools", "Two Turntables", "턴테이블 두 대",
+        "The DJ plays a break on one deck and cues it on the other. Switching between decks keeps the break going.",
+        "DJ는 한 턴테이블에서 브레이크를 재생하는 동안 다른 쪽에서 시작점을 맞춘다. 두 음반을 번갈아 틀며 브레이크를 이어 간다.",
+        { media: `<div class="early-decks"><div>${b("Deck A · play the break", "턴테이블 A · 브레이크 재생")}</div><span aria-hidden="true">⇄</span><div>${b("Deck B · cue the break", "턴테이블 B · 브레이크 대기")}</div></div>` }),
+      topic("culture-tools-tr808", "TR-808 Drum Machine", "TR-808 드럼 머신",
+        "Released in 1980, the TR-808 generates percussion sounds and lets a producer program them into repeating drum patterns.",
+        "1980년 출시된 TR-808은 타악기 소리를 합성한다. 제작자는 그 소리를 배열해 반복되는 드럼 패턴을 만들 수 있다.",
+        { media: art("roland-tr808-photo-2005.webp", "TR-808 · May 15, 2005 · Place unrecorded", "TR-808 · 2005년 5월 15일 · 장소 미상"),
+          notes: "<p>Producers also sampled or emulated the TR-808’s drum sounds. The pictured hardware was photographed in 2005.</p>" }),
+      topic("culture-tools-mpc2000", "MPC2000 Sampler", "MPC2000 샘플러",
+        "On this later sampler and sequencer, producers can assign pieces of recorded audio to pads and arrange them into a new rhythm.",
+        "후대의 샘플러 겸 시퀀서인 MPC2000은 녹음에서 잘라 낸 소리를 패드에 배치하고 그 소리로 새 리듬을 만들 수 있게 한다.",
+        { media: art("akai-mpc2000-photo-2005.webp", "MPC2000 · Feb. 6, 2005 · Place unrecorded", "MPC2000 · 2005년 2월 6일 · 장소 미상"),
+          notes: "<p>Compare the use of recorded audio here with the synthesized percussion of the TR-808. The MPC2000 is an example of a later sampler and is pictured in 2005.</p>" }),
+    ], archive([
         object("grandmaster-flash-1999.webp", "Grandmaster Flash · Mar. 9, 1999 · Place unrecorded", "그랜드마스터 플래시 · 1999년 3월 9일 · 장소 미상", "A later photograph of a DJ working at the turntables.", "DJ가 턴테이블을 조작하는 후대 사진이다."),
         object("tr808-phoenix-museum-2019.webp", "Roland TR-808 · Aug. 30, 2019 · Musical Instrument Museum, Phoenix, Arizona", "롤랜드 TR-808 · 2019년 8월 30일 · 애리조나주 피닉스 악기박물관", "The museum object displays the step controls used to program patterns.", "박물관 소장품에서 리듬 패턴을 입력하는 버튼을 볼 수 있다."),
         object("akai-mpc2000-photo-2005.webp", "Akai MPC2000 · Feb. 6, 2005 · Place unrecorded", "아카이 MPC2000 · 2005년 2월 6일 · 장소 미상", "The pads can play audio loaded into the sampler.", "패드를 눌러 샘플러에 불러온 녹음을 재생할 수 있다."),
@@ -562,16 +724,22 @@ export const slideContent = {
   },
   "bronx-city": {
     title: "The Bronx Through Public Records",
-    body: exhibit("CITY ARCHIVE · HOUSING AND TRANSPORT", "도시 기록 · 주거와 교통", "A borough under pressure", "변화의 압력을 받은 브롱크스",
-      `<div class="photo-diptych early-city-photos">
-        ${art("cross-bronx-interchange-1973.webp", "Cross Bronx Expressway interchange · May 1973 · Bronx, New York City", "크로스 브롱크스 고속도로 교차로 · 1973년 5월 · 뉴욕 브롱크스")}
-        ${art("south-bronx-residents-1977.webp", "President Carter greets residents · Oct. 5, 1977 · South Bronx, New York City", "주민들과 만난 카터 대통령 · 1977년 10월 5일 · 뉴욕 사우스 브롱크스")}
-      </div><div class="evidence-ribbon">
-        ${annotation("1950s · Jobs", "1950년대 · 일자리", "Industrial employment was already declining.", "산업 일자리는 이미 감소하고 있었다.")}
-        ${annotation("1948–1972 · Expressway", "1948–1972년 · 고속도로", "Construction displaced thousands of people.", "공사 과정에서 수천 명이 살던 곳을 떠났다.")}
-        ${annotation("1975 · City budget", "1975년 · 시 예산", "New York City cut spending under emergency oversight.", "뉴욕시는 비상 재정 감독 아래 지출을 줄였다.")}
-      </div>`,
-      archive([
+    pages: focusPages("CITY ARCHIVE · HOUSING AND TRANSPORT", "도시 기록 · 주거와 교통", [
+      topic("bronx-city", "Industrial Jobs Decline", "줄어드는 산업 일자리",
+        "By the 1950s, industrial employment was already declining. Housing discrimination and disinvestment restricted choices for many South Bronx residents.",
+        "1950년대에 산업 일자리는 이미 줄어들고 있었다. 주거 차별과 투자 감소로 사우스 브롱크스의 많은 주민은 주거 선택에 제약을 받았다.",
+        { media: art("south-bronx-tenement-1973.webp", "Tenement incinerator in use · May 1973 · South Bronx", "가동 중인 공동주택 소각로 · 1973년 5월 · 사우스 브롱크스") }),
+      topic("bronx-city-expressway", "The Cross Bronx Expressway", "크로스 브롱크스 고속도로",
+        "Construction between 1948 and 1972 displaced thousands of people and divided parts of neighborhoods in the Bronx.",
+        "1948년부터 1972년까지 이어진 공사로 수천 명이 살던 곳을 떠났고 브롱크스의 일부 동네가 나뉘었다.",
+        { media: art("cross-bronx-interchange-1973.webp", "Cross Bronx Expressway interchange · May 1973 · New York City", "크로스 브롱크스 고속도로 교차로 · 1973년 5월 · 뉴욕"),
+          notes: "<p>The interchange frames the borough as a transportation system. Use the city transportation department’s history for the evidence about construction and displacement.</p>" }),
+      topic("bronx-city-fiscal-crisis", "New York’s Fiscal Crisis", "뉴욕시의 재정 위기",
+        "In 1975, New York City cut spending under emergency oversight. The fiscal crisis came after the Sedgwick Avenue party of 1973.",
+        "1975년 뉴욕시는 비상 재정 감독 아래 지출을 줄였다. 재정 위기는 1973년 세지윅 애비뉴 파티 이후에 일어났다.",
+        { media: art("south-bronx-residents-1977.webp", "President Carter greets residents · Oct. 5, 1977 · South Bronx, New York City", "주민들과 만난 카터 대통령 · 1977년 10월 5일 · 뉴욕 사우스 브롱크스"),
+          notes: "<p>The federal audit records the 1975 crisis. The photo shows President Carter’s later visit in 1977. Residents also formed organizations to defend and rebuild housing.</p>" }),
+    ], archive([
         object("cross-bronx-1973-74.webp", "Third Avenue Elevated over the expressway · Nov. 1973–Jan. 1974 · Bronx, New York City", "고속도로 위의 서드 애비뉴 고가철도 · 1973년 11월–1974년 1월 · 뉴욕 브롱크스", "An engineering archive shows a highway and older rail infrastructure occupying the same corridor.", "공학 기록 사진에서 한 구간을 가로지르는 고속도로와 기존 철도 시설을 함께 볼 수 있다."),
         object("bronx-subway-harlem-river-1974.webp", "Subway crossing into the Bronx · May 1974 · Broadway Bridge, New York City", "브롱크스로 들어가는 지하철 · 1974년 5월 · 뉴욕 브로드웨이 브리지", "This transit photograph shows another route linking the Bronx with the rest of the city.", "브롱크스와 뉴욕의 다른 지역을 연결하는 교통로를 보여 준다."),
         object("south-bronx-tenement-1973.webp", "Tenement incinerator in use · May 1973 · South Bronx, New York City", "가동 중인 공동주택 소각로 · 1973년 5월 · 뉴욕 사우스 브롱크스", "The federal photographer recorded an operating building incinerator.", "연방정부 사진가가 가동 중인 건물 소각로를 기록하였다."),
@@ -585,17 +753,21 @@ export const slideContent = {
   },
   "break-to-record": {
     title: "From the Break to the Record",
-    body: exhibit("WORKSHOP · LIVE MIX AND STUDIO REPLAY", "제작실 · 라이브 믹스와 스튜디오 재연주", "Three ways to reuse a sound", "소리를 다시 쓰는 세 가지 방식",
-      `<figure class="early-loop">
-        <div class="early-loop-steps">
-          <div>${annotation("Live break", "라이브 브레이크", "Switch decks to repeat a passage.", "턴테이블을 번갈아 같은 구간을 반복한다.")}<div class="early-loop-blocks" aria-hidden="true"><span>A</span><span>B</span><span>A</span><span>B</span></div></div>
-          <div>${annotation("Sample", "샘플", "Copy part of a recorded waveform and sequence it.", "녹음 파형의 일부를 복제해 배열한다.")}<div class="early-loop-blocks" aria-hidden="true"><span>●</span><span>●</span><span>●</span><span>●</span></div></div>
-          <div>${annotation("Replay", "재연주", "Play the phrase again and make a new recording.", "같은 구절을 새로 연주해 녹음한다.")}<div class="early-loop-blocks" aria-hidden="true"><span>♪</span><span>♪</span><span>♪</span><span>♪</span></div></div>
-        </div>
-        <figcaption>${b("Conceptual loop diagram · blocks represent repeated phrases.", "반복 방식 개념도 · 각 칸은 반복되는 구절을 나타낸다.")}</figcaption>
-      </figure>
-      <div class="early-replay">${annotation("1979 · Rapper’s Delight", "1979년 · Rapper’s Delight", "Chip Shearin replayed the bass line from Chic’s “Good Times.”", "칩 시어린이 시크의 〈Good Times〉 베이스 선율을 재연주하였다.")}${listen("delight")}</div>`,
-      archive([
+    pages: focusPages("WORKSHOP · LIVE MIX AND STUDIO REPLAY", "제작실 · 라이브 믹스와 스튜디오 재연주", [
+      topic("break-to-record", "Live Break", "라이브 브레이크",
+        "Switching between turntables lets a DJ repeat a passage in real time, keeping the same break available for dancers.",
+        "DJ는 턴테이블을 번갈아 틀어 공연 중 같은 구절을 반복하고 댄서가 브레이크에 맞춰 계속 춤출 수 있도록 한다.",
+        { media: loop(["A", "B", "A", "B"]) }),
+      topic("break-to-record-sample", "Sample", "샘플",
+        "A sampler captures part of an existing recording. A producer can repeat it or rearrange pieces of the recorded sound.",
+        "샘플러는 기존 녹음의 일부를 가져온다. 제작자는 그 소리를 반복하거나 잘라 내어 새로 배열할 수 있다.",
+        { media: loop(["●", "●", "●", "●"]), notes: "<p>The diagram is a schematic for audio reuse. Copying recorded audio can implicate both the recording and the underlying composition.</p>" }),
+      topic("break-to-record-replay", "Replay", "재연주",
+        "A replay records a musical phrase anew. For “Rapper’s Delight,” Chip Shearin replayed the bass line from Chic’s “Good Times.”",
+        "재연주는 같은 음악 구절을 새로 연주해 녹음하는 방식이다. 칩 시어린은 〈Rapper’s Delight〉에서 시크의 〈Good Times〉 베이스 선율을 재연주하였다.",
+        { media: loop(["♪", "♪", "♪", "♪"]), track: "delight",
+          notes: "<p>Listen for the bass phrase as different MCs enter. The term interpolation can refer to re-performing a recognizable musical idea. The loop diagram contains no waveform or measurement from either recording.</p>" }),
+    ], archive([
         document("1977 instrument", "Chip Shearin’s Fender Precision Bass", "The Rock & Roll Hall of Fame collection links this bass guitar to the studio replay.", "로큰롤 명예의 전당 소장품에서 스튜디오 재연주에 쓰인 베이스 기타를 확인할 수 있다.", "https://artsandculture.google.com/asset/chip-shearin-1977-fender-precision-bass-guitar-fender/owE4VasCEqU0Vg?hl=en"),
         document("1979 recording", "National Recording Registry essay", "The essay describes the single’s studio production and commercial reach.", "미국 의회도서관 해설에서 싱글의 스튜디오 제작과 상업적 확산을 다룬다.", "https://www.loc.gov/static/programs/national-recording-preservation-board/documents/RappersDelight.pdf"),
         record("The Sugarhill Gang", "Rapper’s Delight", "1979", "Follow the bass phrase as different MCs enter over the groove.", "MC가 바뀌는 동안 이어지는 베이스 구절에 주목한다.", "https://www.youtube.com/watch?v=mcCK99wHrk0"),
@@ -605,12 +777,17 @@ export const slideContent = {
   },
   "eighties-records": {
     title: "Rap on Stage, on Screen, and on Record",
-    body: exhibit("RECORD ROOM · 1980s TO 1990", "음반실 · 1980년대부터 1990년까지", "A stage, a screen, a market", "무대와 화면, 그리고 시장",
-      `<div class="photo-diptych early-eighties">
-        <div>${art("run-dmc-uncle-jams-army-ticket-1984.webp", "Concert ticket · Aug. 10, 1984 · Oakland Convention Center, California", "공연 표 · 1984년 8월 10일 · 캘리포니아주 오클랜드 컨벤션 센터", "contain")}${annotation("Run-DMC · stage to MTV", "런 디엠씨 · 공연 무대에서 MTV로", "An Oakland booking, then a rock crossover and an adidas endorsement.", "오클랜드 공연에 이어 록과의 협업과 아디다스 후원으로 활동이 넓어졌다.")}</div>
-        <div>${art("public-enemy-malmo-1991.webp", "Flavor Flav · 1991 · Slakthuset, Malmö, Sweden", "플레이버 플라브 · 1991년 · 스웨덴 말뫼 슬락트후세트")}${annotation("Public Enemy · film to album", "퍼블릭 에너미 · 영화에서 음반으로", "“Fight the Power” was made for a 1989 film and appeared on the group’s 1990 album.", "1989년 영화를 위해 만든 〈Fight the Power〉가 그룹의 1990년 음반에도 실렸다.")}</div>
-      </div>`,
-      archive([
+    pages: focusPages("RECORD ROOM · 1980s TO 1990", "음반실 · 1980년대부터 1990년까지", [
+      topic("eighties-records", "Run-DMC from Stage to MTV", "공연 무대에서 MTV로 진출한 Run-DMC",
+        "A 1984 Oakland booking shows live rap traveling between cities. In 1986, “Walk This Way” with Aerosmith reached rock audiences through MTV.",
+        "1984년 오클랜드 공연은 라이브 랩이 여러 도시를 오갔음을 보여 준다. 1986년 Aerosmith와 협업한 〈Walk This Way〉는 MTV를 통해 록 청중과 만났다.",
+        { media: art("run-dmc-uncle-jams-army-ticket-1984.webp", "Concert ticket · Aug. 10, 1984 · Oakland Convention Center", "공연 표 · 1984년 8월 10일 · 오클랜드 컨벤션 센터", "contain") }),
+      topic("eighties-records-public-enemy", "Public Enemy from Film to Album", "영화에서 음반으로 이어진 Public Enemy",
+        "Public Enemy made “Fight the Power” for Spike Lee’s 1989 film <i>Do the Right Thing</i>. It appeared on their 1990 album <i>Fear of a Black Planet</i>.",
+        "퍼블릭 에너미는 스파이크 리의 1989년 영화 〈Do the Right Thing〉을 위해 〈Fight the Power〉를 만들었다. 이 곡은 1990년 음반 〈Fear of a Black Planet〉에 실렸다.",
+        { media: art("public-enemy-malmo-1991.webp", "Flavor Flav · 1991 · Slakthuset, Malmö, Sweden", "플레이버 플라브 · 1991년 · 스웨덴 말뫼 슬락트후세트"),
+          notes: "<p>The song recurs throughout the film. Its subsequent album release and the 1991 performance photo from Malmö show other ways the group reached audiences.</p>" }),
+    ], archive([
         object("run-dmc-music-express-1986.webp", "Run-D.M.C. · 1986 · Place unrecorded", "런 디엠씨 · 1986년 · 장소 미상", "This publicity-era portrait shows the group in the year of Raising Hell.", "〈Raising Hell〉을 발표한 해의 그룹 사진이다."),
         object("run-dmc-uncle-jams-army-ticket-1984.webp", "Concert ticket · Aug. 10, 1984 · Oakland Convention Center, California", "공연 표 · 1984년 8월 10일 · 캘리포니아주 오클랜드 컨벤션 센터", "Run-D.M.C. and Uncle Jam’s Army share the bill, an example of rap’s cross-regional live network.", "런 디엠씨와 엉클 잼스 아미가 함께 이름을 올린 표는 지역을 잇는 공연망의 사례이다."),
         object("adidas-superstar-2008.webp", "Adidas Superstar sneakers · Apr. 28, 2008 · Place unrecorded", "아디다스 슈퍼스타 운동화 · 2008년 4월 28일 · 장소 미상", "A later photograph illustrates the shoe style Run-DMC helped popularize.", "런 디엠씨가 알리는 데 기여한 운동화 스타일을 보여 주는 후대 사진이다."),
@@ -625,16 +802,24 @@ export const slideContent = {
   },
   "la-1992": {
     title: "Los Angeles in 1992",
-    body: exhibit("CITY ARCHIVE · LOS ANGELES", "도시 기록 · 로스앤젤레스", "Policing, television and records", "치안과 텔레비전, 음반",
-      `<div class="ex-columns early-la">
-        ${art("la-unrest-national-guard-1992.webp", "California Army National Guard · April 1992 · Los Angeles, California", "캘리포니아 육군 주방위군 · 1992년 4월 · 캘리포니아주 로스앤젤레스", "early-scene-photo")}
-        <div class="ex-stack">
-          ${annotation("March 1991 · The beating is filmed", "1991년 3월 · 구타 장면이 촬영되다", "Police beat Rodney King. A bystander’s video reached television.", "로드니 킹 구타 장면을 시민이 촬영하였고 영상이 방송되었다.")}
-          ${annotation("April 1992 · State verdict", "1992년 4월 · 주 형사재판 평결", "Most counts ended in acquittal; one count deadlocked. Unrest followed the verdict.", "대부분 혐의는 무죄, 한 혐의는 배심원 합의 불발이었다. 평결 후 소요가 이어졌다.")}
-          ${annotation("1992 · The Chronic", "1992년 · The Chronic", "A contemporary record from the Los Angeles music scene.", "당시 로스앤젤레스 음악계에서 나온 음반이다.")}
-        </div>
-      </div>`,
-      archive([
+    pages: focusPages("CITY ARCHIVE · LOS ANGELES", "도시 기록 · 로스앤젤레스", [
+      topic("la-1992", "The Rodney King Video", "로드니 킹 구타 영상",
+        "In March 1991, a bystander filmed police beating Rodney King. The video brought evidence of police violence to television audiences.",
+        "1991년 3월, 한 시민이 경찰이 로드니 킹을 구타하는 장면을 촬영하였다. 방송을 통해 시청자에게 경찰 폭력의 증거가 공개되었다.",
+        { notes: "<p>Compare the role of the bystander’s video with the written court and commission records in the archive. Each medium documents a different part of the history.</p>" }),
+      topic("la-1992-state-verdict", "The April 1992 State Verdict", "1992년 4월 주 형사재판 평결",
+        "The state trial ended with acquittals on most counts and a deadlock on one count. Unrest followed the verdict.",
+        "주 형사재판에서는 대부분의 혐의에 무죄 평결이 나왔고, 한 혐의에 대해서는 배심원 합의가 이루어지지 않았다. 평결 이후 소요가 이어졌다.",
+        { notes: "<p>The Supreme Court opinion in <i>Koon v. United States</i> distinguishes the state verdict from the subsequent federal civil-rights trial, which ended with two convictions and two acquittals.</p>" }),
+      topic("la-1992-unrest", "The Los Angeles Unrest", "로스앤젤레스 소요",
+        "The National Guard deployed during the unrest. A federal civil rights commission examined the longer context of racial discrimination, poverty and distrust over policing.",
+        "소요 기간에 주방위군이 투입되었다. 연방 민권위원회는 인종차별, 빈곤, 치안에 대한 불신이 이어져 온 배경을 조사하였다.",
+        { media: art("la-unrest-national-guard-1992.webp", "California Army National Guard · April 1992 · Los Angeles", "캘리포니아 육군 주방위군 · 1992년 4월 · 로스앤젤레스") }),
+      topic("la-1992-the-chronic", "The Chronic in 1992", "1992년의 〈The Chronic〉",
+        "Dr. Dre’s <i>The Chronic</i> documents production and performance choices from the Los Angeles music scene in the same year as the unrest.",
+        "Dr. Dre의 〈The Chronic〉은 소요가 일어난 해에 로스앤젤레스 음악계에서 나온 음반으로, 당시의 제작과 공연 방식을 들려준다.",
+        { notes: "<p>The album is evidence of the music and personas artists circulated. Historical and legal sources address the causes of the unrest.</p>" }),
+    ], archive([
         object("la-unrest-national-guard-1992.webp", "California Army National Guard · April 1992 · Los Angeles, California", "캘리포니아 육군 주방위군 · 1992년 4월 · 캘리포니아주 로스앤젤레스", "The image documents Guard deployment on city streets during the unrest.", "소요 당시 로스앤젤레스 거리에 배치된 주방위군을 기록한 사진이다."),
         object("la-unrest-troop-airlift-1992.webp", "Troop airlift · May 1, 1992 · Aircraft en route from Fort Ord to MCAS El Toro, California", "병력 공수 · 1992년 5월 1일 · 캘리포니아주 포트 오드에서 엘 토로 해병대 항공기지로 향하는 항공기", "The photograph records a deployment in transit.", "병력을 항공기로 이동시키는 과정을 기록하였다."),
         object("rodney-king-verdict-doj-report-1992.webp", "Aftermath of the King verdict · Oct. 7, 1992 · U.S. Department of Justice, New England Regional Office", "킹 사건 평결 이후 상황 보고 · 1992년 10월 7일 · 미국 법무부 뉴잉글랜드 지역 사무소", "The Community Relations Service tracked responses in New England.", "미국 법무부 공동체관계국이 뉴잉글랜드 지역의 반응을 기록하였다."),
@@ -648,13 +833,22 @@ export const slideContent = {
   },
   women: {
     title: "Women’s Voices in 1990s Hip-Hop",
-    body: exhibit("RECORD ROOM · VOICE AND PERSPECTIVE", "음반실 · 목소리와 관점", "Who gets to tell the story?", "누가 이야기를 하는가?",
-      `<div class="early-voices">
-        <article>${art("queen-latifah-kennedy-center-honors-2023.webp", "Queen Latifah · Dec. 2, 2023 · U.S. Department of State, Washington, D.C.", "퀸 라티파 · 2023년 12월 2일 · 워싱턴 D.C. 미국 국무부")}${annotation("Queen Latifah · U.N.I.T.Y.", "퀸 라티파 · U.N.I.T.Y.", "The 1993 song confronts misogyny and violence.", "1993년 곡에서 여성혐오와 폭력을 비판한다.")}</article>
-        <article>${art("lauryn-hill-central-park-2005.webp", "Lauryn Hill · 2005 · Central Park, Manhattan, New York City", "로린 힐 · 2005년 · 뉴욕 맨해튼 센트럴파크")}${annotation("Lauryn Hill · 1998", "로린 힐 · 1998년", "The Miseducation moves between singing and rap.", "〈The Miseducation〉에서 노래와 랩을 오간다.")}</article>
-        <article>${annotation("Salt-N-Pepa · Shoop", "솔트 앤 페파 · Shoop", "In 1993 the rappers used humor and a woman’s point of view to express desire.", "1993년 곡에서 여성 화자의 유머를 통해 욕망을 표현한다.")}${original("https://www.youtube.com/watch?v=4vaN01VLYSQ", "Watch the official video", "공식 영상 보기")}</article>
-      </div>`,
-      archive([
+    pages: focusPages("RECORD ROOM · VOICE AND PERSPECTIVE", "음반실 · 목소리와 관점", [
+      topic("women", "Queen Latifah: “U.N.I.T.Y.”", "퀸 라티파의 〈U.N.I.T.Y.〉",
+        "In 1993’s “U.N.I.T.Y.,” Queen Latifah uses a recurring call for respect to confront harassment, misogyny and violence.",
+        "퀸 라티파는 1993년 〈U.N.I.T.Y.〉에서 존중을 요구하는 구절을 반복하며 괴롭힘과 여성혐오, 폭력을 비판하였다.",
+        { media: art("queen-latifah-kennedy-center-honors-2023.webp", "Queen Latifah · Dec. 2, 2023 · U.S. Department of State, Washington, D.C.", "퀸 라티파 · 2023년 12월 2일 · 워싱턴 D.C. 미국 국무부") }),
+      topic("women-lauryn-hill", "Lauryn Hill: Singing and Rapping", "로린 힐의 노래와 랩",
+        "On <i>The Miseducation of Lauryn Hill</i> (1998), Hill moves between singing and rapping. The record won Album of the Year in 1999.",
+        "로린 힐은 1998년작 〈The Miseducation of Lauryn Hill〉에서 노래와 랩을 오간다. 이 음반은 1999년 그래미 올해의 앨범상을 받았다.",
+        { media: art("lauryn-hill-central-park-2005.webp", "Lauryn Hill · Central Park, New York City · 2005", "로린 힐 · 2005년 · 뉴욕 센트럴파크"),
+          notes: "<p>The photograph shows a later appearance. The official recording and the Recording Academy’s award record support different claims about the album’s sound and recognition.</p>" }),
+      topic("women-salt-n-pepa", "Salt-N-Pepa: “Shoop”", "솔트 앤 페파의 〈Shoop〉",
+        "Salt-N-Pepa use humor and a woman’s point of view to express desire. In the 1993 song, the performers take the initiative and switch voices.",
+        "솔트 앤 페파는 1993년 〈Shoop〉에서 여성 화자의 유머로 욕망을 표현한다. 직접 이야기를 이끌며 번갈아 목소리를 내는 방식이 드러난다.",
+        { actions: original("https://www.youtube.com/watch?v=4vaN01VLYSQ", "Watch the official video", "공식 영상 보기"),
+          notes: "<p>Compare who sets the terms of the story here and in “U.N.I.T.Y.” The recordings let us compare forms of self-expression. Assessing shifts in audience attitudes takes other evidence.</p>" }),
+    ], archive([
         record("Queen Latifah", "U.N.I.T.Y. · Black Reign", "1993", "The Rock Hall’s video object accompanies a song that addresses harassment and abuse.", "로큰롤 명예의 전당의 영상 자료에서 괴롭힘과 폭력을 다룬 곡을 확인한다.", "https://artsandculture.google.com/asset/u-n-i-t-y-video-0100/JgE594ZZ5puzEA"),
         record("Salt-N-Pepa", "Shoop · Very Necessary", "1993", "Listen for how the performers take the initiative and switch voices.", "화자들이 주도권을 잡고 목소리를 교대하는 방식에 주목한다.", "https://www.youtube.com/watch?v=4vaN01VLYSQ"),
         record("Lauryn Hill", "The Miseducation of Lauryn Hill", "1998", "The official “Everything Is Everything” recording offers a way into the album’s mix of rap and melody.", "〈Everything Is Everything〉의 공식 음원에서 음반이 랩과 멜로디를 결합하는 방식을 들을 수 있다.", "https://www.youtube.com/watch?v=g_BMBFR-0nI"),
@@ -669,13 +863,28 @@ export const slideContent = {
   },
   "emo-lineage": {
     title: "Melodic Precedents and Emo Rap",
-    body: exhibit("08 · LISTENING ARCHIVE", "08 · 감상 자료", "Before and alongside emo rap", "이모 랩의 선행·동시대 사례",
-      `<div class="generation-line late-exhibit late-lineage">
-        <article><h3>${b("2008 · <i>808s &amp; Heartbreak</i>", "2008년 · 〈808s & Heartbreak〉")}</h3><p>${b("Kanye West uses pitch-processed singing and the drum-machine pulse to give loss a stark sound.", "카니예 웨스트는 음정을 가공한 보컬과 드럼 머신 리듬으로 상실감을 표현한다.")}</p></article>
-        <article><h3>${b("2009 · <i>Man on the Moon</i>", "2009년 · 〈Man on the Moon〉")}</h3><p>${b("Kid Cudi moves between rap and melody in songs about isolation and escape.", "키드 커디는 랩과 멜로디를 오가며 고립과 현실에서 벗어나려는 마음을 표현한다.")}</p></article>
-        <article>${art("lil-peep-portrait-2016.webp", "Lil Peep · portrait, August 19, 2016", "Lil Peep의 초상 · 2016년 8월 19일", "portrait")}<h3>${b("2015–2018 · Peep, X, Juice", "2015–2018년 · Peep, X, Juice")}</h3><p>${b("Guitar loops, hushed samples and sung hooks offer different ways to voice distress.", "기타 반복, 잔잔한 샘플, 노래 후렴은 고통을 표현하는 서로 다른 방식이다.")}</p></article>
-      </div>`,
-      archive([
+    pages: focusPages("08 · LISTENING ARCHIVE", "08 · 감상 자료", [
+      topic("emo-lineage", "808s & Heartbreak", "〈808s & Heartbreak〉",
+        "Kanye West’s 2008 album uses pitch-processed singing and spare drum-machine rhythms to give loss a stark sound.",
+        "카니예 웨스트의 2008년작은 음정을 가공한 보컬과 간결한 드럼 머신 리듬으로 상실감을 표현한다."),
+      topic("emo-lineage-kid-cudi", "Man on the Moon", "〈Man on the Moon〉",
+        "On his 2009 debut, Kid Cudi moves between reflective verses and melodic refrains in songs about isolation and escape.",
+        "키드 커디는 2009년 데뷔 음반에서 성찰적인 벌스와 멜로디 중심의 후렴을 오가며 고립과 현실에서 벗어나려는 마음을 표현한다.",
+        { notes: "<p>Compare the way melody voices difficult feelings here with Kanye West’s use of vocal processing. The works establish earlier examples. A direct line of influence would require its own evidence.</p>" }),
+      topic("emo-lineage-lil-peep", "Lil Peep’s Guitar Loop", "Lil Peep의 기타 반복",
+        "An exposed vocal and a repeated guitar phrase give “Star Shopping” its spare texture. Peep carries the emotion in a subdued voice.",
+        "〈Star Shopping〉에서는 전면에 놓인 보컬과 반복되는 기타 구절이 간결한 질감을 만든다. Peep은 절제된 목소리로 감정을 전한다.",
+        { media: art("lil-peep-portrait-2016.webp", "Lil Peep · portrait, August 19, 2016", "Lil Peep의 초상 · 2016년 8월 19일", "portrait"),
+          notes: "<p>Compare this 2015 recording with the guitar parts and programmed beats of Peep’s 2017 <i>Come Over When You’re Sober, Pt. 1</i>.</p>" }),
+      topic("emo-lineage-xxxtentacion", "XXXTentacion’s Vocal Sample", "XXXTentacion의 보컬 샘플",
+        "On “Jocelyn Flores,” a close lead voice sits against a soft sampled voice. The sparse arrangement leaves both voices exposed.",
+        "〈Jocelyn Flores〉에서는 가까이 들리는 주 보컬과 잔잔한 보컬 샘플이 대비를 이룬다. 간결한 편곡으로 두 목소리가 선명하게 들린다.",
+        { notes: "<p>Listen to this song from <i>17</i> alongside louder, more distorted tracks from the artist’s catalog. Each comparison belongs to a particular recording.</p>" }),
+      topic("emo-lineage-juice-wrld", "Juice WRLD’s Sung Refrain", "Juice WRLD의 노래 후렴",
+        "On “Lucid Dreams,” the guitar motif circles beneath the melodic chorus. The repeated phrases give the breakup account a recognizable shape.",
+        "〈Lucid Dreams〉에서는 멜로디 중심의 후렴 아래로 기타 선율이 반복된다. 구절이 거듭 돌아오며 이별 이야기에 음악적 형태를 부여한다.",
+        { notes: "<p>The official single-era recording offers one example of melodic rap. Compare its projecting hook with the quieter delivery in Peep’s work.</p>" }),
+    ], archive([
         record("Lil Peep", "Come Over When You’re Sober, Pt. 1", "2017", "Guitar parts, sung hooks and programmed beats connect rock texture with rap production. The estate lists the musicians and recording credits.", "기타·노래 후렴·전자 비트로 록 질감과 랩 제작을 연결한다. 유족의 공식 제작진 기록을 함께 확인할 수 있다.", "https://lilpeep.com/pages/come-over-when-youre-sober-pt-1-credits"),
         record("XXXTentacion", "17", "2017", "Sparse arrangements and brief tracks place a close vocal in the foreground; includes Jocelyn Flores.", "간결한 편곡과 짧은 곡으로 보컬을 가까이 배치한다. Jocelyn Flores 수록 음반이다.", "https://music.apple.com/us/album/17/1274653476"),
         record("Juice WRLD", "Goodbye & Good Riddance", "2018", "Melodic refrains and repeated instrumental figures organize a breakup narrative; includes Lucid Dreams.", "멜로디 후렴과 반복되는 악기 구절로 이별 서사를 조직한다. Lucid Dreams 수록 음반이다.", "https://music.apple.com/us/album/goodbye-good-riddance/1445927022"),
@@ -693,17 +902,42 @@ export const slideContent = {
   },
   "digital-sounds": {
     title: "Digital Sounds and Production Choices",
-    body: exhibit("09 · LISTENING ARCHIVE", "09 · 감상 자료", "From cloud rap to sample drill", "클라우드 랩에서 샘플 드릴까지",
-      `<div class="ex-columns reverse late-exhibit late-reverse">
-        ${art("playboi-carti-toronto-2016.webp", "Playboi Carti in Toronto · November 28, 2016", "토론토 무대의 Playboi Carti · 2016년 11월 28일", "portrait")}
-        <div class="genre-ledger">
-          ${annotation("Cloud rap", "클라우드 랩", "Yung Lean’s hazy synths and spacious mix.", "Yung Lean의 흐릿한 신스와 넓은 공간감.")}
-          ${annotation("Emo rap", "이모 랩", "Peep’s repeating guitar and intimate vocal.", "Peep의 반복되는 기타와 친밀한 보컬.")}
-          ${annotation("Distorted trap and rage", "왜곡음을 활용한 트랩과 레이지", "Clipping and shouts in “Look At Me!” Bright synths in “Miss the Rage.”", "〈Look At Me!〉의 찢어지는 소리와 외침, 〈Miss the Rage〉의 밝은 신스.")}
-          ${annotation("Drill and sample drill", "드릴과 샘플 드릴", "Sliding bass in “Dior” and recut R&amp;B in “My Everything.”", "〈Dior〉의 미끄러지는 저음과 〈My Everything〉의 재편집한 R&B.")}
-        </div>
-      </div>`,
-      archive([
+    pages: focusPages("09 · LISTENING ARCHIVE", "09 · 감상 자료", [
+      topic("digital-sounds", "Yung Lean: Cloud Rap", "Yung Lean의 클라우드 랩",
+        "Yung Lean’s <i>Unknown Death 2002</i> uses hazy synthesizers and a spacious mix to create an atmosphere around the voice.",
+        "Yung Lean의 〈Unknown Death 2002〉는 흐릿한 신시사이저와 넓은 공간감의 믹스로 보컬 주변에 특유의 분위기를 만든다.",
+        { media: art("yung-lean-brooklyn-2014.webp", "Yung Lean · Brooklyn, 2014", "Yung Lean · 브루클린, 2014년") }),
+      topic("digital-sounds-emo", "Lil Peep: Emo Rap", "Lil Peep의 이모 랩",
+        "On “Star Shopping,” Lil Peep’s intimate delivery and repeating guitar create a spare sound that foregrounds vulnerability.",
+        "〈Star Shopping〉에서는 Lil Peep의 가까이 들리는 목소리와 반복되는 기타가 간결한 소리를 만들고 취약함을 드러낸다.",
+        { media: art("lil-peep-portrait-2016.webp", "Lil Peep · portrait, 2016", "Lil Peep의 초상 · 2016년", "portrait"),
+          notes: "<p>The same circulation channels could carry very different sounds. Compare Peep’s repeating guitar with the blurred synth atmosphere in Yung Lean’s work.</p>" }),
+      topic("digital-sounds-look-at-me", "Distorted Trap on “Look At Me!”", "〈Look At Me!〉에 쓰인 왜곡음",
+        "On “Look At Me!,” XXXTentacion uses shouts and clipped, overloaded bass. The sound is an example of distorted trap textures.",
+        "XXXTentacion은 〈Look At Me!〉에서 외치는 보컬과 과부하로 찢어지는 저음을 사용한다. 왜곡음을 활용한 트랩의 한 사례이다.",
+        { notes: "<p>Trap metal can describe a harder combination of trap production, harsh vocals and metal-like distortion. Compare the force of this recording with the sampled voice on “Jocelyn Flores.”</p>" }),
+      topic("digital-sounds-stop-breathing", "Carti’s Vocal Attack", "Carti의 거친 발성",
+        "On “Stop Breathing,” raspy delivery and short ad-libs cut through the forceful repeated beat on <i>Whole Lotta Red</i>.",
+        "〈Whole Lotta Red〉의 〈Stop Breathing〉에서는 거친 발성과 짧은 애드리브가 강하게 반복되는 비트 사이에서 두드러진다.",
+        { media: art("playboi-carti-toronto-2016.webp", "Playboi Carti in Toronto · November 28, 2016", "토론토 무대의 Playboi Carti · 2016년 11월 28일", "portrait"),
+          notes: "<p>The Toronto photo dates to 2016. Listen to the contrast between the 2020 song’s raspy vocal and the bright synth sound of “Miss the Rage.”</p>" }),
+      topic("digital-sounds-miss-the-rage", "The Synth Loop in “Miss the Rage”", "〈Miss the Rage〉의 신스 반복",
+        "A bright, dense synth loop fills much of the space on Trippie Redd and Playboi Carti’s 2021 recording.",
+        "Trippie Redd와 Playboi Carti의 2021년 음원에서는 밝고 촘촘한 신스 반복이 음향 공간의 큰 부분을 채운다.",
+        { notes: "<p>“Stop Breathing” and this track share an artist and offer different rage-associated textures. Identify what the voice and the synthesizer each contribute.</p>" }),
+      topic("digital-sounds-dior", "Sliding Bass in “Dior”", "〈Dior〉의 미끄러지는 저음",
+        "Pop Smoke’s deep, rough voice sits against 808Melo’s sliding bass and shifting drum accents in the 2019 Brooklyn drill recording.",
+        "2019년 브루클린 드릴 음원에서 Pop Smoke의 낮고 거친 목소리가 808Melo가 만든 미끄러지는 베이스, 강세가 바뀌는 드럼과 어우러진다.",
+        { notes: "<p>The credits identify 808Melo as a U.K. producer. His beat provides a concrete example of a transatlantic collaboration in drill.</p>" }),
+      topic("digital-sounds-my-everything", "An R&B Sample in “My Everything”", "〈My Everything〉의 R&B 샘플",
+        "Cash Cobain recuts a Mary J. Blige sample, giving B-Lovee’s drill recording a familiar melody and a new rhythmic pattern.",
+        "Cash Cobain은 메리 J. 블라이즈의 샘플을 다시 잘라 B-Lovee의 드릴 음원에 익숙한 멜로디와 새로운 리듬을 만들었다.",
+        { notes: "<p>Listen for the sample as both a vocal melody and a rhythmic component of the beat. The archive pairs this 2021 example with other drill recordings.</p>" }),
+      topic("digital-sounds-fisherrr", "A Melodic Turn on “fisherrr”", "〈fisherrr〉의 부드러운 멜로디",
+        "Cash Cobain and Bay Swag use a soft melodic refrain on “fisherrr,” an example of another direction in New York drill.",
+        "Cash Cobain과 Bay Swag는 〈fisherrr〉에서 부드러운 멜로디 후렴을 사용하였다. 뉴욕 드릴이 나아간 또 다른 방향의 한 사례이다.",
+        { notes: "<p>Compare the 2024 track’s softer texture with the sliding bass on “Dior” and the R&amp;B sample on “My Everything.” Each belongs to a changing field with overlapping forms.</p>" }),
+    ], archive([
         object("playboi-carti-toronto-2016.webp", "Playboi Carti · Toronto, 2016", "Playboi Carti · 토론토, 2016년", "This early performance predates the 2020 album and 2021 collaboration in this collection.", "여기에 수록한 2020년 음반과 2021년 협업보다 이른 공연 기록이다."),
         record("Yung Lean", "Unknown Death 2002", "2013", "The tape’s hazy synth tones and soft-edged mix exemplify cloud rap’s focus on atmosphere.", "흐릿한 신스와 부드럽게 번지는 믹스는 클라우드 랩의 공간감을 보여 준다.", "https://index.year0001.com/article/unknown-death-2002"),
         record("Lil Peep", "Star Shopping", "2015 · recording", "The repeating guitar leaves space for Peep’s quieter vocal.", "반복되는 기타 사이로 Peep의 절제된 보컬이 이어진다.", "https://uk.lilpeep.com/products/star-shopping-7-lp"),
@@ -720,18 +954,25 @@ export const slideContent = {
   },
   "global-exchange": {
     title: "Drill and Breaking across Borders",
-    body: exhibit("11 · PRODUCTION AND PERFORMANCE", "11 · 제작과 공연", "Drill and breaking across borders", "국경을 넘은 드릴과 브레이킹",
-      `<div class="ex-columns late-exhibit late-exchange">
-        <div class="ex-stack">
-          ${annotation("Drill production", "드릴의 제작 교류", "Chicago → London → Brooklyn. London producer AXL Beats also worked with Toronto’s Drake.", "시카고 → 런던 → 브루클린. 런던의 AXL Beats는 토론토의 드레이크와도 작업하였다.")}
-          ${annotation("Breaking at Paris 2024", "파리 2024의 브레이킹", "Breaking made its senior Olympic debut. Japan’s Ami and Canada’s Phil Wizard won gold.", "브레이킹은 성인 올림픽에 처음 채택되었다. 일본의 Ami와 캐나다의 Phil Wizard가 금메달을 획득하였다.")}
-        </div>
-        <div class="photo-diptych late-exchange-photos">
-          ${art("breaking-london-1987.webp", "Breaking at Covent Garden, London · 1987", "런던 코번트가든의 브레이킹 · 1987년")}
-          ${art("paris-concorde-olympic-venue-2024.webp", "Place de la Concorde venue · July 16, 2024, before competition", "콩코르드 광장 경기장 · 경기 전인 2024년 7월 16일")}
-        </div>
-      </div>`,
-      archive([
+    pages: focusPages("11 · PRODUCTION AND PERFORMANCE", "11 · 제작과 공연", [
+      topic("global-exchange", "Drill: Chicago, London, Brooklyn", "시카고·런던·브루클린을 잇는 드릴",
+        "From a Chicago starting point, drill developed in the U.K. In 2019, U.K. producer 808Melo made the beat for Brooklyn rapper Pop Smoke’s “Dior.”",
+        "시카고에서 출발한 드릴은 영국에서도 발전하였다. 2019년 영국 제작자 808Melo는 브루클린 래퍼 Pop Smoke의 〈Dior〉 비트를 만들었다."),
+      topic("global-exchange-toronto", "Drill: London and Toronto", "런던과 토론토의 드릴 협업",
+        "On “War” (2019), Toronto rapper Drake performs over a beat by London producer AXL Beats.",
+        "토론토 래퍼 드레이크는 2019년 〈War〉에서 런던 제작자 AXL Beats가 만든 비트에 랩을 얹었다.",
+        { notes: "<p>AXL Beats discusses his work with North American performers in the interview linked in the archive. Production credits identify collaborators in this particular exchange.</p>" }),
+      topic("global-exchange-london-breaking", "Breaking in Covent Garden", "코번트가든의 브레이킹",
+        "A 1987 photograph captures dancers and spectators sharing a public space in London, a record of breaking outside the United States.",
+        "1987년 사진은 런던의 공공 공간에서 댄서와 관객이 함께하는 모습이다. 미국 밖에서 브레이킹이 자리 잡은 한 장면을 보여 준다.",
+        { media: art("breaking-london-1987.webp", "Breaking at Covent Garden, London · 1987", "런던 코번트가든의 브레이킹 · 1987년"),
+          notes: "<p>The photograph records one street performance. The Olympic results on the following page concern a separate kind of institutional recognition.</p>" }),
+      topic("global-exchange-paris", "Breaking at Paris 2024", "파리 2024의 브레이킹",
+        "Breaking made its senior Olympic debut at Paris 2024. Ami of Japan and Phil Wizard of Canada won the women’s and men’s golds.",
+        "브레이킹은 파리 2024에서 성인 올림픽 정식 종목으로 처음 열렸다. 일본의 Ami와 캐나다의 Phil Wizard가 각각 여자부와 남자부 금메달을 획득하였다.",
+        { media: art("paris-concorde-olympic-venue-2024.webp", "Place de la Concorde venue · July 16, 2024, before competition", "콩코르드 광장 경기장 · 경기 전인 2024년 7월 16일"),
+          notes: "<p>The first senior Olympic breaking competition took place on August 9 and 10. The photo shows the venue before competition. The 2018 Youth Olympic event and the LA28 program decision are distinct records.</p>" }),
+    ], archive([
         object("breaking-london-1987.webp", "Covent Garden · London, 1987", "코번트가든 · 런던, 1987년", "Street performance is a separate part of hip-hop’s transatlantic history. This photograph predates the drill production route discussed here.", "거리 공연은 대서양을 건넌 힙합사의 또 다른 부분이다. 이 사진은 여기서 다루는 드릴 제작 교류보다 앞선 기록이다."),
         document("2019", "AXL Beats on London, Brooklyn and Toronto", "AXL describes his musical starting points and collaborations with North American rappers.", "AXL이 제작 활동의 출발점과 북미 래퍼들과의 협업을 설명한다.", "https://www.complex.com/music/a/eric-skelton/drake-war-drill-producer-axl-beats-interview"),
         record("Pop Smoke", "Dior", "2019", "U.K. producer 808Melo’s sliding bass and drum accents frame the Brooklyn rapper’s deep voice.", "영국 프로듀서 808Melo의 미끄러지는 베이스와 드럼 강세 위에 브루클린 래퍼의 낮은 목소리가 놓인다.", "https://www.youtube.com/watch?v=wCi4G_MVJQc"),
@@ -740,32 +981,32 @@ export const slideContent = {
         document("August 2024", "Olympic breaking results", "The World DanceSport Federation’s account lists Ami and Phil Wizard among the medalists.", "세계댄스스포츠연맹의 경기 기록에서 Ami와 Phil Wizard의 메달을 확인할 수 있다.", "https://www.worlddancesport.org/News/breaking-debut-paris-2024-olympics-3468"),
         document("2023", "LA28 and breaking", "The federation addresses the separate program decision for Los Angeles.", "연맹은 로스앤젤레스 올림픽 종목 채택에 관한 별도 결정을 설명한다.", "https://www.worlddancesport.org/News/Wdsf-statement-on-LA28-decision-not-to-include-Breaking-3367"),
       ], jump("global", "Cross-border recordings", "국경 간 협업 음원"))),
-    notes: `<p>Chicago is a starting point in drill’s history. UK producers developed local approaches to its drum and bass programming and worked with Brooklyn rappers. Pop Smoke’s “Dior” (2019) gives the audience a Brooklyn vocal and a beat by the UK’s 808Melo. In an interview about his own production, London’s AXL Beats describes working with North American rappers. His beat for Drake’s “War” (2019) gives a Toronto example. The arrows denote one set of documented exchanges within a larger history.</p>
+    notes: `<p>Chicago is a starting point in drill’s history. UK producers developed local approaches to its drum and bass programming and worked with Brooklyn rappers. Pop Smoke’s “Dior” (2019) gives the audience a Brooklyn vocal and a beat by the UK’s 808Melo. In an interview about his own production, London’s AXL Beats describes working with North American rappers. His beat for Drake’s “War” (2019) gives a Toronto example. These production credits document one set of exchanges within a larger history.</p>
       <p>Breaking gives a different kind of travel. Per Egevad’s photo captures dancing and spectators in London’s Covent Garden in 1987. The photo from the Place de la Concorde shows the Olympic venue shortly before competition. At Paris 2024, the first senior Olympic breaking competition took place on August 9 and 10. Ami of Japan and Phil Wizard of Canada won the women’s and men’s golds, respectively.</p>
       <p>Production credits and artist testimony support the drill examples. Photographs and official results support the separate account of street dance and Olympic recognition. The 2018 Youth Olympic event is a distinct earlier competition. The LA28 program decision is separate from the results of the Paris competition.</p>`,
   },
   "lyrics-law": {
     title: "Lyrics and the Law",
-    body: exhibit("12 · CREATIVE EXPRESSION IN COURT", "12 · 재판과 창작 표현", "When lyrics become evidence", "가사가 증거로 제출될 때",
-      `<div class="ex-columns late-exhibit late-law">
-        <div class="late-statute">
-          <p class="ex-caption">${b("California · Effective January 1, 2023", "캘리포니아 · 2023년 1월 1일 시행")}</p>
-          <p class="late-statute-number">§352.2</p>
-          <p class="ex-caption">${b("AB 2799 requires case-specific scrutiny of creative work as evidence, including racial bias. It does not prohibit all use of lyrics.", "AB 2799는 창작물의 증거 사용에 인종적 편견 등을 고려한 개별 심사를 요구한다. 모든 가사 증거를 금지하는 법은 아니다.")}</p>
-        </div>
-        <div class="ex-stack">
-          ${annotation("Reading for literal truth", "문자 그대로의 사실로 읽는 경우", "Consider timing, similarity to the charge, or factual details unavailable to the public.", "창작 시점, 공소사실과의 유사성, 비공개 사실의 포함 여부를 고려한다.")}
-          ${annotation("Risk of prejudice", "편견이 개입할 위험", "Consider racial bias and improper inferences of criminal disposition. Judges rule outside the jury’s presence.", "인종 편향과 범죄 성향을 부당하게 추론할 위험을 고려한다. 법원은 배심원 없이 증거능력을 심사한다.")}
-        </div>
-      </div>`,
-      archive([
+    pages: focusPages("12 · CREATIVE EXPRESSION IN COURT", "12 · 재판과 창작 표현", [
+      topic("lyrics-law", "California’s Rule on Creative Evidence", "캘리포니아의 창작물 증거 규정",
+        "Since January 1, 2023, California Evidence Code §352.2 has required case-specific scrutiny of creative evidence in criminal proceedings. Judges may admit or exclude it after review.",
+        "2023년 1월 1일부터 캘리포니아 증거법 제352.2조는 형사절차에 제출된 창작물을 사안별로 심사하도록 한다. 법원은 심사 후 증거를 받아들이거나 배제할 수 있다."),
+      topic("lyrics-law-literal-truth", "Lyrics as Literal Evidence", "가사를 문자 그대로의 증거로 볼 때",
+        "Creative expression has minimal value as literal truth by default. Exceptions concern proximity in time, sufficient similarity to the alleged conduct, or factual details unavailable to the public.",
+        "창작 표현을 문자 그대로 사실로 볼 때의 증명력은 원칙적으로 미미하다. 예외를 판단하는 조건은 혐의 행위와의 시간적 근접성, 충분한 유사성, 비공개 사실의 포함 여부이다.",
+        { notes: "<p>The three conditions are alternatives for departing from the default of minimal probative value for literal truth. The court must still make the broader admissibility judgment under California’s evidentiary rules.</p>" }),
+      topic("lyrics-law-prejudice", "The Risk of Prejudice", "편견이 개입할 위험",
+        "Judges consider racial bias and the risk of improperly inferring a criminal disposition. They rule on admissibility outside the jury’s presence.",
+        "법원은 인종 편향과 범죄 성향을 부당하게 추론할 위험을 살핀다. 증거를 받아들일지는 배심원이 없는 자리에서 판단한다.",
+        { notes: "<p>The court considers relevant material such as testimony about genre conventions, bias research and counterevidence when offered. The judge states the ruling and reasons on the record. <i>People v. Coneal</i> supplies an earlier example of a §352 balancing decision.</p>" }),
+    ], archive([
         document("2022", "AB 2799 as enacted", "The chaptered law gives the required factors, the scope of covered works, and the hearing procedure.", "공포 법문에서 심사 요소, 창작물의 범위, 증거능력 심사 절차를 확인할 수 있다.", "https://legiscan.com/CA/text/AB2799/id/2609269"),
         document("January 2023", "Evidence Code §352.2", "The codified section addresses the probative value for literal truth and dangers of undue prejudice.", "성문 조항은 문자 그대로의 사실에 관한 증명력과 부당한 편견의 위험을 규정한다.", "https://law.justia.com/codes/california/code-evid/division-3/chapter-4/article-1/section-352-2/"),
         document("2022", "Judicial Council legislative summary", "The council describes how AB 2799 adds considerations to the existing §352 balancing inquiry.", "사법평의회는 AB 2799가 기존 §352 비교·검토에 어떤 고려 사항을 추가했는지 설명한다.", "https://courts.ca.gov/system/files/file/2022_summaryofcourt-relatedlegislation_123022.pdf#page=32"),
         document("September 30, 2022", "Governor’s signing announcement", "The announcement records the signing of AB 2799.", "주지사 발표에서 AB 2799 서명을 확인할 수 있다.", "https://www.gov.ca.gov/2022/09/30/free-books-for-children-support-for-student-athletes-and-creative-expression/"),
         document("2019", "People v. Coneal", "The California Court of Appeal found that admitting five videos was an abuse of discretion. This decision predates §352.2.", "캘리포니아 항소법원은 영상 5건의 증거 채택이 재량권 남용이라고 판단하였다. §352.2 시행 전 판결이다.", "https://law.justia.com/cases/california/court-of-appeal/2019/a152529.html"),
         object("nwa-fbi-letter-1989.webp", "FBI letter to Priority Records · August 1, 1989", "FBI가 Priority Records에 보낸 서한 · 1989년 8월 1일", "The letter shows official objections to a song in an earlier setting. Federal correspondence and California trial evidence are different institutions and procedures.", "이전 시기 한 곡에 대한 연방기관의 항의 서한이다. 캘리포니아 재판의 증거 심사와는 기관과 절차가 다르다."),
-      ], jump("contradictions", "Return to the case comparison", "사례 비교로") + jump("resistance", "Earlier official responses", "이전 시기의 당국 반응"))),
+      ], jump("contradictions", "Return to the case comparison", "사례 비교로") + jump("resistance-nwa", "Earlier official responses", "이전 시기의 당국 반응"))),
     notes: `<p>California enacted AB 2799 in 2022 and added Evidence Code §352.2 effective January 1, 2023. It applies when a party offers a form of creative expression in a criminal proceeding. Under §352 the judge balances its probative value against the substantial danger of undue prejudice, with the additional considerations in §352.2. Music, film, poetry and other creative forms fall within its scope.</p>
       <p>The default value of creative expression as literal truth is minimal. The statute gives three alternative conditions for departing from that default. The work was created near the time of the charged conduct, it bears a sufficient similarity to that conduct, or it includes factual detail unavailable to the public. Meeting one condition leaves the broader admissibility judgment to the court. The statute also directs courts to consider the risk of racial bias and improper inference of general criminal disposition.</p>
       <p>If relevant and offered, the court considers credible testimony about genre conventions, research about the potential for racial bias, counterevidence and other relevant evidence. The judge hears the question outside the jury’s presence and states the ruling and reasons on the record. <i>People v. Coneal</i> supplies an earlier example of a §352 balancing decision. Read California’s law as a procedure for admitting or excluding evidence in context.</p>`,

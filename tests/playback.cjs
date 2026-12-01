@@ -12,6 +12,9 @@ const fs = require("node:fs");
     viewport: { width: 1440, height: 900 },
   });
   const page = await context.newPage();
+  const waitForTurn = () => page.waitForFunction(
+    () => !document.querySelector("main").classList.contains("is-page-turning"),
+  );
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   let referer;
@@ -23,19 +26,35 @@ const fs = require("node:fs");
       body: "<button>Video controls</button>",
     });
   });
-  await page.goto("http://127.0.0.1:4173/#bronx");
+  await page.goto("http://127.0.0.1:4173/");
   await page.evaluate(() => document.fonts.ready);
+  const trackScene = (id) => page.locator(`.scene [data-track="${id}"]`).first()
+    .evaluate((button) => button.closest(".scene").id);
+  const delightScene = await trackScene("delight");
+  const gfunkScene = await trackScene("gfunk");
+  const coreIds = await page.locator('.scene[data-core="true"], #sources').evaluateAll((scenes) => scenes.map((scene) => scene.id));
+  const afterDelight = coreIds[coreIds.indexOf(delightScene) + 1];
+  async function go(id) {
+    await page.evaluate((id) => { location.hash = id; }, id);
+    await page.waitForFunction((id) => document.querySelector(".scene.active").id === id, id);
+    await waitForTurn();
+  }
+  await go(delightScene);
   assert.equal(await page.locator("iframe").count(), 0);
-  await page.click("#bronx h2");
+  await page.click(`#${delightScene} h2`);
   await page.waitForTimeout(160);
   const mid = await page.evaluate(() => ({
     y: document.querySelector("main").scrollTop,
-    target: document.querySelector(".scene.active").offsetHeight,
+    outgoing: document.querySelector(".scene.active").getBoundingClientRect().x,
+    incoming: document.querySelector("#listening-panel").getBoundingClientRect().x,
+    width: document.querySelector("main").clientWidth,
   }));
-  assert(mid.y > 0 && mid.y < mid.target, "Scroll must interpolate, not jump");
-  await page.waitForTimeout(700);
+  assert.equal(mid.y, 0, "Page turns must not scroll vertically");
+  assert(mid.outgoing < 0 && mid.outgoing > -mid.width, "Current page must slide left");
+  assert(mid.incoming > 0 && mid.incoming < mid.width, "Next page must enter from the right");
+  await waitForTurn();
   assert(await page.locator("#listening-panel").isVisible());
-  assert.equal(await page.locator(".scene.active").getAttribute("id"), "bronx");
+  assert.equal(await page.locator(".scene.active").getAttribute("id"), delightScene);
   assert.equal(referer, "http://127.0.0.1:4173/");
   const src = new URL(
     await page.locator("#player-slot iframe").getAttribute("src"),
@@ -45,17 +64,18 @@ const fs = require("node:fs");
   await page.frameLocator("#player-slot iframe").locator("button").click();
   assert.equal(
     await page.locator(".scene.active").getAttribute("id"),
-    "bronx",
+    delightScene,
     "Player controls must not navigate",
   );
   await page.click("#track-title");
+  await waitForTurn();
   assert.equal(
     await page.locator(".scene.active").getAttribute("id"),
-    "resistance",
+    afterDelight,
   );
   assert.equal(await page.locator("iframe").count(), 0);
-  await page.evaluate(() => (location.hash = "industry"));
-  await page.click('#industry [data-track="gfunk"]');
+  await go(gfunkScene);
+  await page.click(`#${gfunkScene} [data-track="gfunk"]`);
   await page.waitForTimeout(800);
   await page.click('#track-choices [data-track="tribe"]');
   await page.waitForTimeout(50);
@@ -77,11 +97,8 @@ const fs = require("node:fs");
     { width: 390, height: 844 },
   ]) {
     await page.setViewportSize(viewport);
-    await page.evaluate(() => (location.hash = "bronx"));
-    await page.waitForFunction(
-      () => document.querySelector(".scene.active").id === "bronx",
-    );
-    await page.click('#bronx [data-track="delight"]');
+    await go(delightScene);
+    await page.click(`#${delightScene} [data-track="delight"]`);
     const metrics = await page.evaluate(() => {
       const p = document.querySelector("#listening-panel"),
         m = document.querySelector("main"),
@@ -107,17 +124,17 @@ const fs = require("node:fs");
     await page.click("#next");
     assert.equal(
       await page.locator(".scene.active").getAttribute("id"),
-      "resistance",
+      afterDelight,
     );
   }
   await page.locator("#presentation-tools summary").click();
   await page.click("#mode-button");
-  await page.locator('#bronx [data-track="delight"]').click();
+  await page.locator(`#${delightScene} [data-track="delight"]`).click();
   assert.equal(
     await page
       .locator("#listening-panel")
       .evaluate((p) => p.previousElementSibling.id),
-    "bronx",
+    delightScene,
   );
   await page.locator("#presentation-tools summary").click();
   await page.click("#mode-button");
@@ -126,13 +143,13 @@ const fs = require("node:fs");
   assert.deepEqual(errors, []);
   fs.writeFileSync(
     "test-results/playback-report.json",
-    JSON.stringify({ intermediateScroll: mid, referer, layouts }, null, 2),
+    JSON.stringify({ intermediateTurn: mid, referer, layouts }, null, 2),
   );
   console.log(
     JSON.stringify(
       {
         passed:
-          "Easing, click-to-player, second-click navigation, player controls, track selection, return, reduced motion, responsive and reading mode",
+          "Horizontal page turns, click-to-player, second-click navigation, player controls, track selection, return, reduced motion, responsive and reading mode",
         layouts,
       },
       null,

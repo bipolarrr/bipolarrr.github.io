@@ -287,8 +287,10 @@ kbd {
   overflow: hidden;
 }
 .is-deck main {
+  position: relative;
   height: calc(100svh - var(--header) - var(--footer));
   overflow: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
 }
 .is-deck .scene {
@@ -301,8 +303,24 @@ kbd {
 .is-deck .reading-notes {
   display: none;
 }
-.is-deck .scene.active {
-  animation: arrive 0.25s ease-out;
+.is-deck main.is-listening > .scene.active {
+  display: none;
+}
+.is-deck main.is-page-turning {
+  overflow: clip;
+  pointer-events: none;
+}
+.is-deck #main > .page-outgoing {
+  display: flex;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  min-height: 100%;
+}
+.is-deck #main > .page-zoom-outgoing {
+  z-index: 2;
+  background: var(--paper);
 }
 .is-reading .scene {
   padding-top: 65px;
@@ -1703,16 +1721,6 @@ dialog p + p {
 #beat-bpm {
   font-family: Barlow;
   font-size: 1.5rem;
-}
-@keyframes arrive {
-  from {
-    opacity: 0.6;
-    transform: translateY(7px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 @media (min-width: 1800px) {
   :root {
@@ -4045,6 +4053,21 @@ h2 ko-text,
 .early-elements .ex-photo figcaption {
   min-height: 3.9em;
 }
+.culture-context {
+  margin: 0;
+  font-size: 16px;
+}
+.element-focus {
+  position: relative;
+  padding: 0 26px 0 0;
+  text-align: left;
+}
+.element-focus > span {
+  position: absolute;
+  right: 0;
+  top: 0;
+  font-size: 22px;
+}
 
 .early-tool-grid,
 .early-voices,
@@ -4448,6 +4471,7 @@ h2 ko-text,
 }
 #main .exhibition .ex-photo figcaption { align-self: stretch; }
 #main .element-gallery { --photo-height: min(26svh, 265px); }
+#main .early-elements { --photo-height: min(20svh, 225px); }
 #main .early-city-photos { --photo-height: min(27svh, 280px); }
 #main .early-eighties { --photo-height: min(27svh, 260px); }
 #main .early-voices { --photo-height: min(27svh, 260px); }
@@ -4472,3 +4496,177 @@ h2 ko-text,
 .lyrics-scroll.is-gap #lyrics-lines { visibility: hidden; }
 #main #politics .exhibition { --photo-height: min(27svh, 320px); }
 #main .case-synthesis { --photo-height: min(23svh, 245px); }
+
+/* One idea per page: keep the exhibition palette and give its text and image room. */
+#main .focus-scene {
+  padding: 24px 4vw 12px;
+}
+#main .focus-scene .scene-body {
+  display: flex;
+  justify-content: center;
+}
+#main .focus-exhibition {
+  gap: clamp(18px, 2.2svh, 28px);
+}
+#main .focus-exhibition .ex-heading h2 {
+  font-size: clamp(44px, 4.2vw, 64px);
+  line-height: 1.02;
+  margin: 0;
+}
+#main .focus-exhibition .ex-heading h2 ko-text {
+  font-size: clamp(24px, 0.44em, 30px);
+  margin-top: 9px;
+}
+#main .focus-exhibition .eyebrow {
+  font-size: 16px;
+  margin: 0 0 10px;
+}
+#main .focus-exhibition .eyebrow ko-text {
+  font-size: 16px;
+}
+#main .focus-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 64px);
+}
+#main .focus-layout > * { min-width: 0; }
+#main .focus-text-only {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 1150px;
+}
+#main .focus-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+#main .focus-copy p,
+#main .focus-copy .ex-caption {
+  font-size: clamp(28px, 2.25vw, 36px);
+  line-height: 1.35;
+  margin: 0;
+}
+#main .focus-copy h3 {
+  font-size: clamp(32px, 2.8vw, 44px);
+  line-height: 1.15;
+  margin: 0 0 14px;
+}
+#main .focus-copy ko-text {
+  font-size: clamp(22px, 0.78em, 28px);
+  line-height: 1.4;
+  margin-top: 10px;
+}
+#main .focus-copy .annotation {
+  padding-top: 16px;
+}
+#main .focus-media {
+  --photo-height: min(40svh, 460px);
+}
+#main .focus-media .ex-photo img {
+  max-height: var(--photo-height);
+}
+#main .focus-media .ex-photo figcaption {
+  font-size: 17px;
+  line-height: 1.35;
+  padding-top: 12px;
+  min-height: 0;
+}
+#main .focus-media .ex-photo figcaption ko-text {
+  font-size: 16px;
+  line-height: 1.35;
+  margin-top: 5px;
+}
+#main .focus-media figcaption { font-size: 18px; line-height: 1.35; }
+#main .focus-media figcaption ko-text { font-size: 16px; }
+#main .focus-media .early-decks ko-text { font-size: 18px; }
+#main .focus-media .early-loop-blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+#main .focus-media .early-loop-blocks span { min-height: 80px; font-size: 30px; }
+#main .focus-exhibition .ex-actions {
+  gap: 16px 24px;
+  padding-top: 12px;
+}
+#main .focus-exhibition .ex-actions button,
+#main .focus-exhibition .record-link {
+  font-size: 17px;
+}
+#main .focus-exhibition .ex-actions ko-text,
+#main .focus-exhibition .record-link ko-text {
+  font-size: 16px;
+}
+#main .focus-copy .track {
+  padding: 8px 0;
+  gap: 16px;
+}
+#main .focus-copy .track b { font-size: 26px; line-height: 1.15; }
+#main .focus-copy .track ko-text { font-size: 22px; line-height: 1.3; margin-top: 5px; }
+#main .focus-copy .track small { font-size: 17px; line-height: 1.35; }
+#main .focus-copy .track-why { display: none; }
+#main .focus-scene .scene-source,
+#main .focus-scene .scene-source a {
+  font-size: 15px;
+  line-height: 1.3;
+}
+#main .focus-scene .scene-source ko-text { font-size: 15px; }
+#main .focus-scene .scene-source > span bi-text { display: flex; align-items: baseline; gap: 8px; }
+#main .focus-scene .scene-source > span ko-text { margin: 0; }
+#main .focus-visual { width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+#main .focus-visual > figure { margin: 0; }
+#main .focus-visual p,
+#main .focus-visual h3 { font-size: 28px; }
+#main .focus-visual ko-text { font-size: 22px; }
+#main .focus-visual .chart-note,
+#main .focus-visual figcaption { font-size: 20px; line-height: 1.3; }
+#main .focus-visual .chart-note ko-text,
+#main .focus-visual figcaption ko-text { font-size: 18px; }
+#main .focus-visual .market-row > b { font-size: 24px; }
+#main .focus-visual .market-row > div { height: 42px; }
+#main .focus-visual .market-row i { font-size: 24px; line-height: 30px; }
+#main .focus-visual .chart-legend { font-size: 20px; }
+#main .focus-visual .chart-row { grid-template-columns: 260px minmax(0, 1fr); gap: 24px; margin-bottom: 18px; }
+#main .focus-visual .chart-row > b { font-size: 24px; line-height: 1.2; }
+#main .focus-visual .bar { height: 28px; }
+#main .focus-visual .bar span { font-size: 24px; line-height: 28px; }
+#main .focus-visual .chart-axis { margin-left: 284px; font-size: 18px; }
+#main .focus-visual > .focus-copy:has(> .annotation + .annotation) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 40px;
+}
+#main .focus-visual > .focus-copy > .chart-note { grid-column: 1 / -1; }
+#main .focus-visual .city-map svg { height: 300px; }
+#main .focus-visual .map-cities { bottom: auto; height: 300px; }
+#main .focus-visual .map-cities button { font-size: 24px; line-height: 1.1; padding: 6px 8px; }
+#main .focus-visual .map-cities ko-text { font-size: 20px; line-height: 1.2; margin-top: 4px; }
+#main .focus-visual .map-cities button::before { position: absolute; top: -5px; left: calc(50% - 3.5px); }
+@media (min-width: 1000px) and (max-height: 800px) {
+  #main .focus-scene { padding-top: 14px; padding-bottom: 8px; }
+  #main .focus-exhibition { gap: 12px; }
+  #main .focus-exhibition .eyebrow { margin-bottom: 4px; }
+  #main .focus-exhibition .ex-heading h2 { font-size: 44px; }
+  #main .focus-exhibition .ex-heading h2 ko-text { font-size: 24px; margin-top: 6px; }
+  #main .focus-copy { gap: 18px; }
+  #main .focus-copy p { font-size: 28px; }
+  #main .focus-copy h3 { font-size: 32px; }
+  #main .focus-media { --photo-height: 32svh; }
+  #main .focus-exhibition .ex-actions { padding-top: 4px; }
+  #main .focus-exhibition .ex-actions button { padding-block: 0; }
+  #main .focus-visual .city-map svg,
+  #main .focus-visual .map-cities { height: 260px; }
+}
+@media (max-width: 999px) {
+  #main .focus-scene { padding: 28px 23px 20px; }
+  #main .focus-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  #main .focus-copy p { font-size: 27px; }
+  #main .focus-copy ko-text { font-size: 22px; }
+  #main .focus-exhibition .ex-heading h2 { font-size: 42px; }
+  #main .focus-exhibition .ex-heading h2 ko-text { font-size: 24px; }
+  #main .focus-media { --photo-height: min(46svh, 440px); }
+  #main .focus-scene .scene-source ko-text { display: block; margin-left: 0; }
+  #main .focus-visual > .focus-copy:has(> .annotation + .annotation) { grid-template-columns: minmax(0, 1fr); }
+  #main .focus-visual .chart-row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  #main .focus-visual .chart-axis { margin-left: 0; }
+  #main .focus-visual .city-map svg { height: 200px; }
+  #main .focus-visual .map-cities { position: static; height: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-block: 12px; }
+  #main .focus-visual .map-cities button { position: relative; inset: auto; transform: none; }
+}
