@@ -2954,7 +2954,7 @@ dialog p + p {
   }
 }
 
-/* English is primary; Korean translations follow at 30% of the same type size. */
+/* Readable Korean body text; only display-title translations stay small. */
 en-text {
   display: block;
   word-break: normal;
@@ -2962,15 +2962,15 @@ en-text {
 ko-text {
   display: block;
   font-family: Pretendard, "Noto Sans KR", sans-serif;
-  font-size: 0.3em;
+  font-size: clamp(14px, 0.8em, 18px);
   font-weight: 400;
-  line-height: 1.5;
+  line-height: 1.35;
   letter-spacing: 0;
   text-transform: none;
   white-space: normal;
   word-break: keep-all;
   overflow-wrap: anywhere;
-  margin-top: 0.3em;
+  margin-top: 0.15em;
 }
 html[lang="en"] h2 {
   font-family: Barlow, "Arial Narrow", sans-serif;
@@ -3342,5 +3342,579 @@ bi-text {
   }
   .evidence-limit {
     margin-top: 8px;
+  }
+}
+
+/* The English and Korean lines share the same typeface in the lyric pane. */
+h1 ko-text,
+h2 ko-text,
+.protest-type ko-text {
+  font-size: max(14px, 0.3em);
+}
+.listening-panel {
+  gap: 20px;
+}
+.listening-top {
+  align-items: flex-start;
+}
+.listening-top > div {
+  min-width: 0;
+}
+.listening-top h2 {
+  margin-top: 10px;
+  font-size: clamp(32px, 3vw, 48px);
+  line-height: 1.05;
+}
+.listening-top h2 ko-text {
+  margin-top: 5px;
+}
+.listening-top #track-meta {
+  margin-top: 10px;
+  font-size: 15px;
+}
+.listening-layout {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 3vw;
+  flex: 1;
+}
+.listening-copy {
+  min-width: 0;
+}
+.listening-video {
+  max-width: none;
+  width: 100%;
+}
+.listening-video iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+.listening-video > a {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 14px;
+}
+.listening-video .track-choices {
+  margin: 14px 0 0;
+  gap: 8px;
+}
+.listening-video .track-choices button {
+  padding: 8px 10px;
+}
+.listening-video .track-choices ko-text {
+  font-size: 14px;
+}
+#track-reason {
+  font-size: clamp(17px, 1.65vw, 23px);
+  line-height: 1.45;
+  margin: 0;
+}
+#track-reason ko-text {
+  line-height: 1.5;
+  margin-top: 16px;
+}
+.lyrics-scroll {
+  height: clamp(260px, calc(100svh - 400px), 480px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #687268 transparent;
+  scroll-behavior: smooth;
+  position: relative;
+  border-top: 1px solid #566056;
+  border-bottom: 1px solid #566056;
+}
+#lyrics-lines {
+  list-style: none;
+  padding: 110px 12px 110px 0;
+  margin: 0;
+}
+.lyric-line {
+  display: block;
+  width: 100%;
+  padding: 15px 8px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-family: Pretendard, sans-serif;
+  font-size: clamp(22px, 2.1vw, 32px);
+  line-height: 1.25;
+  font-weight: 600;
+  color: #a5afa5;
+  transition:
+    color 280ms ease,
+    background-color 280ms ease;
+}
+.lyric-line ko-text {
+  font-family: inherit;
+  font-size: 0.9em;
+  font-weight: inherit;
+  line-height: 1.4;
+  margin-top: 9px;
+}
+.lyric-line.is-past {
+  color: #a5afa5;
+}
+.lyric-line:hover,
+.lyric-line:focus-visible {
+  color: #f4f6ef;
+  background: #2e352e;
+}
+.lyric-line[aria-current="true"] {
+  color: #d9e9a0;
+}
+.lyric-gap {
+  height: 24px;
+}
+#lyrics-credit {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #c5cdc0;
+}
+@media (max-height: 800px) and (min-width: 1000px) {
+  .listening-panel {
+    padding: 18px 4vw 14px;
+    gap: 12px;
+  }
+  .listening-top h2 {
+    font-size: 32px;
+  }
+  .listening-top .eyebrow {
+    font-size: 11px;
+  }
+  .listening-bottom {
+    padding-top: 12px;
+  }
+  .listening-bottom .solid {
+    padding: 9px 16px;
+  }
+  .listening-video {
+    max-width: min(100%, calc((100svh - 370px) * 16 / 9));
+  }
+}
+@media (max-width: 760px) {
+  .listening-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .listening-top h2 {
+    font-size: 32px;
+  }
+  .listening-video {
+    grid-row: 1;
+  }
+  .lyrics-scroll {
+    height: 340px;
+  }
+  .lyric-line {
+    font-size: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lyrics-scroll {
+    scroll-behavior: auto;
+  }
+  .lyric-line {
+    transition: none;
+  }
+}
+
+@media (min-width: 1000px) {
+  .scene {
+    padding-left: 4vw;
+    padding-right: 4vw;
+  }
+  .scene-source {
+    padding-top: 8px;
+  }
+  .scene-source ko-text {
+    display: inline;
+    margin: 0 0 0 6px;
+  }
+  .cause-line > p > span {
+    flex-basis: 100px;
+  }
+  .date-note > b ko-text {
+    font-size: 16px;
+  }
+  .protest-layout {
+    grid-template-columns: 0.65fr 1fr;
+    gap: 3vw;
+  }
+  .song-list p {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 12px;
+  }
+  .heading {
+    margin-bottom: 12px;
+  }
+  .lede {
+    margin-top: 12px;
+  }
+  .elements,
+  .brand-path,
+  .stat-spread,
+  .fusion-grid,
+  .tensions {
+    margin-top: 14px;
+    margin-bottom: 14px;
+  }
+  .track {
+    margin-top: 10px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .coasts h3 {
+    margin-top: 6px;
+    margin-bottom: 6px;
+  }
+  .coasts small {
+    margin-top: 6px;
+  }
+  .fusion-grid b {
+    font-size: 1.6rem;
+  }
+  .fusion-note {
+    gap: 22px;
+    padding-top: 10px;
+    margin-bottom: 8px;
+  }
+  .fusion-note b {
+    margin-bottom: 4px;
+  }
+  .closing-timeline {
+    margin-top: 12px;
+    margin-bottom: 12px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .scene .lede {
+    font-size: 1.25rem;
+    line-height: 1.35;
+  }
+  .scene:not(.theme-emo):not(.theme-closing) h2 {
+    font-size: clamp(40px, 4vw, 58px);
+  }
+  .theme-politics .milestones {
+    margin-top: 10px;
+  }
+  .milestones > p {
+    gap: 16px;
+    padding: 6px 0;
+  }
+  .milestones span {
+    font-size: 1rem;
+  }
+  .theme-politics .caveat {
+    margin-top: 10px;
+  }
+  .parallel-timeline > div {
+    padding: 7px 0;
+  }
+  .parallel-timeline + .micro {
+    margin-top: 10px;
+  }
+  .platform-note {
+    margin-top: 14px;
+    line-height: 1.4;
+  }
+  .evidence-limit {
+    gap: 20px;
+  }
+  .evidence-limit b {
+    font-size: 1.05rem;
+  }
+}
+@media (max-height: 800px) and (min-width: 1000px) {
+  .scene .lede {
+    font-size: 17px;
+  }
+  .is-deck .scene:not(.theme-emo):not(.theme-closing) h2 {
+    font-size: 42px;
+  }
+  .is-deck .theme-red h2 {
+    font-size: 34px;
+  }
+  .eyebrow {
+    margin-bottom: 8px;
+  }
+  .cause-line {
+    margin-top: 8px;
+    margin-bottom: 8px;
+  }
+  .cause-line p {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  .elements > div {
+    padding-top: 10px;
+  }
+  .element-mark {
+    height: 44px;
+    font-size: 2.5rem;
+  }
+  .elements h3 {
+    font-size: 2rem;
+  }
+  .brand-path > div {
+    padding-top: 10px;
+  }
+  .brand-path h3 {
+    margin-top: 8px;
+    margin-bottom: 6px;
+  }
+  .pull-line {
+    font-size: 1.2rem;
+  }
+  .stat-spread > div {
+    padding-top: 10px;
+  }
+  .stat-spread h3 {
+    font-size: 1.55rem;
+    margin-top: 6px;
+    margin-bottom: 6px;
+  }
+  .stat-foot {
+    margin-top: 6px;
+  }
+  .sound-strip {
+    padding-top: 10px;
+  }
+  .bar {
+    height: 18px;
+  }
+  .bar + .bar {
+    margin-top: 4px;
+  }
+  .bar span {
+    line-height: 18px;
+  }
+  .chart-row {
+    margin-bottom: 6px;
+  }
+  .chart-legend {
+    margin-bottom: 8px;
+  }
+  .fusion-grid > div {
+    min-height: 0;
+    padding: 8px;
+  }
+  .cover-copy h1 {
+    font-size: 9.5vw;
+  }
+  .cover-question {
+    font-size: 1rem;
+  }
+}
+
+@media (max-height: 800px) and (min-width: 1000px) {
+  .distribution {
+    padding: 18px 20px;
+  }
+  .distribution p {
+    margin-top: 10px;
+  }
+  .distribution .divider {
+    margin: 18px 0;
+  }
+  .platform-tradeoff {
+    padding: 16px 20px;
+  }
+  .platform-tradeoff b {
+    font-size: 1.1rem;
+  }
+  .window-bar {
+    padding: 10px 20px;
+  }
+  .faith-columns > div {
+    padding-top: 14px;
+  }
+  .faith-columns > div + div {
+    margin-top: 20px;
+  }
+  .faith-columns h3 {
+    margin-bottom: 8px;
+  }
+  .fusion-note {
+    grid-template-columns: 1.2fr 1fr;
+  }
+  .theme-fusion h2 br {
+    display: none;
+  }
+  .theme-fusion h2 em {
+    margin-left: 0.16em;
+  }
+}
+@media (max-height: 740px) and (min-width: 1000px) {
+  .theme-politics h2 br,
+  #timeline h2 br {
+    display: none;
+  }
+  .coasts > div {
+    padding-top: 8px;
+  }
+  .coasts h3 {
+    font-size: 2rem;
+  }
+  .magazine-head {
+    margin-bottom: 10px;
+  }
+  .theme-signal .track {
+    margin-top: 8px;
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+  .stat-year {
+    font-size: 3.7vw;
+  }
+  .tensions > p {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .law-note {
+    padding: 12px;
+  }
+}
+#excerpt-range {
+  color: #c4ceb9;
+  font-size: 13px;
+  margin-top: 5px;
+}
+#excerpt-source {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 13px;
+}
+#excerpt-source ko-text {
+  display: inline;
+  margin-left: 6px;
+}
+.lyric-kind {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  margin-bottom: 10px;
+  color: #b4beac;
+}
+.lyric-line.is-commentary {
+  font-size: clamp(20px, 1.7vw, 26px);
+  font-weight: 400;
+}
+.lyric-line[aria-current="true"] .lyric-kind {
+  color: #d9e9a0;
+}
+.lyric-line[aria-current="true"] {
+  background: #2b3229;
+  border-radius: 6px;
+}
+.educational-use {
+  margin-right: auto;
+  font-size: 13px;
+  line-height: 1.2;
+}
+.educational-use ko-text {
+  font-size: 14px;
+}
+.educational-use small {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  color: #c5cdc0;
+}
+.educational-use small ko-text {
+  display: inline;
+  margin-left: 6px;
+}
+#replay-excerpt {
+  font-size: 14px;
+}
+@media (min-width: 1000px) and (max-height: 800px) {
+  .fusion-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .fusion-grid b {
+    font-size: 1.4rem;
+  }
+  .listening-panel {
+    gap: 10px;
+  }
+  .listening-top h2 {
+    margin-top: 6px;
+  }
+  .listening-top #track-meta {
+    margin-top: 6px;
+  }
+  .lyrics-scroll {
+    height: 230px;
+  }
+  .listening-video {
+    max-width: min(100%, calc((100svh - 380px) * 16 / 9));
+  }
+  .listening-bottom {
+    gap: 18px;
+  }
+  .listening-bottom .solid {
+    font-size: 14px;
+  }
+}
+@media (min-width: 1000px) and (max-height: 740px) {
+  .parallel-timeline > div {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  .theme-politics .caveat {
+    margin-top: 6px;
+  }
+}
+@media (max-width: 760px) {
+  .listening-bottom {
+    flex-wrap: wrap;
+  }
+  .educational-use {
+    flex-basis: 100%;
+  }
+  .lyrics-scroll {
+    height: 340px;
+  }
+}
+
+#excerpt-source bi-text {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+#excerpt-source ko-text {
+  margin: 0;
+}
+@media (min-width: 1000px) {
+  .listening-panel {
+    padding-top: 20px;
+    padding-bottom: 20px;
+  }
+  .lyrics-scroll {
+    height: clamp(220px, calc(100svh - 520px), 420px);
+  }
+  .listening-top .eyebrow bi-text {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .listening-top .eyebrow ko-text {
+    margin: 0;
+  }
+}
+@media (min-width: 1000px) and (max-height: 800px) {
+  .listening-panel {
+    padding-top: 16px;
+    padding-bottom: 14px;
+  }
+  .lyrics-scroll {
+    height: 230px;
+  }
+  .listening-video {
+    max-width: min(100%, calc((100svh - 480px) * 16 / 9));
   }
 }

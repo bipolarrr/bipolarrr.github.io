@@ -7,6 +7,6 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "start": "python3 -m http.server 4173 --bind 127.0.0.1",
-    "check": "node --check app.js && node scripts/check.mjs"
+    "check": "node --check app.js && node --check lyrics.js && node --check music-excerpts.js && node scripts/check.mjs"
   }
 }

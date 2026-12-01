@@ -74,7 +74,7 @@
       title: "Nuthin’ but a ‘G’ Thang",
       artist: "Dr. Dre feat. Snoop Doggy Dogg",
       year: "1992 album / 1993 single",
-      video: "8GliyDgAGQI",
+      video: "i4B5VcoaS9s",
       why: "Funk-derived bass, high synthesizer lines, and relaxed vocals create the groove.",
       titleKo: "갱스터의 방식",
       whyKo:
@@ -124,7 +124,11 @@
         "합창의 질감과 행진하는 듯한 리듬, 신앙적 호소에 주목한다. 종교와 세속적인 성공이 같은 음악 안에서 공존한다.",
     },
   };
-  let selectedTrack;
+  let selectedTrack, selectedExcerpt;
+  let youtubeAPI,
+    youtubePlayer,
+    playerGeneration = 0,
+    lyricTimer;
   let listening = false;
   let scrollFrame = 0;
   let transitioning = false;
@@ -388,6 +392,12 @@
     closeDialogs();
     stopBeat();
     selectedTrack = t;
+    selectedExcerpt = window.PRESENTATION_LYRICS[id];
+    const timeLabel = (seconds) =>
+      `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+    $("#excerpt-range").textContent =
+      `${timeLabel(selectedExcerpt.start)}–${timeLabel(selectedExcerpt.end)} · 20 s`;
+    $("#excerpt-source").href = selectedExcerpt.source;
     setBilingual($("#track-title"), t.title, t.titleKo);
     if (t.yearKo)
       setBilingual($("#track-meta"), `${t.artist} · ${t.year}`, t.yearKo);
@@ -413,32 +423,115 @@
     scenes[current].after(listeningPanel);
     listeningPanel.hidden = false;
     listening = true;
-    loadPlayer();
+    loadPlayer(id);
     scrollToPanel(listeningPanel);
     updateNavigation();
     listeningPanel.focus({ preventScroll: true });
     status(`${t.artist} — ${t.title}`);
   }
-  function loadPlayer() {
+  function getYouTubeAPI() {
+    if (window.YT?.Player) return Promise.resolve(window.YT);
+    if (youtubeAPI) return youtubeAPI;
+    youtubeAPI = new Promise((resolve, reject) => {
+      const previous = window.onYouTubeIframeAPIReady;
+      const script = document.createElement("script");
+      const timeout = setTimeout(
+        () => reject(new Error("YouTube API timeout")),
+        15000,
+      );
+      window.onYouTubeIframeAPIReady = () => {
+        clearTimeout(timeout);
+        previous?.();
+        resolve(window.YT);
+      };
+      script.src = "https://www.youtube.com/iframe_api";
+      script.onerror = () => {
+        clearTimeout(timeout);
+        reject(new Error("YouTube API unavailable"));
+      };
+      document.head.append(script);
+    }).catch((error) => {
+      youtubeAPI = null;
+      throw error;
+    });
+    return youtubeAPI;
+  }
+  function clearPlayer() {
+    playerGeneration++;
+    clearInterval(lyricTimer);
+    lyricTimer = null;
+    youtubePlayer?.destroy?.();
+    youtubePlayer = null;
+    window.PresentationLyrics.reset();
+    $("#player-slot").replaceChildren();
+  }
+  function loadPlayer(id) {
     if (!selectedTrack) return;
+    clearPlayer();
+    const generation = playerGeneration;
+    const excerpt = selectedExcerpt;
     const frame = document.createElement("iframe");
+    frame.id = "youtube-player";
     const url = new URL(`https://www.youtube.com/embed/${selectedTrack.video}`);
     url.search = new URLSearchParams({
       autoplay: "0",
       rel: "0",
       playsinline: "1",
       enablejsapi: "1",
+      start: String(selectedExcerpt.start),
+      end: String(selectedExcerpt.end),
     });
     if (/^https?:$/.test(location.protocol))
       url.searchParams.set("origin", location.origin);
     frame.src = url.href;
     frame.title = `${selectedTrack.artist} — ${selectedTrack.title} official video`;
-    frame.allow = "encrypted-media; fullscreen; picture-in-picture";
+    frame.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
     frame.referrerPolicy = "strict-origin-when-cross-origin";
     frame.allowFullscreen = true;
     frame.width = "960";
     frame.height = "540";
     $("#player-slot").replaceChildren(frame);
+    const hasLyrics = window.PresentationLyrics.load(
+      id,
+      selectedTrack.video,
+      (seconds) => {
+        youtubePlayer?.seekTo?.(
+          Math.max(excerpt.start, Math.min(seconds, excerpt.end - 0.1)),
+          true,
+        );
+      },
+    );
+    // Ordinary embeds keep working even if the optional sync SDK is blocked.
+    if (!hasLyrics && !excerpt) return;
+    getYouTubeAPI()
+      .then((YT) => {
+        if (generation !== playerGeneration || !frame.isConnected) return;
+        const sync = () => {
+          if (generation !== playerGeneration) return;
+          const seconds = youtubePlayer?.getCurrentTime?.();
+          if (!Number.isFinite(seconds)) return;
+          const state = youtubePlayer?.getPlayerState?.();
+          if (seconds >= excerpt.end && state === 1) youtubePlayer.pauseVideo();
+          if (seconds < excerpt.start - 0.5 && state === 1)
+            youtubePlayer.seekTo(excerpt.start, true);
+          window.PresentationLyrics.update(Math.max(excerpt.start, seconds));
+        };
+        youtubePlayer = new YT.Player(frame, {
+          events: {
+            onReady: () => {
+              if (generation !== playerGeneration) return;
+              sync();
+              clearInterval(lyricTimer);
+              lyricTimer = setInterval(sync, 120);
+            },
+            onStateChange: sync,
+            onPlaybackRateChange: sync,
+          },
+        });
+      })
+      .catch(() => {
+        /* Playback stays available through the original iframe. */
+      });
   }
   function pauseTrack() {
     const frame = $("#player-slot iframe");
@@ -449,7 +542,7 @@
   }
   function stopMedia() {
     stopBeat();
-    $("#player-slot").replaceChildren();
+    clearPlayer();
   }
   function updateBeat() {
     $$(".lab-tabs button").forEach((b) =>
@@ -642,6 +735,16 @@
       if (!transitioning) move(1);
       return;
     }
+    if (b.id === "replay-excerpt") {
+      if (youtubePlayer?.seekTo) {
+        youtubePlayer.seekTo(selectedExcerpt.start, true);
+        youtubePlayer.playVideo();
+      } else
+        loadPlayer(
+          Object.keys(tracks).find((id) => tracks[id] === selectedTrack),
+        );
+      return;
+    }
     if (b.hasAttribute("data-back-to-scene")) {
       if (reading)
         scenes[current].scrollIntoView({
@@ -723,7 +826,9 @@
   main.addEventListener("click", (e) => {
     if (reading || transitioning || e.detail > 1 || $("dialog[open]")) return;
     if (
-      e.target.closest("button,a,input,select,textarea,summary,iframe,details")
+      e.target.closest(
+        "button,a,input,select,textarea,summary,iframe,details,[data-keep-scene]",
+      )
     )
       return;
     if (window.getSelection()?.toString()) return;
@@ -811,6 +916,7 @@
       retreat();
       return;
     }
+    if (e.target.closest("[data-keep-scene]")) return;
     if (e.key === " " && e.target.closest("button,a,summary")) return;
     if (
       [
@@ -843,7 +949,7 @@
   main.addEventListener(
     "touchstart",
     (e) => {
-      if (e.target.closest("button,a,input,summary")) return;
+      if (e.target.closest("button,a,input,summary,[data-keep-scene]")) return;
       touchStart = {
         x: e.changedTouches[0].clientX,
         y: e.changedTouches[0].clientY,

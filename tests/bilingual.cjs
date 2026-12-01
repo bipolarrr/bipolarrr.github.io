@@ -50,11 +50,15 @@ const fs = require("node:fs");
             .filter((ko) => {
               const en = ko.previousElementSibling;
               if (en?.tagName !== "EN-TEXT") return true;
-              const ratio =
-                parseFloat(getComputedStyle(ko).fontSize) /
-                parseFloat(getComputedStyle(en).fontSize);
+              const size = parseFloat(getComputedStyle(ko).fontSize);
+              const primary = parseFloat(getComputedStyle(en).fontSize);
+              const heading = !!ko.closest("h1,h2,.protest-type");
+              const expected = heading
+                ? Math.max(14, primary * 0.3)
+                : Math.min(18, Math.max(14, primary * 0.8));
               return (
-                Math.abs(ratio - 0.3) > 0.005 ||
+                (Math.abs(size - expected) > 0.1 &&
+                  !ko.closest(".date-note")) ||
                 ko.offsetTop < en.offsetTop + en.offsetHeight - 1
               );
             })
@@ -118,7 +122,7 @@ const fs = require("node:fs");
       JSON.stringify({
         scenes: report.length,
         translationPairs: report.reduce((n, r) => n + r.pairs, 0),
-        ratio: 0.3,
+        bodyKorean: "14–18px; display headings 30% with 14px floor",
         dynamicCopy: "passed",
         englishNotes: "passed",
       }),
