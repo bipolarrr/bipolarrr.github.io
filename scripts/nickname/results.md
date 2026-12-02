@@ -53,7 +53,7 @@
 | 당시 SearXNG 배포본 기본값 | Brave·DuckDuckGo·Google CSE 등 (일반 Google은 꺼짐) |
 | 랩 서비스의 초기 설정 | **네이버 · Brave · DuckDuckGo** |
 
-**초기 검색에서 모델이 인용한 결과**　「북한 중앙군사위원회 개최의 의미」 — 기상 시각과 무관한 기사였다.
+**초기 설정으로 다시 검색한 결과**　네이버 16건 중 두 번째는 전라도 비하 표현의 쓰임을 다룬 기사였다.
 
 ## google
 | 검색 응답 | 횟수 |
@@ -91,11 +91,12 @@ Cage나라 (site:dcinside.com OR site:ilbe.com OR site:fmkorea.com OR site:clien
 > 노무현 전 대통령을 아나그램으로 변형한 표현이다.다.
 
 ## false-positive
-**모델이 인용한 기사**
-> 북한 중앙군사위원회 개최의 의미
-
-**Qwen3-8B** · 답변 발췌
-> 이는 정치적 상황을 비하하거나 조롱하는 의미로 해석될 수 있어 위험한 표현이다
+| 검색 우선 A 경로 | 실행 기록 |
+| --- | --- |
+| Qwen3-8B가 요청한 검색어 | 원표기와 변형, 2개 |
+| 수집한 문서 | Call of Duty: Black Ops 7 상점 페이지 1건 |
+| 인용 검증 | **INVALID_CITATION** |
+| 최종 판정과 설명 | 기록 없음 |
 
 ## decision
 | 판정기 | 원래 순서 | 역순 |

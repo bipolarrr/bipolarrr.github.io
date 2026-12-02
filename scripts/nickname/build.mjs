@@ -7,7 +7,7 @@ const esc = text => String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;"
 const readText = path => readFile(file(path), "utf8");
 const data = async (path, mime) => `data:${mime};base64,${(await readFile(file(path))).toString("base64")}`;
 
-const promptNames = { explain: "논란의 이유 설명", control: "일상 대조군", shape: "모양 힌트", three: "대응 3개", four: "대응 4개와 조합 지시", table: "후보 음절표와 조합 예시", review: "운영자용 이유 설명" };
+const promptNames = { explain: "논란의 이유 설명", shape: "모양 힌트", three: "대응 3개", four: "대응 4개와 조합 지시", table: "후보 음절표와 조합 예시", review: "운영자용 이유 설명" };
 
 function renderResults(markdown) {
   const sections = new Map();
