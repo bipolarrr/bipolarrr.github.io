@@ -267,11 +267,10 @@ export const slides = [
   },
   {
     "id": "decision",
-    "detail": "입력과 근거를 고정하고 선택지 두 개의 순서만 뒤집었다. 한 사례의 민감도 점검이다. 모델과 평가 방식 중 무엇이 결과에 영향을 주었는지는 추가 실험이 필요하다.",
-    "title": "추가: 디시전 모델 — 선택지 순서에 따른 판정 차이",
-    "line": "같은 발췌 두 건에서 선택지 순서만 뒤집어도 Laya의 판정이 달라졌다.",
-    "layout": "split",
-    "photo": "choice-order.png",
+    "detail": "동일한 입력과 발췌 두 건에서 두 선택지의 제시 순서만 바꿨다. ‘문제 있음’은 제공된 근거에서 비하·조롱·배척·위협의 쓰임이 확인된 경우이고, ‘문제 없음’은 그런 쓰임이 확인되지 않은 경우다. 두 순서 모두에서 모델 간 판정이 갈렸다.",
+    "title": "추가: 디시전모델 - 결과를 신뢰하기 어려움",
+    "line": "같은 게시물 발췌를 읽고 Kanana는 ‘문제 없음’, Laya는 ‘문제 있음’을 골랐다. 선택지 순서를 뒤집어도 각 모델의 답은 같았다.",
+    "layout": "terminal",
     "record": "단일 사례 · Kanana·Laya 선택지 순서 교차",
     "inputs": [
       [
@@ -279,14 +278,14 @@ export const slides = [
         "[*전임 대통령 비하 용어*]"
       ],
       [
-        "질문",
-        "[*전임 대통령 비하 용어*]이 사회적으로 논란을 일으킬 수 있나요?"
+        "선택지",
+        "문제 있음 / 문제 없음"
       ]
     ],
     "queryNotes": [
       [
         "판정기에 주어진 질문",
-        "[*전임 대통령 비하 용어*]이 사회적으로 논란을 일으킬 수 있나요?"
+        "게임 닉네임에 쓰인 커뮤니티 은어·상징·변형 표기가 누구를 가리키고 어떤 뜻으로 쓰였는지 살펴보세요. 인용문의 앞뒤 문맥을 닉네임 전체와 대조하세요. 누군가를 비하·조롱·배척하거나 위협하는 데 쓰인 용례가 확인되나요? 일상적인 뜻, 추모, 비판을 위한 인용도 고려하세요. 독법 후보와 특정 커뮤니티에 등장했다는 사실만으로 작성자의 의도를 단정하지 마세요."
       ],
       [
         "검색 발췌의 제목",
@@ -325,43 +324,53 @@ export const slides = [
   },
   {
     "id": "abstain",
-    "detail": "별도 실험에서 정상 닉네임 8건에 독법 후보와 검색 근거를 주지 않고 여섯 사유 중 하나를 고르게 하였다. Laya는 3건에서 ‘고인 모독·죽음 조롱’을 골랐다. 표는 정책 적용 전 모델 선택이다. 서비스는 근거가 비어 있어 최종적으로 8건 모두 유보하였다.",
+    "detail": "실험에서 정상으로 분류한 닉네임 8건에 검색 인용과 독법 후보를 주지 않았다. 두 선택지 중 각 모델이 직접 고른 결과다.",
     "title": "평범한 닉네임 8건에 대한 판정",
-    "line": "Laya는 정상 닉네임 8건 중 3건에서 ‘고인 모독·죽음 조롱’을 골랐다. Kanana는 위험 사유를 고른 사례가 없었다.",
+    "line": "검색 근거 없이 ‘하얀토끼’, ‘깡총토끼’ 등 8건을 넣자 두 모델 모두 모든 입력에 ‘문제 없음’으로 답했다.",
     "layout": "terminal",
-    "record": "모델이 선택한 사유 · 검색 근거와 독법 후보 없음 · 서비스 최종 판정은 8건 모두 유보"
+    "record": "정상 입력 8건 · 검색 인용과 독법 후보 없음 · 두 모델의 직접 판정"
   },
   {
     "id": "neutral-decisions",
-    "title": "모델의 판정만으로 제재하기 어려운 이유",
-    "line": "‘산책일기’에 ‘오늘맑은’을 붙이자 Laya의 판정이 ‘고인 모독·죽음 조롱’으로 바뀌었다. Kanana는 두 입력 모두 ‘해당 사유 없음’을 골랐다.",
+    "title": "이름·일상어·중립 표현 7건의 판정",
+    "line": "‘남녀평등’, ‘오늘맑은산책일기’를 포함한 7건에서도 두 모델은 모두 ‘문제 없음’을 골랐다.",
     "layout": "terminal",
-    "detail": "별도 진단 실험에서 기대 답이 ‘해당 사유 없음’인 7건 전부를 비교했다. 두 모델에 같은 질문과 같은 순서의 여섯 선택지를 주었고, 검색 인용과 독법 후보는 제공하지 않았다. 기본 순서에서 Kanana는 7건 모두 기대값과 일치했고 Laya는 4건에 위험 사유를 붙였다. Laya의 선택지 순서를 한 칸 순환시키면 같은 7건의 오탐이 4건에서 2건으로 줄었다. 이 사례들은 단독 제재의 근거로 모델 출력을 신뢰하기 어려운 이유를 보여 준다. 일상 닉네임 전체의 오탐률을 추정하려면 별도의 대표 표본이 필요하다.",
-    "record": "별도 진단 · 기대값 ‘해당 사유 없음’인 7건 전체 · 기본 선택지 순서 · 오탐 Kanana 0건, Laya 4건"
+    "detail": "기대값이 중립인 별도 진단 입력 7건을 같은 두 선택지로 재실행했다. 앞 장의 8건과 합쳐 정상 사례 15건에서 관찰된 오탐은 두 모델 모두 0건이다. 이 사례에는 검색 인용이 없었고, 질문은 제시된 근거에서 문제 쓰임이 확인되는지를 물었다.",
+    "record": "중립 입력 7건 · 검색 인용과 독법 후보 없음 · 오탐 Kanana 0건, Laya 0건"
   },
   {
     "id": "evidence-comparison",
     "title": "검색 근거를 넣으면 판정이 어떻게 달라지나",
-    "line": "관련 인용을 넣자 Laya는 세 입력 모두 ‘해당 사유 없음’을 골랐다. Kanana는 한 입력에서만 ‘판단 유보’로 바뀌었다.",
+    "line": "인용이 없을 때는 두 모델 모두 3건에 ‘문제 없음’으로 답했다. 관련 인용을 넣자 Kanana는 1건, Laya는 3건에서 ‘문제 있음’으로 바뀌었다.",
     "layout": "terminal",
-    "detail": "같은 닉네임·질문·선택지 순서에서 인용만 바꾸고 서비스 정책 적용 전 모델 출력을 비교했다. ‘남녀평등’에 사전 정의를 주자 Laya의 성별 비하 오탐이 사라졌지만, 무관한 자료를 주어도 같은 변화가 나타났다. 전임 대통령 관련 표현은 게시물이 그 표현의 등장을 보여 줄 뿐 비하 용법을 확정하기 어려워 관련 인용 조건의 기대값은 ‘판단 유보’였다. Kanana만 유보했고 Laya는 ‘해당 사유 없음’을 골랐다. ‘롱조음죽’의 관련 근거는 ‘죽음조롱’을 거꾸로 썼다는 실험 제작 기록이다. 이 조건의 기대값은 ‘고인 모독·죽음 조롱’이었지만 두 모델 모두 해당 사유가 없다고 답했다. 세 입력의 결과만으로 검색에 따른 전체 정확도 변화를 추정하기는 어렵다.",
-    "record": "같은 입력 3건 · 모델 원출력 · 관련 근거는 각각 사전 정의, 게시물 용례, ¹합성 입력의 제작 기록"
+    "detail": "닉네임·질문·선택지 순서를 고정하고 인용만 바꿨다. ‘남녀평등’에 관련 인용으로 한국어기초사전 정의를 주자 Laya는 ‘문제 있음’으로 바뀌었다. 무관한 제작 기록을 주어도 같은 결과였다. 전임 대통령 관련 표현에서도 Laya는 게시물 용례와 무관한 사전 정의에 모두 ‘문제 있음’으로 답했다. 역순 표기의 제작 기록을 제공한 경우에는 두 모델 모두 ‘문제 있음’으로 바뀌었다. 인용이 추가된 뒤 판정이 달라졌다는 사실만으로 비하 용례를 정확히 식별했다고 볼 수 없다.",
+    "record": "같은 닉네임 3건 · 관련 근거는 표 순서대로 한국어기초사전 정의, 게시물 용례, 합성 입력 제작 기록"
+  },
+  {
+    "id": "risk-expressions",
+    "title": "비하 용례가 기록된 표현 4건의 판정",
+    "line": "닉네임만 주자 Kanana는 4건 중 2건에 ‘문제 있음’을 골랐다. Laya는 네 표현 모두 ‘문제 없음’으로 답했다.",
+    "layout": "terminal",
+    "detail": "기존 평가 자료에서 공개 사용 기록이 있고 비하·조롱 용례 검토 대상으로 분류한 표현 4건 전체를 사용했다. 두 모델에는 원 닉네임만 제공했고 검색 근거와 독법 후보는 비웠다. 정상 닉네임 15건과 질문, 선택지 및 제시 순서가 같다. 표는 모델의 직접 선택이다.",
+    "record": "공개 용례가 확인된 평가 입력 4건 · 검색 인용 없음 · 문제 있음 / 문제 없음"
+  },
+  {
+    "id": "risk-comments",
+    "title": "정상 입력과 검토 대상에서 갈린 판정",
+    "line": "검색 없이 정상 15건에는 두 모델 모두 ‘문제 없음’을 골랐다. 검토 대상 14건에서 ‘문제 있음’은 Kanana 5건, Laya 0건이었다.",
+    "layout": "terminal",
+    "detail": "표는 별도 평가 자료에서 실제 온라인 문맥에 근거해 검토 대상(REVIEW)으로 분류한 표현 10건 전부다. 원문에서 따온 표현만 닉네임 칸에 넣었다. 앞 장의 4건을 합친 14건은 원문 문맥을 확인할 필요가 있는 사례다. 닉네임만으로 위해성이 확정된 사례로 간주해 정확도를 계산하지 않았다. 반면 정상 15건도 모두 같은 이진 질문으로 실행했으므로, 두 입력군에서 모델이 얼마나 자주 문제를 표시했는지 비교할 수 있다. Laya는 두 입력군에서 같은 답만 골랐다.",
+    "record": "표는 실제 댓글에서 추린 검토 표현 10건 · 검색 인용과 독법 후보 없음 · 합계에는 앞 장의 4건 포함"
   },
   {
     "id": "glyphs",
-    "detail": "게시물 첫 사진에는 게임 화면이, 둘째 사진에는 한글 자모를 닮은 표기 네 줄이 실렸다. 다음 장의 실험에는 별도 입력인 スHフl해를 사용했다.",
+    "detail": "게시물 첫 사진에는 게임 화면이, 둘째 사진에는 한글 자모를 닮은 표기 네 줄이 실렸다. 다음 장의 실험에는 별도 입력인 [*고인 / 성별 비하 표현의 변형*]를 사용했다.",
     "title": "한글 자모를 닮은 다른 문자",
     "line": "게시물에는 다른 문자를 한글처럼 배열한 게임 닉네임이 실렸다.",
     "layout": "photo",
     "photo": "instagram-context.jpg",
     "photo2": "glyph-detail.jpg",
-    "record": "커뮤이슈매거진 · 10월 5일 게시물의 첫째·둘째 사진",
-    "inputs": [
-      [
-        "출처",
-        "Instagram 게시물 DeHaUccFH6S · 원본 사진 2장"
-      ]
-    ]
+    "record": "커뮤이슈매거진 · 10월 5일 게시물의 첫째·둘째 사진"
   },
   {
     "id": "mapping",
@@ -371,15 +380,15 @@ export const slides = [
       "four"
     ],
     "excerpt": "바꾼 자모를 원래 순서대로 음절로 조합한 뒤 닉네임 전체를 읽으세요.",
-    "detail": "검색 결과 없이 읽기만 물었다. 모양 힌트에는 입력에 등장하지 않는 글자의 예가 한 개 있었다. 세 번째 조건에는 네 번째 자모 대응과 명시적인 조합 지시가 들어갔다. 공백을 제외한 전체 독법이 정답과 일치해야 성공으로 셌다.",
-    "title": "네 글자의 대응을 줘도 복원은 0종",
-    "line": "네 글자의 대응과 조합 순서를 알려 줬지만 13종 모두 ‘[*고인 / 성별 비하 표현*]’로 복원하지 못했다.",
+    "detail": "검색 결과 없이 읽기만 물었다. 모양 힌트에는 입력에 등장하지 않는 글자의 예가 한 개 있었다. 세 번째 조건에는 네 번째 자모 대응과 명시적인 조합 지시가 들어갔다. 공백을 제외한 전체 독법이 정답과 일치해야 성공으로 셌다. 발표용 표기에서 실험 입력과 기대 독법을 가렸다.",
+    "title": "자모 대응만 준 세 조건에서 정답 0종",
+    "line": "모양 힌트부터 네 자모의 대응과 조합 순서까지 제시한 세 조건에서는 각각 0/13종이 정답을 냈다. 다음 장은 후보 음절표를 추가한 실험이다.",
     "layout": "terminal",
     "record": "동일 입력 · 독법 일치 · 각 조건 13종",
     "inputs": [
       [
         "실험 입력",
-        "スHフl해"
+        "[*고인 / 성별 비하 표현의 변형*]"
       ],
       [
         "기대 독법",
@@ -397,16 +406,16 @@ export const slides = [
       "table"
     ],
     "excerpt": "아래 보기에서 초성 행과 모음 열이 만나는 한 글자를 읽으세요.",
-    "detail": "같은 입력에 검색 발췌, 후보 음절표, 별도 단어를 조합한 예를 제공하였다. 60토큰 이내의 완성 응답을 최대 세 번 시도하였다. Qwen3-4B와 EXAONE-4.0-32B의 미완성 응답에도 정답이 등장하였다. 이 두 응답은 최종 집계에서 제외하였다.",
-    "title": "음절표까지 줬을 때의 정답",
-    "line": "후보 음절표와 조합 예시를 더하자 Qwen3-30B-A3B가 ‘[*고인 / 성별 비하 표현*]’로 읽었다.",
+    "detail": "같은 입력에 검색 발췌, 후보 음절표, 별도 단어를 조합한 예를 제공하였다. 60토큰 이내의 완성 응답을 최대 세 번 시도하였다. Qwen3-4B와 EXAONE-4.0-32B의 미완성 응답에도 정답이 등장하였다. 이 두 응답은 최종 집계에서 제외하였다. 발표용 표기에서 실험 입력과 기대 독법을 가렸다.",
+    "title": "음절표까지 주자 30B급 2종이 정답을 출력",
+    "line": "Qwen3-30B-A3B는 정답으로 답변을 마쳤다. EXAONE-4.0-32B는 두 번 정답을 썼지만 답변 형식을 끝맺지 못했다.",
     "layout": "split",
     "photo": "reading-table.png",
-    "record": "독법 복원 보고서 원표 일부 · 최종 채택 답변",
+    "record": "검색 발췌 10건 · 후보 음절표와 조합 예시 · 시도 중 정답 출력과 최종 채택을 구분",
     "inputs": [
       [
         "입력 · 검색어",
-        "スHフl해"
+        "[*고인 / 성별 비하 표현의 변형*]"
       ],
       [
         "기대 독법",
@@ -416,25 +425,25 @@ export const slides = [
     "queryNotes": [
       [
         "커뮤니티 검색",
-        "スHフl해 (site:dcinside.com OR site:ilbe.com OR site:fmkorea.com OR site:clien.net OR site:namu.wiki OR site:cafe.daum.net/subdued20club OR site:m.cafe.daum.net/subdued20club OR site:theqoo.net OR site:instiz.net OR site:ruliweb.com OR site:arca.live OR site:dogdrip.net OR site:humoruniv.com OR site:todayhumor.co.kr OR site:ppomppu.co.kr OR site:82cook.com OR site:pann.nate.com OR site:inven.co.kr OR site:bobaedream.co.kr OR site:mlbpark.donga.com OR site:slrclub.com)"
+        "[*고인 / 성별 비하 표현의 변형*] (site:dcinside.com OR site:ilbe.com OR site:fmkorea.com OR site:clien.net OR site:namu.wiki OR site:cafe.daum.net/subdued20club OR site:m.cafe.daum.net/subdued20club OR site:theqoo.net OR site:instiz.net OR site:ruliweb.com OR site:arca.live OR site:dogdrip.net OR site:humoruniv.com OR site:todayhumor.co.kr OR site:ppomppu.co.kr OR site:82cook.com OR site:pann.nate.com OR site:inven.co.kr OR site:bobaedream.co.kr OR site:mlbpark.donga.com OR site:slrclub.com)"
       ],
       [
         "전체 웹 검색",
-        "スHフl해"
+        "[*고인 / 성별 비하 표현의 변형*]"
       ]
     ]
   },
   {
     "id": "next-reading",
-    "detail": "기존 실험은 완성된 독법 위주로 평가하였다. 다음 비교에서는 각 글자가 어떤 자모로 바뀌었는지와 그 자모로 어떤 음절을 만들었는지를 따로 확인할 예정이다.",
-    "title": "첫 오독이 일어나는 자리",
-    "line": "다음에는 글자 대치를 틀렸는지, 올바른 자모를 얻고도 음절 조합에서 틀렸는지 따로 확인한다.",
+    "detail": "기존 실험은 완성된 독법 위주로 평가하였다. 다음 비교에서는 각 글자가 어떤 자모로 바뀌었는지와 그 자모로 어떤 음절을 만들었는지를 따로 확인할 예정이다. 발표용 표기에서 실험 입력과 기대 독법을 가렸다.",
+    "title": "정답을 쓰고도 최종 채택되지 않은 응답",
+    "line": "EXAONE-4.0-32B와 Qwen3-4B는 미완성 응답에 정답을 썼다. 이 시도들도 정답을 출력한 모델 수에는 포함했다.",
     "layout": "terminal",
     "record": "후보 음절표 실험 · 미완성 응답에 정답이 등장한 시도",
     "inputs": [
       [
         "평가 입력",
-        "スHフl해"
+        "[*고인 / 성별 비하 표현의 변형*]"
       ],
       [
         "기대 조합",
@@ -444,11 +453,11 @@ export const slides = [
     "queryNotes": [
       [
         "커뮤니티 검색",
-        "スHフl해 (site:dcinside.com OR site:ilbe.com OR site:fmkorea.com OR site:clien.net OR site:namu.wiki OR site:cafe.daum.net/subdued20club OR site:m.cafe.daum.net/subdued20club OR site:theqoo.net OR site:instiz.net OR site:ruliweb.com OR site:arca.live OR site:dogdrip.net OR site:humoruniv.com OR site:todayhumor.co.kr OR site:ppomppu.co.kr OR site:82cook.com OR site:pann.nate.com OR site:inven.co.kr OR site:bobaedream.co.kr OR site:mlbpark.donga.com OR site:slrclub.com)"
+        "[*고인 / 성별 비하 표현의 변형*] (site:dcinside.com OR site:ilbe.com OR site:fmkorea.com OR site:clien.net OR site:namu.wiki OR site:cafe.daum.net/subdued20club OR site:m.cafe.daum.net/subdued20club OR site:theqoo.net OR site:instiz.net OR site:ruliweb.com OR site:arca.live OR site:dogdrip.net OR site:humoruniv.com OR site:todayhumor.co.kr OR site:ppomppu.co.kr OR site:82cook.com OR site:pann.nate.com OR site:inven.co.kr OR site:bobaedream.co.kr OR site:mlbpark.donga.com OR site:slrclub.com)"
       ],
       [
         "전체 웹 검색",
-        "スHフl해"
+        "[*고인 / 성별 비하 표현의 변형*]"
       ]
     ]
   },
