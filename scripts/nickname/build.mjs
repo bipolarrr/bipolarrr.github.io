@@ -41,6 +41,14 @@ export async function buildNickname() {
     const p = photos[name];
     return `<figure class="plate" data-image="${esc(name)}"><img alt="${esc(p.alt)}" src="${images.get(name)}"><figcaption>${esc(p.caption)}</figcaption></figure>`;
   }
+  const output = JSON.parse(await readText("output.json"));
+  const jsonLines = Object.entries(output).map(([key, value]) => {
+    const type = typeof value === "string" ? "string" : "literal";
+    return `  <span class="json-key">${esc(JSON.stringify(key))}</span>: <span class="json-${type}">${esc(JSON.stringify(value))}</span>`;
+  });
+  const editor = `<figure class="json-editor"><figcaption>output.json</figcaption><pre><code><b>{</b>
+${jsonLines.join(",\n")}
+<b>}</b></code></pre></figure>`;
   const notes = [];
   const pages = slides.map((s,i) => {
     const keys = s.prompts ?? [];
@@ -61,7 +69,7 @@ export async function buildNickname() {
     const label = String(i+1).padStart(2,"0")+" / "+slides.length;
     return `<section class="tile ${s.layout}" id="${s.id}" aria-labelledby="title-${s.id}">
       <header class="heading"><${heading} id="title-${s.id}" class="title">${esc(s.title)}</${heading}><p class="line">${esc(s.line)}</p>${s.question ? `<p class="cover-question">${esc(s.question)}</p>` : ""}${inputRow ? `<dl class="case-input">${inputRow}</dl>` : ""}</header>
-      <div class="exhibit${s.photo2 ? " diptych" : ""}">${s.photo ? imagePlate(s.photo) : ""}${s.photo2 ? imagePlate(s.photo2) : ""}${markdown.has(s.id) ? `<div class="result" aria-label="실험 결과">${markdown.get(s.id)}</div>` : ""}</div>
+      <div class="exhibit${s.photo2 ? " diptych" : ""}">${s.photo ? imagePlate(s.photo) : ""}${s.photo2 ? imagePlate(s.photo2) : ""}${markdown.has(s.id) ? `<div class="result" aria-label="실험 결과">${markdown.get(s.id)}</div>` : ""}${s.jsonFile ? editor : ""}</div>
       <footer><p class="record">${esc(s.record)}</p>${promptQuote}</footer>
       <button class="page-number" aria-label="발표 메뉴, ${label}" title="발표 메뉴 (M)">${label}</button>
     </section>`;
