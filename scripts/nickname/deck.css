@@ -128,3 +128,10 @@ dialog button,.commands a,.keyboard-tools button{background:transparent;padding:
   :is(#abstain,#neutral-decisions) .exhibit{height:auto}
   :is(#abstain,#neutral-decisions) .result table{font-size:3.45vw}
 }
+
+#evidence-comparison .result{padding:1cqw 1.4cqw}
+#evidence-comparison .result table{font-size:1.55cqw}
+#evidence-comparison .result :is(td,th){padding:.48em .5em}
+@media(max-width:650px) and (orientation:portrait){
+  #evidence-comparison .result table{font-size:3vw}
+}
