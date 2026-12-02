@@ -36,9 +36,9 @@
     "source": "https://www.instagram.com/p/DeHaUccFH6S/"
   },
   "hardware-check.png": {
-    "alt": "R9700에서 Qwen3-1.7B Q8_0을 llama-bench로 3회 측정한 결과. 입력 처리 5272.90토큰/초, 생성 208.38토큰/초. 아래는 HTTPS 접근 검사 결과.",
+    "alt": "Radeon AI PRO R9700 장비 사양. PCIe 5.0 ×16, 32 GT/s, 드라이버 amdgpu, 시스템이 보고한 VRAM 31.86 GiB.",
     "credit": "연구용 PC · 로컬 출력",
-    "sourceName": "llama-bench · Vulkan · 입력 128토큰과 생성 32토큰 측정 결과 발췌 · reboot-result.json"
+    "sourceName": "inxi -Gaz · amdgpu sysfs mem_info_vram_total"
   },
   "gtx-1660-super.png": {
     "alt": "냉각팬 두 개가 달린 MSI GeForce GTX 1660 SUPER 제품의 정면",
