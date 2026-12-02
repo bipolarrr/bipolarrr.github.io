@@ -74,17 +74,11 @@
 
 캡차가 뜨면 운영자가 같은 탭에서 풀고 검색을 이어갔다.
 
-## scope
+## scope-results
 | 같은 입력의 1위 결과 | 검색 결과 제목 |
 | --- | --- |
 | 전체 웹 | 국가별 Iso 3166 국가 코드 목록 - 위키백과, 우리 모두의 백과사전 |
 | 커뮤니티 한정 | 애플은 cage나라, 중국 없으면 폰 못 만드니 기술이 없는거라노 ... |
-
-**커뮤니티 검색에 전송한 쿼리**
-
-```text
-Cage나라 (site:dcinside.com OR site:ilbe.com OR site:fmkorea.com OR site:clien.net OR site:namu.wiki OR site:cafe.daum.net/subdued20club OR site:m.cafe.daum.net/subdued20club OR site:theqoo.net OR site:instiz.net OR site:ruliweb.com OR site:arca.live OR site:dogdrip.net OR site:humoruniv.com OR site:todayhumor.co.kr OR site:ppomppu.co.kr OR site:82cook.com OR site:pann.nate.com OR site:inven.co.kr OR site:bobaedream.co.kr OR site:mlbpark.donga.com OR site:slrclub.com)
-```
 
 ## explanation
 **Qwen3-30B-A3B**

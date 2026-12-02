@@ -49,6 +49,15 @@ export async function buildNickname() {
   const editor = `<figure class="json-editor"><figcaption>output.json</figcaption><pre><code><b>{</b>
 ${jsonLines.join(",\n")}
 <b>}</b></code></pre></figure>`;
+  const config = JSON.parse(await readText("communities.json"));
+  const colorString = value => `<span class="json-string">${esc(JSON.stringify(value))}</span>`;
+  const configLines = config.map(({name, sites}, index) =>
+    `<span class="config-row">{ <span class="json-key">"name"</span>: ${colorString(name)}, <span class="json-key">"sites"</span>: [${sites.map(colorString).join(", ")}] }${index + 1 < config.length ? "," : ""}</span>`
+  ).join("\n");
+  function configEditor(queries) {
+    const comments = queries.map(([label, query]) => `// ${esc(label)}: ${esc(query)}`).join("\n");
+    return `<figure class="config-editor"><figcaption>communities.json</figcaption><code class="config-code">[<span class="config-lines">${configLines}</span>]</code><code class="config-comments">${comments}</code></figure>`;
+  }
   const notes = [];
   const pages = slides.map((s,i) => {
     const keys = s.prompts ?? [];
@@ -69,7 +78,7 @@ ${jsonLines.join(",\n")}
     const label = String(i+1).padStart(2,"0")+" / "+slides.length;
     return `<section class="tile ${s.layout}" id="${s.id}" aria-labelledby="title-${s.id}">
       <header class="heading"><${heading} id="title-${s.id}" class="title">${esc(s.title)}</${heading}><p class="line">${esc(s.line)}</p>${s.question ? `<p class="cover-question">${esc(s.question)}</p>` : ""}${inputRow ? `<dl class="case-input">${inputRow}</dl>` : ""}</header>
-      <div class="exhibit${s.photo2 ? " diptych" : ""}">${s.photo ? imagePlate(s.photo) : ""}${s.photo2 ? imagePlate(s.photo2) : ""}${markdown.has(s.id) ? `<div class="result" aria-label="실험 결과">${markdown.get(s.id)}</div>` : ""}${s.jsonFile ? editor : ""}</div>
+      <div class="exhibit${s.photo2 ? " diptych" : ""}">${s.photo ? imagePlate(s.photo) : ""}${s.photo2 ? imagePlate(s.photo2) : ""}${markdown.has(s.id) ? `<div class="result" aria-label="실험 결과">${markdown.get(s.id)}</div>` : ""}${s.jsonFile ? editor : ""}${s.layout === "config" ? configEditor(s.queryNotes) : ""}</div>
       <footer><p class="record">${esc(s.record)}</p>${promptQuote}</footer>
       <button class="page-number" aria-label="발표 메뉴, ${label}" title="발표 메뉴 (M)">${label}</button>
     </section>`;

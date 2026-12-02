@@ -1,0 +1,22 @@
+[
+  { "name": "디시인사이드", "sites": ["dcinside.com"] },
+  { "name": "일베", "sites": ["ilbe.com"] },
+  { "name": "에펨코리아", "sites": ["fmkorea.com"] },
+  { "name": "클리앙", "sites": ["clien.net"] },
+  { "name": "나무위키", "sites": ["namu.wiki"] },
+  { "name": "여성시대", "sites": ["cafe.daum.net/subdued20club", "m.cafe.daum.net/subdued20club"] },
+  { "name": "더쿠", "sites": ["theqoo.net"] },
+  { "name": "인스티즈", "sites": ["instiz.net"] },
+  { "name": "루리웹", "sites": ["ruliweb.com"] },
+  { "name": "아카라이브", "sites": ["arca.live"] },
+  { "name": "개드립", "sites": ["dogdrip.net"] },
+  { "name": "웃긴대학", "sites": ["humoruniv.com"] },
+  { "name": "오늘의유머", "sites": ["todayhumor.co.kr"] },
+  { "name": "뽐뿌", "sites": ["ppomppu.co.kr"] },
+  { "name": "82쿡", "sites": ["82cook.com"] },
+  { "name": "네이트판", "sites": ["pann.nate.com"] },
+  { "name": "인벤", "sites": ["inven.co.kr"] },
+  { "name": "보배드림", "sites": ["bobaedream.co.kr"] },
+  { "name": "MLBPARK", "sites": ["mlbpark.donga.com"] },
+  { "name": "SLR클럽", "sites": ["slrclub.com"] }
+]

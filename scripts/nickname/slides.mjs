@@ -145,6 +145,24 @@ export const slides = [
   },
   {
     "id": "scope",
+    "title": "검색할 커뮤니티 목록",
+    "line": "검색어 뒤에 목록의 사이트를 OR로 연결해 한 번에 검색한다.",
+    "layout": "config",
+    "record": "communities.json · 커뮤니티 20곳 · 사이트 주소 21개",
+    "detail": "아래 주석은 해당 설정으로 실제 전송한 검색어다.",
+    "queryNotes": [
+      [
+        "커뮤니티 검색",
+        "Cage나라 (site:dcinside.com OR site:ilbe.com OR site:fmkorea.com OR site:clien.net OR site:namu.wiki OR site:cafe.daum.net/subdued20club OR site:m.cafe.daum.net/subdued20club OR site:theqoo.net OR site:instiz.net OR site:ruliweb.com OR site:arca.live OR site:dogdrip.net OR site:humoruniv.com OR site:todayhumor.co.kr OR site:ppomppu.co.kr OR site:82cook.com OR site:pann.nate.com OR site:inven.co.kr OR site:bobaedream.co.kr OR site:mlbpark.donga.com OR site:slrclub.com)"
+      ],
+      [
+        "전체 웹 검색",
+        "Cage나라"
+      ]
+    ]
+  },
+  {
+    "id": "scope-results",
     "detail": "한 사례의 두 검색에서 각각 10건이 반환되었다. 사이트를 한정하면 관련 커뮤니티에서 쓰인 문장을 찾기 쉬워지지만, 특정 게시물이 비하의 근거가 되는지는 다시 확인해야 한다.",
     "title": "커뮤니티로 좁힌 검색 범위",
     "line": "전체 웹과 지정한 커뮤니티를 같은 검색어로 비교하고, 조사할 사이트는 site: 목록에 추가했다.",
@@ -153,16 +171,6 @@ export const slides = [
     "inputs": [
       [
         "원 검색어",
-        "Cage나라"
-      ]
-    ],
-    "queryNotes": [
-      [
-        "커뮤니티 검색",
-        "Cage나라 (site:dcinside.com OR site:ilbe.com OR site:fmkorea.com OR site:clien.net OR site:namu.wiki OR site:cafe.daum.net/subdued20club OR site:m.cafe.daum.net/subdued20club OR site:theqoo.net OR site:instiz.net OR site:ruliweb.com OR site:arca.live OR site:dogdrip.net OR site:humoruniv.com OR site:todayhumor.co.kr OR site:ppomppu.co.kr OR site:82cook.com OR site:pann.nate.com OR site:inven.co.kr OR site:bobaedream.co.kr OR site:mlbpark.donga.com OR site:slrclub.com)"
-      ],
-      [
-        "전체 웹 검색",
         "Cage나라"
       ]
     ]

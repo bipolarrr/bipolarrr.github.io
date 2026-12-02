@@ -44,7 +44,7 @@ a,button{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,a
 .terminal .result td,.terminal .result th{padding:.8cqw 1.1cqw}
 .terminal .result td:first-child,.terminal .result th:first-child{padding-left:0}
 .terminal .result blockquote{font-size:2.34cqw}
-#scope th:first-child{width:24%}
+#scope-results th:first-child{width:24%}
 #scope .result{gap:.65cqw}#scope .result pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;color:var(--chalk);font:400 1.27cqw/1.35 var(--mono)}#scope .result pre code{font:inherit}
 #browser .result{gap:.62cqw}#browser .result td,#browser .result th{padding:.56cqw}
 .tile footer{position:absolute;top:var(--footer-top,77.75%);left:4.5%;right:4.5%}
@@ -100,3 +100,6 @@ dialog button,.commands a,.keyboard-tools button{background:transparent;padding:
 
 .pipeline-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2.2cqw}.pipeline-flow div{position:relative;border-top:2px solid var(--mint);padding-top:1.2cqw}.pipeline-flow div+div:before{content:"→";position:absolute;left:-2cqw;color:var(--mint)}.pipeline-flow small,.pipeline-flow b,.pipeline-flow span{display:block}.pipeline-flow small{color:var(--mint);font-size:1.35cqw}.pipeline-flow b{margin:.6em 0;font-size:2.1cqw}.pipeline-flow span{font-size:1.55cqw;line-height:1.55}
 @media(max-width:650px) and (orientation:portrait){.pipeline-flow{grid-template-columns:1fr;gap:3vw}.pipeline-flow div{padding-top:2vw}.pipeline-flow div+div:before{content:none}.pipeline-flow small{font-size:3.2vw}.pipeline-flow b{font-size:4.6vw;margin:.2em 0}.pipeline-flow span{font-size:3.8vw}}
+
+#scope .exhibit{top:22%;height:66.5%}.config-editor{margin:0;padding:1cqw 1.6cqw;background:#1e1e1e;color:#ddd;display:flex;flex-direction:column;justify-content:center;font:1.16cqw/1.4 var(--mono)}.config-editor figcaption{color:#d1dcf0;border-bottom:1px solid #444;padding-bottom:.3em;margin-bottom:.3em}.config-code,.config-comments{font:inherit}.config-lines{display:block;columns:2;column-gap:1.6cqw}.config-row{display:block;break-inside:avoid;overflow-wrap:anywhere}.config-comments{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:#a1c88b;margin-top:.4em;border-top:1px solid #444;padding-top:.4em}
+@media(max-width:650px) and (orientation:portrait){#scope .exhibit{height:auto}.config-editor{font-size:3.25vw;padding:3vw}.config-lines{columns:1}}
