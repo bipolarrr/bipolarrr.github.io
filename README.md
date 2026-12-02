@@ -1,6 +1,6 @@
 # 발표 자료
 
-[발표 목록](index.html)에서 [닉네임 검토를 돕는 언어 모델](nickname/index.html)과 [힙합과 미국 사회](hip-hop.html)를 연다. 닉네임 발표는 방향키로 이동하고 P로 해당 장의 실제 실험 지시와 사진 출처를 확인한다. 발표 문안과 제작 원본은 `scripts/nickname/`에 있다.
+[발표 목록](index.html)에서 [닉네임 검토를 돕는 언어 모델](nickname/index.html)과 [힙합과 미국 사회](hip-hop.html)를 연다. 닉네임 발표는 방향키·클릭으로 이동한다. 각 장에 실제 프롬프트 발췌가 나오며 P로 지시 원문과 상세 출처를 연다. 표와 응답 인용은 `scripts/nickname/results.md`에서 빌드 시 Marked로 렌더링한다. 발표 문안과 제작 원본은 `scripts/nickname/`에 있다.
 
 ## Hip-Hop: From the Streets to the Mainstream
 
@@ -66,6 +66,7 @@ npm start
 | `research-notes.md`          | 추가 조사 기록과 주장 범위                        |
 
 ```bash
+npm ci --ignore-scripts
 npm run build
 npm run check
 ```

@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir, cp } from "node:fs/promises";
+import { readFile, writeFile, mkdir, cp, rm } from "node:fs/promises";
 import { buildNickname } from "./nickname/build.mjs";
 import { scenes, sources } from "./content.mjs";
 import { b, esc } from "./bilingual.mjs";
@@ -87,7 +87,9 @@ await writeFile(new URL("../hip-hop.html", import.meta.url), html);
 const home = await readFile(new URL("./home.html", import.meta.url), "utf8");
 await writeFile(new URL("../index.html", import.meta.url), home.replace("__HIP_HOP_IDS__", JSON.stringify(scenes.map(s => s.id))));
 await buildNickname();
-await mkdir(new URL("../_site", import.meta.url), { recursive: true });
+const output = new URL("../_site/", import.meta.url);
+await rm(output, { recursive: true, force: true });
+await mkdir(output, { recursive: true });
 for (const file of [
   "index.html",
   "hip-hop.html",

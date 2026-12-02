@@ -1,60 +1,72 @@
-import {readFile, writeFile, mkdir} from "node:fs/promises";
-import {slides} from "./slides.mjs";
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { marked } from "marked";
+import { slides } from "./slides.mjs";
+
 const file = path => new URL(path, import.meta.url);
-const esc = text => String(text).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
-const tag = (url, label) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+const esc = text => String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+const readText = path => readFile(file(path), "utf8");
 const data = async (path, mime) => `data:${mime};base64,${(await readFile(file(path))).toString("base64")}`;
-const captions = {explain:"논란의 이유 설명",query:"검색어 생성",control:"일상 대조군 조사",binary:"이분 판정",reasons:"판정 사유 선택",screen:"비한글 표기 선별",shape:"모양 힌트",three:"자모 대응 3개",four:"자모 대응 4개와 조합 지시",table:"후보 음절표와 조합 예시"};
-function board(b) {
-  if (!b) return "";
-  let body;
-  if (b.metric) body = `<div class="big-value">${esc(b.metric)} <small>${esc(b.denominator)}</small></div><p class="unit">${esc(b.unit)}</p>`;
-  if (b.quote) body = `<blockquote>“${esc(b.quote)}”</blockquote>`;
-  if (b.rows) body = `<dl class="rows">${b.rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
-  if (b.table) body = `<table aria-label="${esc(b.label)}"><thead><tr>${b.table[0].map(c=>`<th scope="col">${esc(c)}</th>`).join("")}</tr></thead><tbody>${b.table.slice(1).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
-  return `<aside class="proof"><p class="proof-label">${esc(b.label)}</p>${body}</aside>`;
+
+const promptNames = { explain: "논란의 이유 설명", query: "검색어 생성", control: "일상 대조군", binary: "선택지 순서 교차", reasons: "판정 사유 선택", screen: "변형 표기 선별", shape: "모양 힌트", three: "대응 3개", four: "대응 4개와 조합 지시", table: "후보 음절표와 조합 예시", review: "운영자용 이유 설명", context: "용례에 따른 이분 판정" };
+
+function renderResults(markdown) {
+  const sections = new Map();
+  let id;
+  for (const token of marked.lexer(markdown, {gfm:true})) {
+    if (token.type === "heading" && token.depth === 2) {
+      id = token.text;
+      if (sections.has(id) || !slides.some(s => s.id === id)) throw Error("Unknown or duplicate result: " + id);
+      sections.set(id, []);
+    } else if (id) sections.get(id).push(token);
+  }
+  return new Map([...sections].map(([key,tokens]) => [key, marked.parser(tokens, {gfm:true})]));
 }
 
 export async function buildNickname() {
-  const prompts = JSON.parse(await readFile(file("prompts.json")));
-  const photos = JSON.parse(await readFile(file("photos.json")));
-  const css = (await readFile(file("deck.css"),"utf8"))
-    .replace("__KO_FONT__",await data("../../assets/fonts/Pretendard-Regular.subset.woff2","font/woff2"))
-    .replace("__KO_BOLD__",await data("../../assets/fonts/Pretendard-SemiBold.subset.woff2","font/woff2"));
-  const js = await readFile(file("deck.js"),"utf8");
-  const license = (await readFile(file("../../assets/fonts/Pretendard-LICENSE.txt"),"utf8")).replace(/[ \t]+$/gm, "");
-  const sections = [];
-  const styles = new Map();
-  for (const [i,s] of slides.entries()) {
-    const p = photos[s.photo];
-    const font = i ? "h2" : "h1";
-    const recordings = s.prompts.map(key => {
-      const items = prompts[key];
-      return `<h3>${esc(captions[key])} · 실제 프롬프트</h3>${items.map(([label,t])=>`<h4>${esc(label)}</h4><pre>${esc(t)}</pre>`).join("")}`;
-    }).join("");
-    if (!s.prompts.some(k => prompts[k].some(([,t]) => t.includes(s.excerpt)))) throw Error("Unverified prompt excerpt in " + s.id);
-    const info = `<div class="record-body">${recordings}<h3>실험 메모</h3><p>${esc(s.detail)}</p><p class="source">${esc(s.record)}</p><h3>사진 출처</h3><p class="source">${esc(p.alt)}<br>${tag(p.source,p.credit)} · ${p.license_url ? tag(p.license_url,p.license) : esc(p.license)}${p.modification ? " · " + esc(p.modification) : ""}</p></div>`;
-    // Refer to a shared embedded image once, even when two slides use it.
-    if (!styles.has(s.photo)) styles.set(s.photo,await data("../../assets/nickname/"+s.photo, s.photo.endsWith(".jpg") ? "image/jpeg" : "image/webp"));
-    sections.push(`<section class="tile" id="${s.id}" data-excerpt="${esc(s.excerpt)}" aria-labelledby="t-${s.id}">
-      <figure class="visual${s.fit === "contain" ? " contained" : ""}${s.board ? " with-proof" : ""}" style="--position:${s.position || "50% 50%"};background:${s.surface || "#212423"}">
-        <div role="img" aria-label="${esc(p.alt)}" class="scene-image pic-${s.photo.split(".")[0]}"></div>${board(s.board)}${s.creditLine ? `<figcaption class="credit-stamp">${esc(s.creditLine)}</figcaption>` : ""}
-      </figure>
-      <div class="copy"><p class="topic">${esc(s.chapter)}</p><${font} class="title" id="t-${s.id}">${esc(s.title)}</${font}><p class="line">${esc(s.line)}</p></div>
-      <p hidden class="print-prompt">실제 프롬프트 · “${esc(s.excerpt)}”</p>
-      <details class="nojs-record"><summary>실제 프롬프트와 자료</summary>${info}</details></section>`);
+  const prompts = JSON.parse(await readText("prompts.json"));
+  const photos = JSON.parse(await readText("photos.json"));
+  const markdown = renderResults(await readText("results.md"));
+  const css = (await readText("deck.css"))
+    .replace("__KO_FONT__", await data("../../assets/fonts/Pretendard-Regular.subset.woff2", "font/woff2"))
+    .replace("__KO_BOLD__", await data("../../assets/fonts/Pretendard-SemiBold.subset.woff2", "font/woff2"));
+  const js = await readText("deck.js");
+  const license = (await readText("../../assets/fonts/Pretendard-LICENSE.txt")).replace(/[ \t]+$/gm, "");
+  const images = new Map();
+  for (const name of Object.keys(photos)) {
+    if (!slides.some(s => s.photo === name || s.photo2 === name)) throw Error("Unused picture: "+name);
+    const mime = name.endsWith(".png") ? "image/png" : "image/jpeg";
+    images.set(name, await data("../../assets/nickname/"+name, mime));
   }
-  const imageCss = [...styles].map(([name,uri])=>`.pic-${name.split(".")[0]}{background-image:url("${uri}")}`).join("\n");
-  const toc = slides.map((s,i)=>`<li><a href="#${s.id}"><b>${String(i+1).padStart(2,"0")}</b>${esc(s.title)}</a></li>`).join("");
-  const head = (title,id) => `<div class="dialog-head"><h2 id="${id}">${title}</h2><button type="button" class="quiet" data-close>닫기</button></div>`;
-  const page = `<!doctype html><html lang="ko" data-mode="deck"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f7f1"><meta name="description" content="한국어 게임 닉네임을 검색해 운영자가 읽을 한 줄 설명을 만드는 로컬 언어 모델 실험."><link rel="icon" href="data:,"><title>닉네임 검토를 돕는 언어 모델</title><style>${css}\n${imageCss}</style><script type="text/plain" id="font-license">${license}</script></head><body>
-  <div class="frame"><header><a href="../index.html" class="home-link"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>발표 자료<span class="project-label">닉네임 검토 실험</span></a><div class="tools js-only"><button class="quiet" id="toc-open" aria-haspopup="dialog">목차</button><button class="quiet full" id="fullscreen" aria-label="전체화면" aria-pressed="false" title="전체화면 (F)">⛶</button></div></header>
-  <main id="slides">${sections.join("\n")}</main>
-  <footer class="pager js-only"><button id="prompt" class="prompt-button" aria-haspopup="dialog" title="프롬프트와 자료 열기 (P)"><span class="prompt-label">실제 프롬프트 보기</span><span class="excerpt" id="excerpt"></span></button>
-  <nav class="paging" aria-label="슬라이드 이동"><span class="position"><span id="current">01</span><small> / ${slides.length}</small></span><button class="pagebtn" id="prev">이전</button><button class="pagebtn" id="next">다음</button></nav></footer></div>
-  <div id="progress" class="progress" aria-hidden="true"></div><span id="status" role="status" class="sr-only"></span>
-  <dialog id="contents" aria-labelledby="toc-title">${head("발표 목차","toc-title")}<div class="inside"><ol class="toc">${toc}</ol></div></dialog>
-  <dialog id="record-dialog" aria-labelledby="record-title">${head("실제 프롬프트","record-title")}<div class="inside" id="record-body"></div></dialog><script>${js}</script></body></html>`;
-  await mkdir(file("../../nickname/"),{recursive:true});
+  function imagePlate(name) {
+    const p = photos[name];
+    return `<figure class="plate" data-image="${esc(name)}"><img alt="${esc(p.alt)}" src="${images.get(name)}"><figcaption>${esc(p.caption)}</figcaption></figure>`;
+  }
+  const notes = [];
+  const pages = slides.map((s,i) => {
+    if (!s.prompts.some(key => prompts[key].some(([,val]) => val.includes(s.excerpt)))) throw Error("Unverified prompt: " + s.id);
+    if (["split","stack","terminal"].includes(s.layout) && !markdown.has(s.id)) throw Error("Missing results: " + s.id);
+    const source = [s.photo,s.photo2].filter(Boolean).map(name => {
+      const p = photos[name];
+      return p.source ? `<a href="${esc(p.source)}" target="_blank" rel="noopener noreferrer">${esc(p.credit)}</a>` : esc(p.credit + " · " + p.sourceName);
+    }).join("<br>");
+    const promptNote = s.prompts.map(key => `<h3>${esc(promptNames[key])}</h3>${prompts[key].map(([k,v]) => `<h4>${esc(k)}</h4><pre>${esc(v)}</pre>`).join("")}`).join("");
+    notes.push(`<article id="note-${s.id}" hidden><h2>${esc(s.title)}</h2><p>${esc(s.detail)}</p><p>${esc(s.record)}${source ? "<br>"+source : ""}</p>${promptNote}</article>`);
+    const heading = i === 0 ? "h1" : "h2";
+    const label = String(i+1).padStart(2,"0")+" / "+slides.length;
+    return `<section class="tile ${s.layout}" id="${s.id}" aria-labelledby="title-${s.id}">
+      <header class="heading"><${heading} id="title-${s.id}" class="title">${esc(s.title)}</${heading}><p class="line">${esc(s.line)}</p></header>
+      <div class="exhibit${s.photo2 ? " diptych" : ""}">${s.photo ? imagePlate(s.photo) : ""}${s.photo2 ? imagePlate(s.photo2) : ""}${markdown.has(s.id) ? `<div class="result" aria-label="실험 결과">${markdown.get(s.id)}</div>` : ""}</div>
+      <footer><p class="record">${esc(s.record)}</p><div class="prompt"><span>${["game","google","browser","scope","setup","next-reading"].includes(s.id) ? "관련 실험 프롬프트" : "실제 프롬프트"} · 발췌</span><q>${esc(s.excerpt)}</q></div></footer>
+      <button class="page-number" aria-label="발표 메뉴, ${label}" title="발표 메뉴 (M)">${label}</button>
+    </section>`;
+  });
+  const toc = slides.map((s,i)=>`<li><a href="#${s.id}">${String(i+1).padStart(2,"0")}　${esc(s.title)}</a></li>`).join("");
+  const page = `<!doctype html><html lang="ko" data-mode="deck"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10191c"><meta name="description" content="실제 게임 화면과 검색·모델 판정 기록으로 보는 한국어 닉네임 검토 실험."><link rel="icon" href="data:,"><title>닉네임 검토를 돕는 언어 모델</title><style>${css}</style><script type="text/plain" id="font-license">${license}</script></head><body>
+    <main id="slides" aria-label="닉네임 검토를 돕는 언어 모델">${pages.join("\n")}</main>
+    <nav class="keyboard-tools" aria-label="슬라이드 조작"><button id="prev">이전</button><button id="next">다음</button><button id="menu-button">발표 메뉴</button></nav><span class="sr-only" role="status" id="status"></span>
+    <dialog id="menu" aria-label="발표 메뉴"><div class="dialog-bar"><b>발표 메뉴</b><button data-close>닫기</button></div><div class="menu-body"><p>방향키·화면 클릭으로 이동　·　F 전체화면　·　P 발표자 노트</p><div class="commands"><button id="fullscreen">전체화면</button><button id="notes-button">이 장의 노트</button><a href="../index.html">발표 자료 목록</a></div><ol>${toc}</ol></div></dialog>
+    <dialog id="notes" aria-label="발표자 노트"><div class="dialog-bar"><b>발표자 노트 · 프롬프트 원문</b><button data-close>닫기</button></div><div class="menu-body">${notes.join("\n")}</div></dialog>
+    <script>${js}</script></body></html>`;
+  await mkdir(file("../../nickname/"), {recursive:true});
   await writeFile(file("../../nickname/index.html"),page);
 }
