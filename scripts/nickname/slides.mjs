@@ -84,15 +84,15 @@ export const slides = [
   {
     "id": "searxng",
     "title": "처음엔 어디를 검색했을까?",
-    "line": "랩의 초기 설정은 네이버·Brave·DuckDuckGo 세 곳에 검색어를 보냈다.",
+    "line": "SearXNG의 초기 설정에서는 네이버·Brave·DuckDuckGo 세 곳에 검색어를 보냈다.",
     "layout": "terminal",
     "inputs": [
       [
-        "재현 검색어",
+        "검색어",
         "[*지역 비하 표현*]"
       ]
     ],
-    "record": "초기 설정 재현 · 12월 2일 · SearXNG 368baa340",
+    "record": "12월 2일 검색 기록 · SearXNG 368baa340",
     "detail": "초기 프로젝트 설정과 같은 버전의 SearXNG를 별도로 띄우고 원문 검색어를 그대로 제출했다. 네이버가 16건을 반환했다. Brave는 요청 제한, DuckDuckGo는 CAPTCHA를 반환했다. 두 번째 결과는 전라도를 비하하는 온라인 표현의 쓰임을 다룬 기사였다. 이번 입력에서는 Google 없이도 관련 자료가 검색되었다."
   },
   {
