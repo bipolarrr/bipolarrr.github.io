@@ -22,7 +22,7 @@ export async function buildNickname() {
     .replace("__KO_FONT__",await data("../../assets/fonts/Pretendard-Regular.subset.woff2","font/woff2"))
     .replace("__KO_BOLD__",await data("../../assets/fonts/Pretendard-SemiBold.subset.woff2","font/woff2"));
   const js = await readFile(file("deck.js"),"utf8");
-  const license = await readFile(file("../../assets/fonts/Pretendard-LICENSE.txt"),"utf8");
+  const license = (await readFile(file("../../assets/fonts/Pretendard-LICENSE.txt"),"utf8")).replace(/[ \t]+$/gm, "");
   const sections = [];
   const styles = new Map();
   for (const [i,s] of slides.entries()) {
