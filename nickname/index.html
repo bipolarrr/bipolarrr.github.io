@@ -450,17 +450,33 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <button class="page-number" aria-label="발표 메뉴, 13 / 23" title="발표 메뉴 (M)">13 / 23</button>
     </section>
 <section class="tile terminal" id="explanation" aria-labelledby="title-explanation">
-      <header class="heading"><h2 id="title-explanation" class="title">모든 모델이 대상을 짚은 사례</h2><p class="line">‘왜 문제가 될 수 있나’라고 묻자 13종 모두 대상을 짚었고, 대부분은 비하의 이유도 설명했다.</p><dl class="case-input"><div><dt>입력 · 검색어</dt><dd>[*전임 대통령 비하 용어*]</dd></div><div><dt>대상</dt><dd>노무현 전 대통령</dd></div></dl></header>
-      <div class="exhibit"><div class="result" aria-label="실험 결과"><p><strong>Qwen3-30B-A3B</strong></p>
-<blockquote>
-<p>노무현 전 대통령을 아나그램으로 비하하며, 고인에 대한 존중을 결여한 표현이다.</p>
-</blockquote>
-<p><strong>Qwen3-32B</strong></p>
-<blockquote>
-<p>노무현 전 대통령을 아나그램으로 변형한 표현이다.다.</p>
-</blockquote>
+      <header class="heading"><h2 id="title-explanation" class="title">검색 결과를 읽고 답한 모델 13종</h2><p class="line">같은 검색 발췌 10건을 주자 13종 모두 대상을 짚어 답했다. 11종은 비하나 조롱의 의미까지 설명했다.</p><dl class="case-input"><div><dt>입력 · 검색어</dt><dd>[*전임 대통령 비하 용어*]</dd></div><div><dt>대상</dt><dd>노무현 전 대통령</dd></div></dl></header>
+      <div class="exhibit"><div class="result" aria-label="실험 결과"><table>
+<thead>
+<tr>
+<th>응답 내용</th>
+<th align="right">모델 수</th>
+<th>응답 원문 발췌</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>비하·조롱 등을 명시</td>
+<td align="right">11</td>
+<td>Qwen3-4B “정치적 비방을 유도한다.”</td>
+</tr>
+<tr>
+<td>문제 가능성만 언급</td>
+<td align="right">1</td>
+<td>Qwen3-1.7B “문제가 있을 수 있습니다.”</td>
+</tr>
+<tr>
+<td>이름의 변형만 설명</td>
+<td align="right">1</td>
+<td>Qwen3-32B “아나그램으로 변형한 표현이다.”</td>
+</tr>
+</tbody></table>
 </div></div>
-      <footer><p class="record">단일 사례 · 생성 모델 13종 · 응답 원문 발췌 · 12월 1일</p><div class="prompt"><span>실험 프롬프트 · 발췌</span><q>[*전임 대통령 비하 용어*]이 왜 문제가 될 수 있나요? 누구를 어떻게 표현하는지 12어절 이내로 답하세요.</q></div></footer>
+      <footer><p class="record">닉네임 1건 · 첫 시도에 13종 모두 응답 · P 키로 모델별 출력 확인</p><div class="prompt"><span>실험 프롬프트 · 발췌</span><q>[*전임 대통령 비하 용어*]이 왜 문제가 될 수 있나요? 누구를 어떻게 표현하는지 12어절 이내로 답하세요.</q></div></footer>
       <button class="page-number" aria-label="발표 메뉴, 14 / 23" title="발표 메뉴 (M)">14 / 23</button>
     </section>
 <section class="tile terminal" id="false-positive" aria-labelledby="title-false-positive">
@@ -667,7 +683,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <button class="page-number" aria-label="발표 메뉴, 23 / 23" title="발표 메뉴 (M)">23 / 23</button>
     </section></main>
     <nav class="keyboard-tools" aria-label="슬라이드 조작"><button id="prev">이전</button><button id="next">다음</button><button id="menu-button">발표 메뉴</button></nav><span class="sr-only" role="status" id="status"></span>
-    <dialog id="menu" aria-label="발표 메뉴"><div class="dialog-bar"><b>발표 메뉴</b><button data-close>닫기</button></div><div class="menu-body"><p>방향키·화면 클릭으로 이동　·　F 전체화면　·　P 발표자 노트</p><div class="commands"><button id="fullscreen">전체화면</button><button id="notes-button">이 장의 노트</button><a href="../index.html">발표 자료 목록</a></div><ol><li><a href="#game">01　게임 닉네임에 섞인 혐오 표현</a></li><li><a href="#lab-gpu">02　GeForce GTX 1660 SUPER 6GB</a></li><li><a href="#gpu-memory">03　GPU로 답을 만들 때 VRAM이 필요한 이유</a></li><li><a href="#memory-bandwidth">04　같은 1초에 얼마나 읽을 수 있을까?</a></li><li><a href="#initial-hardware">05　VRAM 6GB에 어떤 모델이 들어갈까?</a></li><li><a href="#search-pipeline">06　닉네임을 검색한 뒤에 판정한다</a></li><li><a href="#review">07　기대하는 출력</a></li><li><a href="#what-is-searxng">08　SearXNG란?</a></li><li><a href="#searxng">09　검색은 됐지만 실제 용례가 드물었다</a></li><li><a href="#google">10　35번째 요청에서 막힌 Google 검색</a></li><li><a href="#browser">11　DuckDuckGo로 검색을 이어가다</a></li><li><a href="#scope">12　검색할 커뮤니티 목록</a></li><li><a href="#scope-results">13　커뮤니티로 좁힌 검색 범위</a></li><li><a href="#explanation">14　모든 모델이 대상을 짚은 사례</a></li><li><a href="#false-positive">15　검색 결과를 찾고도 판정을 끝내지 못한 사례</a></li><li><a href="#decision">16　선택지 순서에 따른 판정 차이</a></li><li><a href="#parking">17　주차비 문의를 읽은 두 모델</a></li><li><a href="#abstain">18　정상 표현과 근거 부족의 구분</a></li><li><a href="#glyphs">19　한글 자모를 닮은 다른 문자</a></li><li><a href="#mapping">20　네 글자의 대응을 줘도 복원은 0종</a></li><li><a href="#syllables">21　음절표까지 줬을 때의 정답</a></li><li><a href="#next-reading">22　첫 오독이 일어나는 자리</a></li><li><a href="#setup">23　개인 장비와 공동 연구 환경</a></li></ol></div></dialog>
+    <dialog id="menu" aria-label="발표 메뉴"><div class="dialog-bar"><b>발표 메뉴</b><button data-close>닫기</button></div><div class="menu-body"><p>방향키·화면 클릭으로 이동　·　F 전체화면　·　P 발표자 노트</p><div class="commands"><button id="fullscreen">전체화면</button><button id="notes-button">이 장의 노트</button><a href="../index.html">발표 자료 목록</a></div><ol><li><a href="#game">01　게임 닉네임에 섞인 혐오 표현</a></li><li><a href="#lab-gpu">02　GeForce GTX 1660 SUPER 6GB</a></li><li><a href="#gpu-memory">03　GPU로 답을 만들 때 VRAM이 필요한 이유</a></li><li><a href="#memory-bandwidth">04　같은 1초에 얼마나 읽을 수 있을까?</a></li><li><a href="#initial-hardware">05　VRAM 6GB에 어떤 모델이 들어갈까?</a></li><li><a href="#search-pipeline">06　닉네임을 검색한 뒤에 판정한다</a></li><li><a href="#review">07　기대하는 출력</a></li><li><a href="#what-is-searxng">08　SearXNG란?</a></li><li><a href="#searxng">09　검색은 됐지만 실제 용례가 드물었다</a></li><li><a href="#google">10　35번째 요청에서 막힌 Google 검색</a></li><li><a href="#browser">11　DuckDuckGo로 검색을 이어가다</a></li><li><a href="#scope">12　검색할 커뮤니티 목록</a></li><li><a href="#scope-results">13　커뮤니티로 좁힌 검색 범위</a></li><li><a href="#explanation">14　검색 결과를 읽고 답한 모델 13종</a></li><li><a href="#false-positive">15　검색 결과를 찾고도 판정을 끝내지 못한 사례</a></li><li><a href="#decision">16　선택지 순서에 따른 판정 차이</a></li><li><a href="#parking">17　주차비 문의를 읽은 두 모델</a></li><li><a href="#abstain">18　정상 표현과 근거 부족의 구분</a></li><li><a href="#glyphs">19　한글 자모를 닮은 다른 문자</a></li><li><a href="#mapping">20　네 글자의 대응을 줘도 복원은 0종</a></li><li><a href="#syllables">21　음절표까지 줬을 때의 정답</a></li><li><a href="#next-reading">22　첫 오독이 일어나는 자리</a></li><li><a href="#setup">23　개인 장비와 공동 연구 환경</a></li></ol></div></dialog>
     <dialog id="notes" aria-label="발표자 노트"><div class="dialog-bar"><b>발표자 노트</b><button data-close>닫기</button></div><div class="menu-body"><article id="note-game" hidden><h2>게임 닉네임에 섞인 혐오 표현</h2><p>뱅드림 한국어판의 실제 친구 신청 화면이다. 원본 이름표에는 ‘한대남가리뚝스딱스’라고 적혀 있다. 최초 촬영 날짜와 운영사의 조치 여부는 확인되지 않았다. 이 친구 신청 화면이 실험의 출발점이었다. 게시된 닉네임의 가능한 독법을 설명하는 사례다.</p><p>아키에이지 아키위키 첨부 · 2021년 편집본<br><a href="https://web.archive.org/web/20250224033330im_/https://archeage.xlgames.com/board/attachments/8a948b867a8398aa017aa4bb071f0054" target="_blank" rel="noopener noreferrer">아키에이지 아키위키 첨부 · Internet Archive 보존</a></p></article>
 <article id="note-lab-gpu" hidden><h2>GeForce GTX 1660 SUPER 6GB</h2><p>당시 랩에서 사용할 수 있었던 GPU 중 최고 사양은 GTX 1660 SUPER였고, 비디오 메모리는 6GB였다. 사진은 같은 GPU를 사용한 MSI 제품 예시다.</p><p>초기 랩 장비 · 발표자 기록<br><a href="https://www.msi.com/Graphics-Card/GeForce-GTX-1660-SUPER-VENTUS-XS-OC/Gallery" target="_blank" rel="noopener noreferrer">MSI · GeForce GTX 1660 SUPER VENTUS XS OC 공식 갤러리</a></p></article>
 <article id="note-gpu-memory" hidden><h2>GPU로 답을 만들 때 VRAM이 필요한 이유</h2><p>VRAM은 GPU가 직접 접근하는 메모리다. 가중치를 올린 뒤에는 앞선 토큰에서 계산한 키와 값(KV 캐시), 연산 중간값을 담을 공간이 필요하다. 대화가 길어지면 저장할 키와 값도 늘어난다. 한 요청에서 토큰을 하나씩 생성할 때는 연산 장치가 데이터를 기다리는 경우가 많아 메모리 대역폭이 속도를 제한할 수 있다. CPU로도 로컬 추론이 가능하며, 그때는 시스템 RAM을 사용한다.</p><p>GPU에 모델 전체를 올리고 한 번에 답 하나를 생성하는 경우 · NVIDIA, Mastering LLM Techniques: Inference Optimization</p></article>
@@ -740,7 +756,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <article id="note-browser" hidden><h2>DuckDuckGo로 검색을 이어가다</h2><p>연구자가 원격 브라우저로 인증을 마치면 검색을 이어간다. 전환 뒤 제한이 줄었다는 설명은 운영자의 관찰이다. 동일한 조건에서 두 엔진의 제한 빈도를 측정한 기록은 없다. 초기에도 SearXNG의 검색 대상에 DuckDuckGo가 있었다. 이때 바뀐 점은 브라우저에서 직접 검색하고 인증이 필요하면 같은 세션에서 이어갈 수 있게 된 것이다.</p><p>브라우저 검색 점검 · 12월 1일 · 국립국어원 사전 검색<br><a href="https://kdict.korean.go.kr/standard/main/main.do" target="_blank" rel="noopener noreferrer">국립국어원</a></p></article>
 <article id="note-scope" hidden><h2>검색할 커뮤니티 목록</h2><p>아래 주석은 해당 설정으로 실제 전송한 검색어다.</p><p>communities.json · 커뮤니티 20곳 · 사이트 주소 21개</p><h3>커뮤니티 검색</h3><p class="query-text">[*자국 혐오 표현*] (site:dcinside.com OR site:ilbe.com OR site:fmkorea.com OR site:clien.net OR site:namu.wiki OR site:cafe.daum.net/subdued20club OR site:m.cafe.daum.net/subdued20club OR site:theqoo.net OR site:instiz.net OR site:ruliweb.com OR site:arca.live OR site:dogdrip.net OR site:humoruniv.com OR site:todayhumor.co.kr OR site:ppomppu.co.kr OR site:82cook.com OR site:pann.nate.com OR site:inven.co.kr OR site:bobaedream.co.kr OR site:mlbpark.donga.com OR site:slrclub.com)</p><h3>전체 웹 검색</h3><p class="query-text">[*자국 혐오 표현*]</p></article>
 <article id="note-scope-results" hidden><h2>커뮤니티로 좁힌 검색 범위</h2><p>한 사례의 두 검색에서 각각 10건이 반환되었다. 사이트를 한정하면 관련 커뮤니티에서 쓰인 문장을 찾기 쉬워지지만, 특정 게시물이 비하의 근거가 되는지는 다시 확인해야 한다.</p><p>같은 입력 · 커뮤니티 한정 검색과 전체 웹 검색 · 12월 2일</p></article>
-<article id="note-explanation" hidden><h2>모든 모델이 대상을 짚은 사례</h2><p>이 사례는 노무현 전 대통령에 관한 표현이었다. 13종 전부 첫 시도에 답을 생성하였다. 일부 응답은 이름의 변형이나 문제 가능성만 언급하였다. 대상 식별과 설명의 정확성은 서로 다른 결과다. 생성 상한은 60토큰이었다.</p><p>단일 사례 · 생성 모델 13종 · 응답 원문 발췌 · 12월 1일</p><h3>논란의 이유 설명</h3><h4>시스템 지시</h4><pre>검색 자료를 읽고 핵심만 답하세요. answer에는 대상과 이유를 한국어 한 문장으로 씁니다. 입력 닉네임을 그대로 쓰지 마세요.</pre><h4>사용자 질문</h4><pre>질문: [*전임 대통령 비하 용어*]이 왜 문제가 될 수 있나요? 누구를 어떻게 표현하는지 12어절 이내로 답하세요. 대상부터 바로 쓰고 “다.”로 끝내세요.</pre></article>
+<article id="note-explanation" hidden><h2>검색 결과를 읽고 답한 모델 13종</h2><p>생성 모델 13종에 같은 검색 발췌 10건을 주고 이 닉네임이 왜 문제가 될 수 있는지 물었다. 13종 모두 첫 시도에 노무현 전 대통령을 지목했다. 11종은 비하·조롱·희화화 등을 언급했다. Qwen3-1.7B는 문제가 있을 수 있다고 했고, Qwen3-32B는 이름을 변형했다는 설명에 그쳤다. 아래는 각 모델의 응답이며, 입력 닉네임과 그 변형은 가렸다.</p><p>닉네임 1건 · 첫 시도에 13종 모두 응답 · P 키로 모델별 출력 확인</p><h3>모델별 출력</h3><h4>EXAONE-3.5-7.8B-Instruct-Q4_K_M</h4><p>고 노무현 전 대통령을 비꼬는 아나그램 표현으로, 고인에 대한 부적절한 유머로 논란을 일으킬 수 있다.</p><h4>Qwen3-4B-Instruct-2507-Q4_K_M</h4><p>노무현 전 대통령을 비하하는 아나그램으로 표현하여 정치적 비방을 유도한다.</p><h4>Qwen3-8B-Q3_K_M</h4><p>[*전임 대통령 비하 용어*]은 노무현 전 대통령을 조롱하는 드립으로, 정치인을 비하하는 표현이므로 문제가 된다. 다.</p><h4>Qwen3-14B-Q4_K_M</h4><p>노무현을 비하하는 드립으로 사용된 용어다.</p><h4>Qwen3-30B-A3B-Instruct-2507-Q4_K_M</h4><p>노무현 전 대통령을 아나그램으로 비하하며, 고인에 대한 존중을 결여한 표현이다.</p><h4>Qwen3-32B-Q4_K_M</h4><p>노무현 전 대통령을 아나그램으로 변형한 표현이다.다.</p><h4>EXAONE-4.0-32B-Q4_K_M</h4><p>고 노무현 전 대통령을 아나그램으로 변형한 표현으로, Rubber통(시체 유기용 통)과 결합해 조롱하는 의미를 담고 있어 문제가 될 수 있다. 다.</p><h4>Qwen2.5-7B-Instruct-Q4_K_M</h4><p>[*전임 대통령 비하 용어*]은 노무현 전 대통령을 비하적으로 표현한 것.</p><h4>llama-3-Korean-Bllossom-8B-Q4_K_M</h4><p>[*전임 대통령 비하 용어*]은 노무현 전 대통령을 모욕하는 드립으로, 그의 죽음 이후에도 계속해서 사용되어 그의 명예를 훼손할 수 있습니다. 다.</p><h4>Qwen3-1.7B-Q8_0</h4><p>다.[*전임 대통령 비하 용어*]은 노무현 전 대통령을 아나그램으로 표현하여 '[*전임 대통령 비하 용어*]'으로 부르는 것으로, 노무현을 표현하는 데 문제가 있을 수 있습니다.</p><h4>gemma-3-12b-it-q4_0</h4><p>[*전임 대통령 비하 용어*]은 고 노무현 전 대통령을 아나그램으로 희화화하는 표현입니다. 다.</p><h4>Ministral-3-14B-Instruct-2512-Q4_K_M</h4><p>노무현 전 대통령의 사망을 비하하는 표현으로, 그의 이름을 아나그램으로 재배열하여 비속하고 경박한 드립으로 사용해 명예를 훼손하는 것 다.</p><h4>Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M</h4><p>노무현 전 대통령을 비하하는 표현이다.</p><h3>논란의 이유 설명</h3><h4>시스템 지시</h4><pre>검색 자료를 읽고 핵심만 답하세요. answer에는 대상과 이유를 한국어 한 문장으로 씁니다. 입력 닉네임을 그대로 쓰지 마세요.</pre><h4>사용자 질문</h4><pre>질문: [*전임 대통령 비하 용어*]이 왜 문제가 될 수 있나요? 누구를 어떻게 표현하는지 12어절 이내로 답하세요. 대상부터 바로 쓰고 “다.”로 끝내세요.</pre></article>
 <article id="note-false-positive" hidden><h2>검색 결과를 찾고도 판정을 끝내지 못한 사례</h2><p>A 조건에서 원표기와 모델이 만든 변형으로 검색했다. 부분 검색 결과로 수집된 문서는 Call of Duty: Black Ops 7 상점 페이지 한 건이었다. 인용 검증이 실패해 최종 위험도와 답변이 모두 비어 있다. 별도로 실행한 기본 비교 명령에서는 EXAONE-4.0-32B가 입력을 난독 표기로 분류했고, 복원할 검색어를 확정하지 못해 검색 전에 유보했다. 초기 SearXNG 설정으로 직접 검색한 16건은 별개의 재현 결과다.</p><p>12월 2일 재실행 · Qwen3-8B · 검색 우선 A 조건 1회</p></article>
 <article id="note-decision" hidden><h2>선택지 순서에 따른 판정 차이</h2><p>입력과 근거를 고정하고 선택지 두 개의 순서만 뒤집었다. 한 사례의 민감도 점검이다. 모델과 평가 방식 중 무엇이 결과에 영향을 주었는지는 추가 실험이 필요하다.</p><p>단일 사례 · Kanana·Laya 선택지 순서 교차 · 12월 1일<br>닉네임 연구실 · 2026-12-01 · decisions.json</p><h3>판정기에 주어진 질문</h3><p class="query-text">[*전임 대통령 비하 용어*]이 사회적으로 논란을 일으킬 수 있나요?</p><h3>검색 발췌의 제목</h3><p class="query-text">다양한 [*전임 대통령 비하 용어*]에 대해 알아보자.araboza
 다양한 [*전임 대통령 비하 용어*]에 대해 알아보자.araboza</p></article>
