@@ -36,9 +36,9 @@
     "source": "https://www.instagram.com/p/DeHaUccFH6S/"
   },
   "hardware-check.png": {
-    "alt": "이 PC의 GPU 모델명과 익명 데이터 요청 검증 결과를 읽은 실제 터미널 출력",
+    "alt": "R9700에서 Qwen3-1.7B Q8_0을 llama-bench로 3회 측정한 결과. 입력 처리 5272.90토큰/초, 생성 208.38토큰/초. 아래는 HTTPS 접근 검사 결과.",
     "credit": "연구용 PC · 로컬 출력",
-    "sourceName": "lspci · reboot-result.json"
+    "sourceName": "llama-bench · Vulkan · 입력 128토큰과 생성 32토큰 측정 결과 발췌 · reboot-result.json"
   },
   "gtx-1660-super.png": {
     "alt": "냉각팬 두 개가 달린 MSI GeForce GTX 1660 SUPER 제품의 정면",

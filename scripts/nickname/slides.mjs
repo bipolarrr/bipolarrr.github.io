@@ -471,5 +471,10 @@ export const slides = [
     "layout": "split",
     "photo": "personal-gpu.jpg",
     "photo2": "hardware-check.png"
+  },
+  {
+    "id": "qa",
+    "title": "Q&A",
+    "layout": "title-slide"
   }
 ];

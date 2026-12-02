@@ -155,3 +155,7 @@ dialog button,.commands a,.keyboard-tools button{background:transparent;padding:
 
 .result .answer-match{color:#87e89a}
 .result .answer-mismatch{color:#ff9696}
+
+#qa .heading{left:0;width:100%;text-align:center}
+#qa .title{font-size:18cqw;line-height:1}
+#qa .page-number{display:none}
