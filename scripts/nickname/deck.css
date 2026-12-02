@@ -120,3 +120,11 @@ dialog button,.commands a,.keyboard-tools button{background:transparent;padding:
   #explanation .result table{font-size:2.75vw;line-height:1.2}
   #explanation .result :is(th,td){padding:.15em .35em}
 }
+
+:is(#abstain,#neutral-decisions) .exhibit{top:26%;height:62%}
+:is(#abstain,#neutral-decisions) .result table{font-size:1.75cqw}
+:is(#abstain,#neutral-decisions) .result :is(th,td){padding:.22em .6em}
+@media(max-width:650px) and (orientation:portrait){
+  :is(#abstain,#neutral-decisions) .exhibit{height:auto}
+  :is(#abstain,#neutral-decisions) .result table{font-size:3.45vw}
+}
