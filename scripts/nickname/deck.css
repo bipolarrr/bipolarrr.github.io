@@ -6,12 +6,13 @@ a,button{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,a
 #slides{min-height:100svh;display:grid;justify-items:center;align-content:center}
 .tile{position:relative;container-type:inline-size;width:min(100%,177.77778svh);aspect-ratio:16/9;margin:0;background:var(--paper);overflow:hidden}
 .js .tile:not(.active){display:none}
-.heading{position:absolute;top:5.45%;left:4.5%;width:88.5%}
+.heading{position:absolute;top:3.7%;left:4.5%;width:88.5%}
 .title{font-size:4.2cqw;line-height:1.11;letter-spacing:-.06em;font-weight:750;margin:0;text-wrap:balance}
 .line{margin:.63em 0 0;font-size:1.96cqw;letter-spacing:-.038em;line-height:1.45}
+.case-input{display:flex;column-gap:2cqw;row-gap:.3em;flex-wrap:wrap;margin:.64cqw 0 0;line-height:1.3}.case-input div{display:flex;align-items:baseline;gap:.52em}.case-input dt{color:var(--dim);font-size:1.18cqw}.case-input dd{margin:0;font:600 1.63cqw/1.3 var(--mono);color:#004f73;letter-spacing:-.035em}.cover .case-input{margin-top:1.65cqw}.cover .case-input dd{font-size:2.05cqw}.query-text{white-space:pre-wrap;overflow-wrap:anywhere}
 .page-number{position:absolute;top:6.8%;right:4.5%;border:0;padding:.25em 0;background:transparent;color:var(--dim);font:500 1.15cqw var(--mono);font-variant-numeric:tabular-nums}
-.tile:not(:has(.prompt)){--exhibit-height:63.5%;--cover-height:88.5%;--footer-top:90%}
-.exhibit{position:absolute;left:4.5%;right:4.5%;top:25%;height:var(--exhibit-height,51.5%);display:grid;min-height:0}
+.tile:not(:has(.prompt)){--exhibit-height:58%;--cover-height:88.5%;--footer-top:90%}
+.exhibit{position:absolute;left:4.5%;right:4.5%;top:30.5%;height:var(--exhibit-height,46%);display:grid;min-height:0}
 .plate,.result{min-width:0;min-height:0}
 .plate{margin:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#e2e5df}
 .plate img{display:block;max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}
@@ -44,6 +45,7 @@ a,button{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,a
 .terminal .result td:first-child,.terminal .result th:first-child{padding-left:0}
 .terminal .result blockquote{font-size:2.34cqw}
 #scope th:first-child{width:24%}
+#scope .result{gap:.65cqw}#scope .result pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;color:var(--chalk);font:400 1.27cqw/1.35 var(--mono)}#scope .result pre code{font:inherit}
 #browser .result{gap:.62cqw}#browser .result td,#browser .result th{padding:.56cqw}
 .tile footer{position:absolute;top:var(--footer-top,77.75%);left:4.5%;right:4.5%}
 .record{font-size:1.16cqw;color:var(--dim);margin:0;line-height:1.35}
@@ -75,6 +77,8 @@ dialog button,.commands a,.keyboard-tools button{background:transparent;padding:
   .plate figcaption,.cover .plate figcaption{font-size:2.55vw;left:1.8vw;right:auto;bottom:.7vw;writing-mode:horizontal-tb}
   .result,.terminal .result{padding:4vw 4.6vw;gap:2.4vw;font-size:4.1vw}.result table,.terminal .result table{font-size:4.1vw}.result blockquote,.terminal .result blockquote{font-size:4.55vw}.result>p:has(strong):not(:only-child){font-size:3.7vw}.result td,.result th,.terminal .result td,.terminal .result th,#browser .result td,#browser .result th{padding:1.8vw 1.1vw}.terminal .result blockquote{border-width:3px}
   .tile footer,.cover footer{position:static;margin-top:2.5vw}.record{font-size:2.95vw}.prompt{display:block;margin-top:4vw;padding-top:3vw}.prompt span{font-size:2.95vw}.prompt q{display:block;margin-top:1vw;font-size:4.2vw}
+  .case-input,.cover .case-input{gap:1vw 3vw;margin-top:2.6vw}.case-input div{max-width:100%}.case-input dt{font-size:3vw;white-space:nowrap}.case-input dd,.cover .case-input dd{font-size:3.75vw}
+  #scope .result{gap:2.2vw}#scope .result pre{font-size:3.5vw}
   .page-number,.cover .page-number{top:3.4vw;right:5vw;color:var(--dim);font-size:2.95vw}
 }
 @page{size:320mm 180mm;margin:0}

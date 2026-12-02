@@ -57,6 +57,8 @@ for (const page of ["index.html", "hip-hop.html", "nickname/index.html"]) {
 for (const page of ["hip-hop.html", "nickname/index.html"]) assert(home.includes('href="' + page + '"'));
 for (const { id } of scenes) assert(home.includes(JSON.stringify(id)), "Legacy root link missing: " + id);
 assert.equal(new Set(nicknameSlides.map(s => s.id)).size, nicknameSlides.length);
+assert.equal((deck.match(/class="case-input"/g) || []).length, nicknameSlides.length);
+assert(!deck.includes("[닉네임 생략]"), "Expected original experiment inputs");
 const experimentSlides = nicknameSlides.filter(s => s.prompts?.length);
 assert.equal((deck.match(/class="prompt"/g) || []).length, experimentSlides.length);
 const notesWithPrompts = [...deck.matchAll(/<article id="note-([^"]+)" hidden>([\s\S]*?)<\/article>/g)]

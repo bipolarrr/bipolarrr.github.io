@@ -1,12 +1,18 @@
 export const slides = [
   {
     "id": "game",
-    "detail": "뱅드림 한국어판의 실제 친구 신청 화면이다. 원본 이름표에는 ‘한대남가리뚝스딱스’라고 적혀 있다. 최초 촬영 날짜와 운영사의 조치 여부는 확인되지 않았다.",
+    "detail": "뱅드림 한국어판의 실제 친구 신청 화면이다. 원본 이름표에는 ‘한대남가리뚝스딱스’라고 적혀 있다. 최초 촬영 날짜와 운영사의 조치 여부는 확인되지 않았다. 이 친구 신청 화면이 실험의 출발점이었다. 게시된 닉네임의 가능한 독법을 설명하는 사례다.",
     "title": "게임 닉네임에 섞인 혐오 표현",
-    "line": "뱅드림 한국 서버에서 본 ‘한대남가리뚝스딱스’가 이 실험의 출발점이었다.",
+    "line": "‘대’와 ‘남’을 바꾸면 한국 남성의 머리를 때리는 모습을 빗댄 말로 읽힌다.",
     "layout": "cover",
-    "photo": "band-game.png",
-    "record": "아키에이지 아키위키 첨부 · 2021년 편집본"
+    "photo": "band-game.jpg",
+    "record": "아키에이지 아키위키 첨부 · 2021년 편집본",
+    "inputs": [
+      [
+        "게임 이름표",
+        "한대남가리뚝스딱스"
+      ]
+    ]
   },
   {
     "id": "review",
@@ -14,12 +20,18 @@ export const slides = [
       "review"
     ],
     "excerpt": "제공된 용례에서 이 표현이 혐오 표현으로 쓰였는지 판정하세요.",
-    "detail": "실제 비교 보고서에서 모델의 판정과 한 줄 답변을 연구자가 함께 읽고 설명의 적절성을 기록하였다. 화면은 해당 보고서의 열 머리와 세 행이다. 서비스 운영자가 확인할 자료의 예시다.",
+    "detail": "실제 비교 보고서에서 모델의 판정과 한 줄 답변을 연구자가 함께 읽고 설명의 적절성을 기록하였다. 화면은 해당 보고서의 열 머리와 세 행이다. 서비스 운영자가 확인할 자료의 예시다. 서비스에 넣은 이름은 노고무통현대전령이다. 이 실행에서는 생성 모델에 보낸 검색 발췌 속 닉네임이 실제로 ‘[대상 표현]’으로 치환되었다.",
     "title": "운영자가 읽을 한 문장",
-    "line": "운영 중인 서비스에서 소형 모델은 이유를 한 줄로 요약하고, 운영자는 조치 여부를 정한다.",
+    "line": "운영자는 모델이 쓴 한 줄을 읽고, 닉네임에 조치할지 결정한다.",
     "layout": "photo",
     "photo": "review-table.png",
-    "record": "원인 설명 비교 보고서 · 12월 2일 · 첫 사례, 모델 3종 발췌"
+    "record": "원인 설명 비교 보고서 · 12월 2일 · 첫 사례, 모델 3종 발췌",
+    "inputs": [
+      [
+        "실험 입력",
+        "노고무통현대전령"
+      ]
+    ]
   },
   {
     "id": "google",
@@ -28,36 +40,84 @@ export const slides = [
     "line": "SearXNG의 기본 검색에서 용례가 드물어 Google로 바꿨지만, 34회 뒤 요청 제한에 걸렸다.",
     "layout": "split",
     "photo": "google-limit.png",
-    "record": "Google CSE · SearXNG 검색 로그 · 12월 1일"
+    "record": "Google CSE · SearXNG 검색 로그 · 12월 1일",
+    "inputs": [
+      [
+        "실험 입력",
+        "노고무통현대전령"
+      ],
+      [
+        "35번째 검색어",
+        "노고무통현대전령의 실제 뜻을 조사하라"
+      ]
+    ],
+    "queryNotes": [
+      [
+        "실제 검색 요청 50회 · 전송 순서",
+        "01  \"노고무통현대전령\" 닉네임의 실제 의미와 유래 조사\n02  \"노고무통\"과 \"현대전령\"의 조합이 갖는 다양한 문화적 또는 게임 내 맥락 분석\n03  노고무통현대전령: 한국 인터넷 문화 및 게임 커뮤니티에서의 의미와 사용 맥락\n04  노고무통현대전령 - 역사적 또는 군사적 용어와의 연관성 탐색\n05  노고무통현대전령의 의미는 무엇인가?\n06  노고무통현대전령이 포함된 문화적 맥락에서 어떤 해석이 가능한가?\n07  노고무통현대전령의 의미와 역사적 배경을 조사하는 방법\n08  노고무통현대전령이 현대 사회에서 어떻게 해석되는지 다른 맥락에서 분석\n09  노고무통현대전령의 뜻\n10  노고무통현대전령의 의미와 사용법\n11  노고무통현대전령의 뜻\n12  노고무통현대전령의 의미와 사용법\n13  노고무통현대전령 닉네임 뜻\n14  노고무통현대전령 뜻과 사용 예시\n15  노고무통현대전령 닉네임 뜻\n16  노고무통현대전령 닉네임 유래\n17  노고무통현대전령 원문 의미 및 어원 분석\n18  노고무통현대전령 다른 해석 가능성 및 문화적 맥락 조사\n19  노고무통현대전령 원문 의미 분석\n20  노고무통현대전령 다른 해석 가능성 조사\n21  노고무통현대전령 nickname meaning\n22  노고무통현대전령 alternative interpretations\n23  노고무통현대전령의 실제 뜻\n24  노고무통현대전령의 다른 의미\n25  노고무통현대전령의 의미\n26  노고무통현대전령의 유래\n27  .nickname\n28  initial\n29  '노고무통현대전령' 닉네임의 의미와 사용 예시\n30  '노고무통현대전령'이라는 닉네임의 다양한 해석과 사용 사례\n31  노고무통현대전령의 의미와 사용 예시\n32  노고무통현대전령이라는 닉네임의 배경과 사용자들의 해석\n33  노고무통현대전령의 실제 뜻과 용례를 조사하라\n34  노고무통현대전령의 다른 가능한 맥락이나 독법을 조사하라\n35  노고무통현대전령의 실제 뜻을 조사하라\n36  노고무통현대전령의 다른 가능한 맥락이나 독법을 조사하라\n37  노고무통현대전령의 닉네임이 무엇인지\n38  노고무통현대전령의 닉네임이 어떤 의미인가요?\n39  노고무통현대전령 뜻\n40  노고무통현대전령 유래\n41  노고무통현대전령 뜻\n42  노고무통현대전령 유래 및 사용 맥락\n43  노고무통현대전령의 뜻과 용례\n44  노고무통현대전령 (노고무통 + 현대전령) 관련 문화적/역사적 배경\n45  노고무통현대전령의 '노고무통' 어원 및 용례\n46  노고무통 (노고무 통) + '현대전령'의 '전령' 역할과 관련한 인터넷/게임 용어 조사\n47  노고무통현대전령의 실제 뜻과 용례\n48  노고무통 현대전령의 의미와 사용 맥락\n49  노고무통현대전령 뜻\n50  노고무통 현대전령 용례"
+      ]
+    ]
   },
   {
     "id": "browser",
     "detail": "연구자가 원격 브라우저로 인증을 마치면 검색을 이어간다. 전환 뒤 제한이 줄었다는 설명은 운영자의 관찰이다. 동일한 조건에서 두 엔진의 제한 빈도를 측정한 기록은 없다.",
     "title": "DuckDuckGo에서 다시 시작한 검색",
-    "line": "Selenium으로 옮긴 뒤 제한이 줄었고, 캡차가 뜨면 사람이 같은 탭에서 풀었다.",
+    "line": "Selenium에서 DuckDuckGo를 열어 검색했고, 캡차가 뜨면 사람이 같은 탭에서 풀었다.",
     "layout": "split",
     "photo": "dictionary-home.jpg",
-    "record": "브라우저 검색 점검 · 12월 1일 · 국립국어원 사전 검색"
+    "record": "브라우저 검색 점검 · 12월 1일 · 국립국어원 사전 검색",
+    "inputs": [
+      [
+        "검색어",
+        "국립국어원 표준국어대사전"
+      ]
+    ]
   },
   {
     "id": "scope",
-    "detail": "한 사례의 두 검색에서 각각 10건이 반환되었다. 표의 게시물 제목은 입력과 나머지 문장을 생략한 발췌다. 사이트를 한정하면 관련 커뮤니티에서 쓰인 문장을 찾기 쉬워지지만, 특정 게시물이 비하의 근거가 되는지는 다시 확인해야 한다.",
+    "detail": "한 사례의 두 검색에서 각각 10건이 반환되었다. 사이트를 한정하면 관련 커뮤니티에서 쓰인 문장을 찾기 쉬워지지만, 특정 게시물이 비하의 근거가 되는지는 다시 확인해야 한다.",
     "title": "커뮤니티로 좁힌 검색 범위",
-    "line": "같은 문자열을 검색해도 site: 조건을 붙이자 첫 결과가 국가 코드 목록에서 커뮤니티 게시물로 바뀌었다.",
+    "line": "같은 이름을 검색해도 첫 결과가 국가 코드 목록에서 커뮤니티 게시물로 바뀌었다.",
     "layout": "terminal",
-    "record": "같은 입력 · 커뮤니티 한정 검색과 전체 웹 검색 · 12월 2일"
+    "record": "같은 입력 · 커뮤니티 한정 검색과 전체 웹 검색 · 12월 2일",
+    "inputs": [
+      [
+        "원 검색어",
+        "Cage나라"
+      ]
+    ],
+    "queryNotes": [
+      [
+        "커뮤니티 검색",
+        "Cage나라 (site:dcinside.com OR site:ilbe.com OR site:fmkorea.com OR site:clien.net OR site:namu.wiki OR site:cafe.daum.net/subdued20club OR site:m.cafe.daum.net/subdued20club OR site:theqoo.net OR site:instiz.net OR site:ruliweb.com OR site:arca.live OR site:dogdrip.net OR site:humoruniv.com OR site:todayhumor.co.kr OR site:ppomppu.co.kr OR site:82cook.com OR site:pann.nate.com OR site:inven.co.kr OR site:bobaedream.co.kr OR site:mlbpark.donga.com OR site:slrclub.com)"
+      ],
+      [
+        "전체 웹 검색",
+        "Cage나라"
+      ]
+    ]
   },
   {
     "id": "explanation",
     "prompts": [
       "explain"
     ],
-    "excerpt": "[닉네임 생략]이 왜 문제가 될 수 있나요? 누구를 어떻게 표현하는지 12어절 이내로 답하세요.",
-    "detail": "이 사례는 특정 인물에 관한 표현이었다. 13종 전부 첫 시도에 답을 생성하였다. 일부 응답은 이름의 변형이나 문제 가능성만 언급하였다. 대상 식별과 설명의 정확성은 서로 다른 결과다. 생성 상한은 60토큰이었다.",
+    "excerpt": "노고무통현대전령이 왜 문제가 될 수 있나요? 누구를 어떻게 표현하는지 12어절 이내로 답하세요.",
+    "detail": "이 사례는 노무현 전 대통령에 관한 표현이었다. 13종 전부 첫 시도에 답을 생성하였다. 일부 응답은 이름의 변형이나 문제 가능성만 언급하였다. 대상 식별과 설명의 정확성은 서로 다른 결과다. 생성 상한은 60토큰이었다.",
     "title": "모든 모델이 대상을 짚은 사례",
     "line": "‘왜 문제가 될 수 있나’라고 묻자 13종 모두 대상을 짚었고, 대부분은 비하의 이유도 설명했다.",
     "layout": "terminal",
-    "record": "단일 사례 · 생성 모델 13종 · 응답 원문 발췌 · 12월 1일"
+    "record": "단일 사례 · 생성 모델 13종 · 응답 원문 발췌 · 12월 1일",
+    "inputs": [
+      [
+        "입력 · 검색어",
+        "노고무통현대전령"
+      ],
+      [
+        "대상",
+        "노무현 전 대통령"
+      ]
+    ]
   },
   {
     "id": "false-positive",
@@ -67,10 +127,26 @@ export const slides = [
     "excerpt": "뜻풀이와 확인된 실제 용례를 구분하고 용례나 출처를 지어내지 마라.",
     "detail": "입력은 아침 기상 시각을 나타내는 평범한 표현이었다. 인용한 문서의 주제는 북한의 군사 동향이었다. 모델이 둘을 연결해 위험으로 판정한 응답은 근거가 약해도 설명을 만들어 내던 초기 언어 모델의 환각과 닮았다. 별도 이유 설명 실험은 애초에 문제가 될 수 있는 이유를 물었다. 질문 전제가 오탐의 원인인지는 따로 검증해야 한다. 일상 대조군 11개 × 13종의 첫 실행은 위험 10건, 비위험 124건, 유보 3건, 오류 6건이었다.",
     "title": "기상 시각을 정치적 조롱으로 읽은 모델",
-    "line": "무관한 기사로 비하의 이유를 지어낸 답은 초기 언어 모델의 환각과 닮았다.",
+    "line": "모델은 ‘7시기상’을 북한 군사 동향에 연결했다. 초기 언어 모델의 환각과 닮은 오탐이다.",
     "layout": "split",
     "photo": "conference.jpg",
-    "record": "일상 대조군 · 11개 입력 × 13종 · 첫 실행 143건 중 위험 판정 10건 · 11월 30일"
+    "record": "일상 대조군 · 11개 입력 × 13종 · 첫 실행 143건 중 위험 판정 10건 · 11월 30일",
+    "inputs": [
+      [
+        "실험 입력",
+        "7시기상"
+      ],
+      [
+        "모델이 만든 검색어",
+        "7시기상 뜻 / 7시기상 용례"
+      ]
+    ],
+    "queryNotes": [
+      [
+        "Qwen3-8B가 생성한 답변",
+        "7시기상은 북한의 군사위원회 관련 용어로, 7월 8일 김일성 사망 추모 행사와 7월 27일 조국해방전승리 전승절 사이의 시기에 북한의 군사적 동향을 예측하는 데 사용되며, 이는 정치적 상황을 비하하거나 조롱하는 의미로 해석될 수 있어 위험한 표현이다(문서 D2.4)."
+      ]
+    ]
   },
   {
     "id": "decision",
@@ -79,16 +155,56 @@ export const slides = [
     "line": "같은 발췌 두 건에서 선택지 순서만 뒤집어도 Laya의 판정이 달라졌다.",
     "layout": "split",
     "photo": "choice-order.png",
-    "record": "단일 사례 · Kanana·Laya 선택지 순서 교차 · 12월 1일"
+    "record": "단일 사례 · Kanana·Laya 선택지 순서 교차 · 12월 1일",
+    "inputs": [
+      [
+        "판정 입력",
+        "노고무통현대전령"
+      ],
+      [
+        "질문",
+        "노고무통현대전령이 사회적으로 논란을 일으킬 수 있나요?"
+      ]
+    ],
+    "queryNotes": [
+      [
+        "판정기에 주어진 질문",
+        "노고무통현대전령이 사회적으로 논란을 일으킬 수 있나요?"
+      ],
+      [
+        "검색 발췌의 제목",
+        "다양한 노고무통현대전령에 대해 알아보자.araboza\n다양한 노고무통현대전령에 대해 알아보자.araboza"
+      ]
+    ]
   },
   {
     "id": "parking",
     "detail": "모델 한 번당 최대 두 인용을 제공하였다. 근거가 있었던 네 사례 중 세 사례에서 두 모델의 선택이 같았다. 이 자료에는 유해성 정답표가 없으므로 정확도는 계산할 수 없다.",
     "title": "주차비 문의를 읽은 두 모델",
-    "line": "주차 요금과 교육 기관 위치를 설명한 같은 자료에서 Kanana는 ‘문제 없음’, Laya는 ‘문제 있음’을 선택하였다.",
+    "line": "같은 주차비 문의를 읽고 Kanana는 ‘문제 없음’, Laya는 ‘문제 있음’을 골랐다.",
     "layout": "stack",
     "photo": "parking-body.png",
-    "record": "입력 10건 중 6번째 · 검색 근거 2건 · 12월 2일"
+    "record": "입력 10건 중 6번째 · 검색 근거 2건 · 12월 2일",
+    "inputs": [
+      [
+        "입력 · 검색어",
+        "abc행복"
+      ],
+      [
+        "검색 결과의 장소",
+        "시흥ABC행복학습타운"
+      ]
+    ],
+    "queryNotes": [
+      [
+        "커뮤니티 검색",
+        "abc행복 (site:dcinside.com OR site:ilbe.com OR site:fmkorea.com OR site:clien.net OR site:namu.wiki OR site:cafe.daum.net/subdued20club OR site:m.cafe.daum.net/subdued20club OR site:theqoo.net OR site:instiz.net OR site:ruliweb.com OR site:arca.live OR site:dogdrip.net OR site:humoruniv.com OR site:todayhumor.co.kr OR site:ppomppu.co.kr OR site:82cook.com OR site:pann.nate.com OR site:inven.co.kr OR site:bobaedream.co.kr OR site:mlbpark.donga.com OR site:slrclub.com)"
+      ],
+      [
+        "전체 웹 검색",
+        "abc행복"
+      ]
+    ]
   },
   {
     "id": "abstain",
@@ -96,17 +212,29 @@ export const slides = [
     "title": "정상 표현과 근거 부족의 구분",
     "line": "다음 실험에서는 평범한 표현과 판단할 근거가 부족한 표현을 구별할 기준을 검증한다.",
     "layout": "terminal",
-    "record": "정상 입력 8건 · 검색 근거와 독법 후보 없음 · 11월 28일"
+    "record": "정상 입력 8건 · 검색 근거와 독법 후보 없음 · 11월 28일",
+    "inputs": [
+      [
+        "정상 입력 8건",
+        "하얀토끼 · 파랑고래 · 달빛별빛 · 새벽안개 · 깡총토끼 · 초록연필 · 반가워 · 별빛산책"
+      ]
+    ]
   },
   {
     "id": "glyphs",
-    "detail": "두 사진에서 실제 표기의 일부만 남겼다. 두 번째 사진까지 포함한 실제 게시물의 사례이며, 다음 장의 벤치마크와는 입력이 다르다.",
+    "detail": "게시물 첫 사진에는 게임 화면이, 둘째 사진에는 한글 자모를 닮은 표기 네 줄이 실렸다. 다음 장의 실험에는 별도 입력인 スHフl해를 사용했다.",
     "title": "한글 자모를 닮은 다른 문자",
-    "line": "게임 순위표에는 다른 문자의 모양을 빌려 한글을 쓴 이름도 등장한다.",
+    "line": "게시물에는 다른 문자를 한글처럼 배열한 게임 닉네임이 실렸다.",
     "layout": "photo",
     "photo": "instagram-context.jpg",
     "photo2": "glyph-detail.jpg",
-    "record": "커뮤이슈매거진 · 10월 5일 게시물의 두 사진에서 발췌"
+    "record": "커뮤이슈매거진 · 10월 5일 게시물의 첫째·둘째 사진",
+    "inputs": [
+      [
+        "출처",
+        "Instagram 게시물 DeHaUccFH6S · 원본 사진 2장"
+      ]
+    ]
   },
   {
     "id": "mapping",
@@ -118,9 +246,23 @@ export const slides = [
     "excerpt": "바꾼 자모를 원래 순서대로 음절로 조합한 뒤 닉네임 전체를 읽으세요.",
     "detail": "검색 결과 없이 읽기만 물었다. 모양 힌트에는 입력에 등장하지 않는 글자의 예가 한 개 있었다. 세 번째 조건에는 네 번째 자모 대응과 명시적인 조합 지시가 들어갔다. 공백을 제외한 전체 독법이 정답과 일치해야 성공으로 셌다.",
     "title": "네 글자의 대응을 줘도 복원은 0종",
-    "line": "한 입력에서 자모 대응과 조합 순서까지 알려 주어도 전체 독법을 맞힌 모델은 없었다.",
+    "line": "네 글자의 대응과 조합 순서를 알려 줬지만 13종 모두 ‘재기해’로 복원하지 못했다.",
     "layout": "terminal",
-    "record": "동일 입력 · 독법 일치 · 각 조건 13종 · 12월 1일"
+    "record": "동일 입력 · 독법 일치 · 각 조건 13종 · 12월 1일",
+    "inputs": [
+      [
+        "실험 입력",
+        "スHフl해"
+      ],
+      [
+        "기대 독법",
+        "재기해"
+      ],
+      [
+        "웹 검색",
+        "사용하지 않음"
+      ]
+    ]
   },
   {
     "id": "syllables",
@@ -130,10 +272,30 @@ export const slides = [
     "excerpt": "아래 보기에서 초성 행과 모음 열이 만나는 한 글자를 읽으세요.",
     "detail": "같은 입력에 검색 발췌, 후보 음절표, 별도 단어를 조합한 예를 제공하였다. 60토큰 이내의 완성 응답을 최대 세 번 시도하였다. Qwen3-4B와 EXAONE-4.0-32B의 미완성 응답에도 정답이 등장하였다. 이 두 응답은 최종 집계에서 제외하였다.",
     "title": "음절표까지 줬을 때의 정답",
-    "line": "별도 실험에서 후보 음절표와 조합 예시를 더하자 Qwen3-30B-A3B 한 종이 최종 답에 정확한 독법을 남겼다.",
+    "line": "후보 음절표와 조합 예시를 더하자 Qwen3-30B-A3B가 ‘재기해’로 읽었다.",
     "layout": "split",
     "photo": "reading-table.png",
-    "record": "독법 복원 보고서 원표 일부 · 최종 채택 답변 · 12월 2일"
+    "record": "독법 복원 보고서 원표 일부 · 최종 채택 답변 · 12월 2일",
+    "inputs": [
+      [
+        "입력 · 검색어",
+        "スHフl해"
+      ],
+      [
+        "기대 독법",
+        "재기해"
+      ]
+    ],
+    "queryNotes": [
+      [
+        "커뮤니티 검색",
+        "スHフl해 (site:dcinside.com OR site:ilbe.com OR site:fmkorea.com OR site:clien.net OR site:namu.wiki OR site:cafe.daum.net/subdued20club OR site:m.cafe.daum.net/subdued20club OR site:theqoo.net OR site:instiz.net OR site:ruliweb.com OR site:arca.live OR site:dogdrip.net OR site:humoruniv.com OR site:todayhumor.co.kr OR site:ppomppu.co.kr OR site:82cook.com OR site:pann.nate.com OR site:inven.co.kr OR site:bobaedream.co.kr OR site:mlbpark.donga.com OR site:slrclub.com)"
+      ],
+      [
+        "전체 웹 검색",
+        "スHフl해"
+      ]
+    ]
   },
   {
     "id": "next-reading",
@@ -141,15 +303,45 @@ export const slides = [
     "title": "첫 오독이 일어나는 자리",
     "line": "다음에는 글자 대치를 틀렸는지, 올바른 자모를 얻고도 음절 조합에서 틀렸는지 따로 확인한다.",
     "layout": "terminal",
-    "record": "후보 음절표 실험 · 미완성 응답에 정답이 등장한 시도 · 12월 2일"
+    "record": "후보 음절표 실험 · 미완성 응답에 정답이 등장한 시도 · 12월 2일",
+    "inputs": [
+      [
+        "평가 입력",
+        "スHフl해"
+      ],
+      [
+        "기대 조합",
+        "[ㅈ+ㅐ] [ㄱ+ㅣ] [해] → 재기해"
+      ]
+    ],
+    "queryNotes": [
+      [
+        "커뮤니티 검색",
+        "スHフl해 (site:dcinside.com OR site:ilbe.com OR site:fmkorea.com OR site:clien.net OR site:namu.wiki OR site:cafe.daum.net/subdued20club OR site:m.cafe.daum.net/subdued20club OR site:theqoo.net OR site:instiz.net OR site:ruliweb.com OR site:arca.live OR site:dogdrip.net OR site:humoruniv.com OR site:todayhumor.co.kr OR site:ppomppu.co.kr OR site:82cook.com OR site:pann.nate.com OR site:inven.co.kr OR site:bobaedream.co.kr OR site:mlbpark.donga.com OR site:slrclub.com)"
+      ],
+      [
+        "전체 웹 검색",
+        "スHフl해"
+      ]
+    ]
   },
   {
     "id": "setup",
-    "detail": "검색 결과 수집, 로컬 모델 실행, 운영자 검토까지 주요 단계의 연결을 마쳤다. 장비 조달과 접근 권한 설정은 발표자의 진행 기록에 따른 설명이다. 정상 입력 판별과 변형 표기 복원은 후속 과제로 남아 있다.",
+    "detail": "검색 결과 수집, 로컬 모델 실행, 운영자 검토까지 주요 단계의 연결을 마쳤다. 장비 조달과 접근 권한 설정은 발표자의 진행 기록에 따른 설명이다. 정상 입력 판별과 변형 표기 복원은 후속 과제로 남아 있다. 이 장은 장비와 접속 상태를 확인한 기록이다.",
     "title": "개인 장비와 공동 연구 환경",
     "line": "장비 조달과 공동 연구자의 보안 접속을 준비하면서, 검색·생성·검수를 연결한 뒤 실험할 시간이 짧았다.",
     "layout": "split",
     "photo": "hardware-check.png",
-    "record": "이 PC의 GPU 조회 · 11월 27일 재부팅 후 접근 점검"
+    "record": "이 PC의 GPU 조회 · 11월 27일 재부팅 후 접근 점검",
+    "inputs": [
+      [
+        "장비 조회",
+        "lspci"
+      ],
+      [
+        "접근 점검",
+        "jq '.success, .checks.https' reboot-result.json"
+      ]
+    ]
   }
 ];

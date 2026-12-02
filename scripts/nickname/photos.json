@@ -1,5 +1,5 @@
 {
-  "band-game.png": {
+  "band-game.jpg": {
     "alt": "드럼을 연주하는 캐릭터 아래 이름표에 한대남가리뚝스딱스가 적힌 친구 신청 화면",
     "credit": "아키에이지 아키위키 첨부 · Internet Archive 보존",
     "caption": "뱅드림 한국어판 · 친구 신청 화면",
@@ -42,15 +42,15 @@
     "source": "https://kdict.korean.go.kr/standard/main/main.do"
   },
   "instagram-context.jpg": {
-    "alt": "실제 순위표의 두 줄에서 다른 문자를 한글처럼 배열한 부분. 이름은 가림.",
-    "credit": "커뮤이슈매거진 · 게시물 1번 사진 일부",
-    "caption": "첫 번째 게시 사진 · 가림 처리",
+    "alt": "첫 게시 사진의 게임 닉네임 두 줄과 원 게시물 설명",
+    "credit": "커뮤이슈매거진 · 게시물 1번 사진",
+    "caption": "게시 사진 1 · 게임 화면",
     "source": "https://www.instagram.com/p/DeHaUccFH6S/"
   },
   "glyph-detail.jpg": {
-    "alt": "같은 게시물 두 번째 사진의 변형 문자 일부",
-    "credit": "커뮤이슈매거진 · 게시물 2번 사진 일부",
-    "caption": "두 번째 게시 사진 · 일부 확대",
+    "alt": "둘째 게시 사진에 있는 변형 표기 네 줄 전체",
+    "credit": "커뮤이슈매거진 · 게시물 2번 사진",
+    "caption": "게시 사진 2 · 변형 표기 네 줄",
     "source": "https://www.instagram.com/p/DeHaUccFH6S/"
   },
   "hardware-check.png": {

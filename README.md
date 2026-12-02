@@ -1,6 +1,6 @@
 # 발표 자료
 
-[발표 목록](index.html)에서 [닉네임 검토를 돕는 언어 모델](nickname/index.html)과 [힙합과 미국 사회](hip-hop.html)를 연다. 닉네임 발표는 방향키·클릭으로 이동한다. 생성 모델 13종의 응답을 다룬 장에는 해당 실험의 프롬프트를 발췌했다. P를 누르면 그 장의 노트와 출처를 볼 수 있다. 표와 응답 인용은 `scripts/nickname/results.md`에서 빌드 시 Marked로 렌더링한다. 발표 문안과 제작 원본은 `scripts/nickname/`에 있다.
+[발표 목록](index.html)에서 [닉네임 검토를 돕는 언어 모델](nickname/index.html)과 [힙합과 미국 사회](hip-hop.html)를 연다. 닉네임 발표는 방향키·클릭으로 이동한다. 각 장에 해당 사례의 입력 닉네임, 검색어 또는 점검 명령을 원문으로 표시한다. 생성 모델 13종의 응답을 다룬 장에는 해당 실험의 프롬프트를 발췌했다. P를 누르면 그 장의 노트와 출처를 볼 수 있다. 표와 응답 인용은 `scripts/nickname/results.md`에서 빌드 시 Marked로 렌더링한다. 발표 문안과 제작 원본은 `scripts/nickname/`에 있다.
 
 ## Hip-Hop: From the Streets to the Mainstream
 

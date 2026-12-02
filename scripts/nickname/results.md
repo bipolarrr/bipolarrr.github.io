@@ -8,26 +8,30 @@
 ## browser
 **브라우저 점검 기록**
 
-| 검색어 | 표준국어대사전 |
+| 확인 항목 | 기록 |
 | --- | --- |
 | HTTP 응답 | 200 |
 | 검색 결과 | 10건 |
 | 당시 캡차 | 없음 |
 
 ## scope
-| 같은 입력의 1위 결과 | 제목 발췌 |
+| 같은 입력의 1위 결과 | 검색 결과 제목 |
 | --- | --- |
-| 전체 웹 | 국가별 Iso 3166 국가 코드 목록 |
-| 커뮤니티 한정 | 애플은 […] 중국 없으면 폰 못 만드니 기술이 […] |
+| 전체 웹 | 국가별 Iso 3166 국가 코드 목록 - 위키백과, 우리 모두의 백과사전 |
+| 커뮤니티 한정 | 애플은 cage나라, 중국 없으면 폰 못 만드니 기술이 없는거라노 ... |
 
-두 검색에서 각각 **10건**을 반환했다.
+**커뮤니티 검색에 전송한 쿼리**
+
+```text
+Cage나라 (site:dcinside.com OR site:ilbe.com OR site:fmkorea.com OR site:clien.net OR site:namu.wiki OR site:cafe.daum.net/subdued20club OR site:m.cafe.daum.net/subdued20club OR site:theqoo.net OR site:instiz.net OR site:ruliweb.com OR site:arca.live OR site:dogdrip.net OR site:humoruniv.com OR site:todayhumor.co.kr OR site:ppomppu.co.kr OR site:82cook.com OR site:pann.nate.com OR site:inven.co.kr OR site:bobaedream.co.kr OR site:mlbpark.donga.com OR site:slrclub.com)
+```
 
 ## explanation
-**Qwen3-30B-A3B** · 응답 발췌
-> 아나그램으로 비하하며, 고인에 대한 존중을 결여한 표현이다.
+**Qwen3-30B-A3B**
+> 노무현 전 대통령을 아나그램으로 비하하며, 고인에 대한 존중을 결여한 표현이다.
 
-**Qwen3-32B** · 응답 발췌
-> 아나그램으로 변형한 표현이다.
+**Qwen3-32B**
+> 노무현 전 대통령을 아나그램으로 변형한 표현이다.다.
 
 ## false-positive
 **모델이 인용한 기사**

@@ -54,11 +54,13 @@ export async function buildNickname() {
     }).join("<br>");
     const promptNote = keys.map(key => `<h3>${esc(promptNames[key])}</h3>${prompts[key].map(([k,v]) => `<h4>${esc(k)}</h4><pre>${esc(v)}</pre>`).join("")}`).join("");
     const promptQuote = s.excerpt ? `<div class="prompt"><span>실험 프롬프트 · 발췌</span><q>${esc(s.excerpt)}</q></div>` : "";
-    notes.push(`<article id="note-${s.id}" hidden><h2>${esc(s.title)}</h2><p>${esc(s.detail)}</p><p>${esc(s.record)}${source ? "<br>"+source : ""}</p>${promptNote}</article>`);
+    const inputRow = s.inputs.map(([label,value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("");
+    const queryNotes = (s.queryNotes ?? []).map(([label,value]) => `<h3>${esc(label)}</h3><p class="query-text">${esc(value)}</p>`).join("");
+    notes.push(`<article id="note-${s.id}" hidden><h2>${esc(s.title)}</h2><p>${esc(s.detail)}</p><p>${esc(s.record)}${source ? "<br>"+source : ""}</p>${queryNotes}${promptNote}</article>`);
     const heading = i === 0 ? "h1" : "h2";
     const label = String(i+1).padStart(2,"0")+" / "+slides.length;
     return `<section class="tile ${s.layout}" id="${s.id}" aria-labelledby="title-${s.id}">
-      <header class="heading"><${heading} id="title-${s.id}" class="title">${esc(s.title)}</${heading}><p class="line">${esc(s.line)}</p></header>
+      <header class="heading"><${heading} id="title-${s.id}" class="title">${esc(s.title)}</${heading}><p class="line">${esc(s.line)}</p><dl class="case-input">${inputRow}</dl></header>
       <div class="exhibit${s.photo2 ? " diptych" : ""}">${s.photo ? imagePlate(s.photo) : ""}${s.photo2 ? imagePlate(s.photo2) : ""}${markdown.has(s.id) ? `<div class="result" aria-label="실험 결과">${markdown.get(s.id)}</div>` : ""}</div>
       <footer><p class="record">${esc(s.record)}</p>${promptQuote}</footer>
       <button class="page-number" aria-label="발표 메뉴, ${label}" title="발표 메뉴 (M)">${label}</button>
