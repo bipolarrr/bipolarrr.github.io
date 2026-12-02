@@ -9,10 +9,28 @@ const data = async (path, mime) => `data:${mime};base64,${(await readFile(file(p
 
 const promptNames = { explain: "논란의 이유 설명", shape: "모양 힌트", three: "대응 3개", four: "대응 4개와 조합 지시", table: "후보 음절표와 조합 예시", review: "운영자용 이유 설명" };
 
+function colorDecisionOutputs(table) {
+  const index = table.header.findIndex(cell => cell.text === "기대되는 답변");
+  if (index < 0) return;
+  const binary = ["문제 있음", "문제 없음"];
+  for (const row of table.rows) {
+    const expected = row[index].text;
+    if (!binary.includes(expected)) continue;
+    for (const cell of row.slice(index + 1)) {
+      if (!binary.includes(cell.text)) continue;
+      const matches = cell.text === expected;
+      const label = matches ? "기대와 일치" : "기대와 불일치";
+      const html = `<span class="answer-${matches ? "match" : "mismatch"}">${esc(cell.text)}<span class="sr-only"> (${label})</span></span>`;
+      cell.tokens = [{ type: "html", text: html, raw: html }];
+    }
+  }
+}
+
 function renderResults(markdown) {
   const sections = new Map();
   let id;
   for (const token of marked.lexer(markdown, {gfm:true})) {
+    if (token.type === "table") colorDecisionOutputs(token);
     if (token.type === "heading" && token.depth === 2) {
       id = token.text;
       if (sections.has(id) || !slides.some(s => s.id === id)) throw Error("Unknown or duplicate result: " + id);

@@ -141,3 +141,6 @@ dialog button,.commands a,.keyboard-tools button{background:transparent;padding:
 @media(max-width:650px) and (orientation:portrait){
   .title-slide .title{font-size:9vw}
 }
+
+.result .answer-match{color:#87e89a}
+.result .answer-mismatch{color:#ff9696}
