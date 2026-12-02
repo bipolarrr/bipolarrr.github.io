@@ -47,12 +47,6 @@ export const slides = [
     "title": "SearXNG란?",
     "line": "SearXNG는 여러 검색엔진에 같은 질문을 보내고 결과를 한데 모아 주는 오픈소스 메타검색엔진이다.",
     "layout": "terminal",
-    "inputs": [
-      [
-        "검색어 예시",
-        "7시기상 뜻"
-      ]
-    ],
     "record": "SearXNG 공식 문서 · docs.searxng.org",
     "detail": "자체 서버에 설치할 수 있으며, 운영자가 검색에 사용할 엔진을 선택한다. 이 실험에서는 모델이 만든 검색어를 SearXNG에 전달하고, 돌아온 웹 문서에서 닉네임의 실제 쓰임을 찾았다."
   },
