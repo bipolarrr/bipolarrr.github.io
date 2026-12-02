@@ -75,12 +75,6 @@ export const slides = [
     "line": "운영자는 입력한 닉네임, 검색 근거, 모델이 반환한 판정 사유를 함께 읽고 조치 여부를 정한다.",
     "layout": "split",
     "record": "Qwen3-8B · 첫 번째 사례 · 모델 판정과 답변 원문",
-    "inputs": [
-      [
-        "서비스에 입력한 닉네임",
-        "[*전임 대통령 비하 용어*]"
-      ]
-    ],
     "jsonFile": "output.json",
     "queryNotes": [
       [
