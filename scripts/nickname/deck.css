@@ -121,12 +121,12 @@ dialog button,.commands a,.keyboard-tools button{background:transparent;padding:
   #explanation .result :is(th,td){padding:.15em .35em}
 }
 
-:is(#abstain,#risk-comments) .exhibit{top:26%;height:62%}
-:is(#abstain,#risk-comments) .result table{font-size:1.75cqw}
-:is(#abstain,#risk-comments) .result :is(th,td){padding:.22em .6em}
+#abstain .exhibit{top:26%;height:62%}
+#abstain .result table{font-size:1.75cqw}
+#abstain .result :is(th,td){padding:.22em .6em}
 @media(max-width:650px) and (orientation:portrait){
-  :is(#abstain,#risk-comments) .exhibit{height:auto}
-  :is(#abstain,#risk-comments) .result table{font-size:3.45vw}
+  #abstain .exhibit{height:auto}
+  #abstain .result table{font-size:3.45vw}
 }
 
 #evidence-comparison .result{padding:1cqw 1.4cqw}
