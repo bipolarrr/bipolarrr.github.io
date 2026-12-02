@@ -90,3 +90,6 @@ dialog button,.commands a,.keyboard-tools button{background:transparent;padding:
 @media(max-width:650px) and (orientation:portrait){.bw-chart{gap:6vw;padding:2vw 0}.bw-label{display:grid;grid-template-columns:1fr auto;gap:.5vw}.bw-label b,.bw-label strong{font-size:5.2vw}.bw-label strong{grid-area:1/2}.bw-label span{grid-column:1/-1;font-size:3.3vw}.bw-track{height:5vw}.bw-axis{font-size:2.9vw}}
 
 #initial-hardware td del{color:#ff9995;font-weight:650;text-decoration-thickness:.1em}
+
+.search-flow{display:flex;align-items:center;justify-content:space-between;gap:1.2cqw;margin:0}.search-flow div{border-top:2px solid var(--mint);padding-top:1cqw}.search-flow small,.search-flow b{display:block}.search-flow small{color:var(--mint);margin-bottom:.6em}.search-flow i{color:var(--mint);font-style:normal}
+@media(max-width:650px) and (orientation:portrait){.search-flow{align-items:stretch;flex-direction:column;gap:1.7vw}.search-flow div{padding-top:2vw}.search-flow i{align-self:center;transform:rotate(90deg)}}

@@ -23,6 +23,15 @@
 
 6GB에서는 4B·8B 예시도 대화 기록과 계산에 쓸 공간이 필요하다. 14B 예시는 가중치만으로 6GB를 넘는다.
 
+## what-is-searxng
+<figure class="search-flow" aria-label="검색 흐름">
+<div><small>요청</small><b>검색어 한 개</b></div>
+<i aria-hidden="true">→</i>
+<div><small>SearXNG</small><b>여러 엔진에 질의</b></div>
+<i aria-hidden="true">→</i>
+<div><small>응답</small><b>합쳐진 결과 목록</b></div>
+</figure>
+
 ## searxng
 | 어느 설정인가 | 일반 웹 검색 대상 |
 | --- | --- |
