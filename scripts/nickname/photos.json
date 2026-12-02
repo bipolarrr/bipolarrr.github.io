@@ -6,7 +6,7 @@
     "source": "https://web.archive.org/web/20250224033330im_/https://archeage.xlgames.com/board/attachments/8a948b867a8398aa017aa4bb071f0054"
   },
   "google-limit.png": {
-    "alt": "SearXNG 경유 Google CSE의 50회 A/B 요청 집계. responses 항목은 정상 34, 제한 1, 정지 15이다.",
+    "alt": "SearXNG 경유 Google CSE의 검색 요청 50회 집계. responses 항목은 정상 34, 제한 1, 정지 15이다.",
     "credit": "닉네임 연구실",
     "caption": "Google 요청 집계 · JSON 발췌",
     "sourceName": "google-search-rate-limit.json"
