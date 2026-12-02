@@ -64,7 +64,13 @@ ${jsonLines.join(",\n")}
     if (keys.length || s.excerpt) {
       if (!s.excerpt || !keys.some(key => prompts[key].some(([,val]) => val.includes(s.excerpt)))) throw Error("Unverified prompt: " + s.id);
     }
-    if (["split","stack","terminal"].includes(s.layout) && !markdown.has(s.id)) throw Error("Missing results: " + s.id);
+    const result = s.answers
+      ? `<table><thead><tr><th>모델</th><th>모델 출력 전문</th></tr></thead><tbody>${s.answers.map(([model, answer]) => {
+          const name = model.replace(/-(?:Instruct(?:-\d{4})?-)?Q(?:4_K_M|3_K_M|8_0|4_0)$/i, "");
+          return `<tr><td>${esc(name)}</td><td>${esc(answer)}</td></tr>`;
+        }).join("")}</tbody></table>`
+      : markdown.get(s.id);
+    if (["split","stack","terminal"].includes(s.layout) && !result) throw Error("Missing results: " + s.id);
     const source = [s.photo,s.photo2].filter(Boolean).map(name => {
       const p = photos[name];
       return p.source ? `<a href="${esc(p.source)}" target="_blank" rel="noopener noreferrer">${esc(p.credit)}</a>` : esc(p.credit + " · " + p.sourceName);
@@ -79,7 +85,7 @@ ${jsonLines.join(",\n")}
     const label = String(i+1).padStart(2,"0")+" / "+slides.length;
     return `<section class="tile ${s.layout}" id="${s.id}" aria-labelledby="title-${s.id}">
       <header class="heading"><${heading} id="title-${s.id}" class="title">${esc(s.title)}</${heading}><p class="line">${esc(s.line)}</p>${s.question ? `<p class="cover-question">${esc(s.question)}</p>` : ""}${inputRow ? `<dl class="case-input">${inputRow}</dl>` : ""}</header>
-      <div class="exhibit${s.photo2 ? " diptych" : ""}">${s.photo ? imagePlate(s.photo) : ""}${s.photo2 ? imagePlate(s.photo2) : ""}${markdown.has(s.id) ? `<div class="result" aria-label="실험 결과">${markdown.get(s.id)}</div>` : ""}${s.jsonFile ? editor : ""}${s.layout === "config" ? configEditor(s.queryNotes) : ""}</div>
+      <div class="exhibit${s.photo2 ? " diptych" : ""}">${s.photo ? imagePlate(s.photo) : ""}${s.photo2 ? imagePlate(s.photo2) : ""}${result ? `<div class="result" aria-label="실험 결과">${result}</div>` : ""}${s.jsonFile ? editor : ""}${s.layout === "config" ? configEditor(s.queryNotes) : ""}</div>
       <footer><p class="record">${esc(s.record)}</p>${promptQuote}</footer>
       <button class="page-number" aria-label="발표 메뉴, ${label}" title="발표 메뉴 (M)">${label}</button>
     </section>`;

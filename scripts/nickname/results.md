@@ -80,23 +80,6 @@
 | 전체 웹 | 국가별 Iso 3166 국가 코드 목록 - 위키백과, 우리 모두의 백과사전 |
 | 커뮤니티 한정 | 애플은 [\*자국 혐오 표현\*], 중국 없으면 폰 못 만드니 기술이 없는거라노 ... |
 
-## explanation
-| 모델 | 응답 원문 발췌 |
-| --- | --- |
-| EXAONE-3.5-7.8B | 고인에 대한 부적절한 유머로 논란을 일으킬 수 있다. |
-| Qwen3-4B | 정치적 비방을 유도한다. |
-| Qwen3-8B | 정치인을 비하하는 표현이므로 문제가 된다. |
-| Qwen3-14B | 노무현을 비하하는 드립으로 사용된 용어다. |
-| Qwen3-30B-A3B | 고인에 대한 존중을 결여한 표현이다. |
-| Qwen3-32B | 아나그램으로 변형한 표현이다. |
-| EXAONE-4.0-32B | 조롱하는 의미를 담고 있어 문제가 될 수 있다. |
-| Qwen2.5-7B | 노무현 전 대통령을 비하적으로 표현한 것. |
-| Bllossom-8B | 그의 명예를 훼손할 수 있습니다. |
-| Qwen3-1.7B | 노무현을 표현하는 데 문제가 있을 수 있습니다. |
-| Gemma-3-12B | 아나그램으로 희화화하는 표현입니다. |
-| Ministral-3-14B | 노무현 전 대통령의 사망을 비하하는 표현으로 |
-| Mistral-Small-3.2-24B | 노무현 전 대통령을 비하하는 표현이다. |
-
 ## false-positive
 | 검색 우선 A 경로 | 실행 기록 |
 | --- | --- |
@@ -106,10 +89,10 @@
 | 최종 판정과 설명 | 기록 없음 |
 
 ## decision
-| 판정기 | 원래 순서 | 역순 |
+| 모델 · Hugging Face | 원래 순서 | 역순 |
 | --- | --- | --- |
-| Kanana | 논란 있음 | 논란 있음 |
-| Laya | 논란 없음 | **논란 있음** |
+| <a href="https://huggingface.co/jaesang-lee/kanana-2-v-decide-3b-2611-GGUF" target="_blank" rel="noopener noreferrer">Kanana V Decide 3B (Q8_0)</a> | 논란 있음 | 논란 있음 |
+| <a href="https://huggingface.co/2nugu/laya-ko" target="_blank" rel="noopener noreferrer">Laya-ko</a> | 논란 없음 | **논란 있음** |
 
 ## parking
 | 같은 인용 2건 | 최종 판정 |

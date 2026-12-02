@@ -40,7 +40,7 @@
   const stage = $("#slides");
   stage.addEventListener("click", event => {
     if (event.target.closest(".page-number")) {menu.showModal();return;}
-    if (event.defaultPrevented || window.getSelection()?.toString()) return;
+    if (event.target.closest("a") || event.defaultPrevented || window.getSelection()?.toString()) return;
     const rect = slides[active].getBoundingClientRect();
     go(active + (event.clientX < rect.left + rect.width*.18 ? -1 : 1));
   });
