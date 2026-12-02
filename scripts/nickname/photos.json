@@ -1,0 +1,95 @@
+{
+  "decision.webp": {
+    "credit": "Tara Winstead",
+    "source": "https://www.pexels.com/photo/red-check-mark-in-a-box-8850721/",
+    "alt": "흰 종이에 붉은색으로 체크한 상자",
+    "license": "Pexels License",
+    "license_url": "https://www.pexels.com/license/"
+  },
+  "duckduckgo.webp": {
+    "credit": "Duck Duck Go, Inc.",
+    "source": "https://duckduckgo.com/press",
+    "alt": "벽에 설치한 DuckDuckGo 로고",
+    "license": "DuckDuckGo 공식 프레스 키트의 Photos & More 배포본. 브랜드 상표는 Duck Duck Go, Inc. 소유.",
+    "modification": "WebP 변환·축소"
+  },
+  "everyday.webp": {
+    "credit": "Anastasia Shuraeva",
+    "source": "https://www.pexels.com/photo/coffee-cup-and-glasses-on-a-table-4100824/",
+    "alt": "창가 테이블 위에 놓인 커피잔과 안경",
+    "license": "Pexels License",
+    "license_url": "https://www.pexels.com/license/"
+  },
+  "evidence.webp": {
+    "credit": "Nothing Ahead",
+    "source": "https://www.pexels.com/photo/lens-on-top-of-a-dictionary-4567486/",
+    "alt": "영문 사전의 discrimination 항목을 비추는 렌즈",
+    "license": "Pexels License",
+    "license_url": "https://www.pexels.com/license/"
+  },
+  "gameplay.webp": {
+    "credit": "NEW JAPAN PRO-WRESTLING",
+    "source": "https://commons.wikimedia.org/wiki/File:Kenny_Omega_-_BanG_Dream!_Girls_Band_Party!_1_Min_Trailer.webm",
+    "alt": "공식 영문 홍보 영상의 뱅드림 리듬 게임 플레이 화면",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "modification": "공식 홍보 영상 00:22에서 발췌, WebP 변환"
+  },
+  "hangul.webp": {
+    "credit": "Uploadmo",
+    "source": "https://commons.wikimedia.org/wiki/File:Korean_moveable_typeset_form_1447.jpg",
+    "alt": "한글 활자로 조판한 월인천강지곡 판면",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "modification": "WebP 변환·축소"
+  },
+  "hardware.webp": {
+    "credit": "Sergei Starostin",
+    "source": "https://www.pexels.com/photo/graphics-card-in-close-up-photography-6704945/",
+    "alt": "그래픽 카드와 방열 부품",
+    "license": "Pexels License",
+    "license_url": "https://www.pexels.com/license/"
+  },
+  "instagram-context.jpg": {
+    "alt": "게임 순위표 속 다른 문자 두 줄과 밑줄. 이름 뒷부분을 가린 게시물 발췌.",
+    "credit": "커뮤이슈매거진",
+    "source": "https://www.instagram.com/p/DeHaUccFH6S/",
+    "license": "2026년 10월 5일 게시물 첫 사진 일부 인용",
+    "modification": "상단 자르기, 이름 가림"
+  },
+  "network.webp": {
+    "credit": "Brett Sayles",
+    "source": "https://www.pexels.com/photo/plastic-connectors-in-electronic-switch-on-server-4657256/",
+    "alt": "서버 스위치에 꽂힌 파란 네트워크 케이블",
+    "license": "Pexels License",
+    "license_url": "https://www.pexels.com/license/"
+  },
+  "review.webp": {
+    "credit": "Pavel Danilyuk",
+    "source": "https://www.pexels.com/photo/close-up-shot-of-a-person-writing-on-a-notebook-7654166/",
+    "alt": "노트에 펜으로 메모하는 손",
+    "license": "Pexels License",
+    "license_url": "https://www.pexels.com/license/"
+  },
+  "scope.webp": {
+    "credit": "Jan Kroon",
+    "source": "https://www.pexels.com/photo/grayscale-photography-of-round-clear-paper-weight-on-newspaper-1061634/",
+    "alt": "신문 지면의 문자를 확대하는 유리구슬",
+    "license": "Pexels License",
+    "license_url": "https://www.pexels.com/license/"
+  },
+  "search.webp": {
+    "credit": "Alicia Christin Gerald",
+    "source": "https://www.pexels.com/photo/close-up-of-hands-typing-on-laptop-keyboard-indoors-36175215/",
+    "alt": "노트북 키보드를 두드리는 손",
+    "license": "Pexels License",
+    "license_url": "https://www.pexels.com/license/"
+  },
+  "type.webp": {
+    "credit": "Erik Mclean",
+    "source": "https://www.pexels.com/photo/crop-faceless-person-with-letterpress-template-in-typography-4140908/",
+    "alt": "인쇄용 판을 들고 있는 손",
+    "license": "Pexels License",
+    "license_url": "https://www.pexels.com/license/"
+  }
+}

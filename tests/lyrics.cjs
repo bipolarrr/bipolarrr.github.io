@@ -65,7 +65,7 @@ const sdk = `window.players=[];window.YT={Player:class {
     await page.route("https://www.youtube.com/iframe_api", (r) =>
       r.fulfill({ contentType: "text/javascript", body: sdk }),
     );
-    await page.goto("http://127.0.0.1:4173/");
+    await page.goto("http://127.0.0.1:4173/hip-hop.html");
     const lines = page.locator("#lyrics-lines .lyric-line"),
       active = page.locator(".lyric-line[aria-current]");
     const open = async (id) => {

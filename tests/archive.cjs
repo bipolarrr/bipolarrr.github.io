@@ -30,7 +30,7 @@ const assert = require("node:assert/strict");
         body: "<button>Play preview</button>",
       });
     });
-    await page.goto(base.href);
+    await page.goto(new URL("hip-hop.html", base).href);
 
     const dialog = page.locator("#exhibit-dialog");
     const dialogTitle = dialog.locator("#exhibit-title");

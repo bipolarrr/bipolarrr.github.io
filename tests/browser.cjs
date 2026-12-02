@@ -24,7 +24,7 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
   const page = await context.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("request", (r) => requests.push(r.url()));
-  await page.goto(base);
+  await page.goto(new URL("hip-hop.html", base).href);
   await page.evaluate(() => document.fonts.ready);
   const ids = await page
     .locator(".scene")
@@ -263,7 +263,7 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
   });
   const p = await offline.newPage();
   p.on("pageerror", (e) => errors.push(e.message));
-  await p.goto("file://" + path.resolve("index.html"));
+  await p.goto("file://" + path.resolve("hip-hop.html"));
   await p.locator("#presentation-tools summary").click();
   await p.click("#lab-button");
   for (const beat of ["oldschool", "boombap", "gfunk", "trap", "emo"]) {

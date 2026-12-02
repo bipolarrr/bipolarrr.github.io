@@ -1,4 +1,5 @@
 import { readFile, writeFile, mkdir, cp } from "node:fs/promises";
+import { buildNickname } from "./nickname/build.mjs";
 import { scenes, sources } from "./content.mjs";
 import { b, esc } from "./bilingual.mjs";
 const credits = JSON.parse(
@@ -63,7 +64,7 @@ const html = `<!doctype html>
   )
   .join(
     "",
-  )}</nav><div class="footer-controls"><details id="presentation-tools"><summary>${b("Tools", "도구")}</summary><nav aria-label="Presentation tools"><button id="lab-button">${b("Rhythm Lab", "리듬 비교")}</button><button id="notes-button">${b("Notes", "해설")}</button><button id="mode-button" aria-pressed="false">${b("Read", "열람")}</button><button id="fullscreen-button">${b("Fullscreen", "전체화면")}</button></nav></details><button id="contents-button" aria-haspopup="dialog">${b("Contents ☰", "목차")}</button><div class="paging"><button id="previous">${b("Previous", "이전")}</button><button id="next">${b("Next", "다음")}</button></div></div></footer>
+  )}</nav><div class="footer-controls"><details id="presentation-tools"><summary>${b("Tools", "도구")}</summary><nav aria-label="Presentation tools"><a href="index.html" class="hub-link">${b("Presentations", "발표 자료")}</a><button id="lab-button">${b("Rhythm Lab", "리듬 비교")}</button><button id="notes-button">${b("Notes", "해설")}</button><button id="mode-button" aria-pressed="false">${b("Read", "열람")}</button><button id="fullscreen-button">${b("Fullscreen", "전체화면")}</button></nav></details><button id="contents-button" aria-haspopup="dialog">${b("Contents ☰", "목차")}</button><div class="paging"><button id="previous">${b("Previous", "이전")}</button><button id="next">${b("Next", "다음")}</button></div></div></footer>
 <dialog id="contents-dialog" aria-labelledby="contents-title" class="contents-dialog"><div class="dialog-top"><p class="eyebrow">${b("CONTENTS", "목차")}</p><button data-close>${b("Close ×", "닫기")}</button></div><h2 id="contents-title">${b("Contents", "목차")}</h2><div class="route-control"><label for="route-select">${b("Route", "발표 경로")}</label><select id="route-select"><option value="core">Core presentation</option><option value="all">All scenes, including appendices</option></select></div><div class="contents-list">${scenes.map((s, i) => `<button data-goto="${s.id}"><span>${String(i + 1).padStart(2, "0")}</span><b>${b(esc(s.title), s.titleKo)}</b><small>${s.core ? s.era : "APPENDIX · " + s.era}</small></button>`).join("")}</div></dialog>
 <dialog id="notes-dialog" aria-labelledby="notes-title"><div class="dialog-top"><p class="eyebrow">${b("SPEAKER NOTES", "발표자 해설")}</p><button data-close>${b("Close ×", "닫기")}</button></div><h2 id="notes-title">Speaker notes</h2><div id="notes-content" class="notes-copy" lang="en"></div></dialog>
 <dialog id="exhibit-dialog" aria-labelledby="exhibit-title"><div class="dialog-top exhibit-header"><p class="eyebrow">${b("ARCHIVE", "아카이브")}</p><button type="button" data-close autofocus>${b("Close ×", "닫기")}</button></div><h2 id="exhibit-title"></h2><div id="exhibit-content"></div></dialog>
@@ -82,10 +83,15 @@ const html = `<!doctype html>
     "",
   )}</div><p id="beat-description"></p><div class="sequencer" aria-hidden="true">${Array.from({ length: 16 }, (_, i) => `<i data-step="${i}"></i>`).join("")}</div><div class="lab-controls"><button id="play-beat" class="solid">${b("Play rhythm", "리듬 재생")}</button><label>${b("Volume", "음량")} <input id="volume" type="range" min="0" max="0.6" step="0.01" value="0.2"></label><span id="beat-bpm"></span></div></dialog>
 <div id="live-status" class="sr-only" role="status" aria-live="polite"></div></body></html>`;
-await writeFile(new URL("../index.html", import.meta.url), html);
+await writeFile(new URL("../hip-hop.html", import.meta.url), html);
+const home = await readFile(new URL("./home.html", import.meta.url), "utf8");
+await writeFile(new URL("../index.html", import.meta.url), home.replace("__HIP_HOP_IDS__", JSON.stringify(scenes.map(s => s.id))));
+await buildNickname();
 await mkdir(new URL("../_site", import.meta.url), { recursive: true });
 for (const file of [
   "index.html",
+  "hip-hop.html",
+  "nickname",
   "styles.css",
   "archive.css",
   "app.js",

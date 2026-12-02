@@ -19,7 +19,7 @@ const fs = require("node:fs");
     await page.route("https://www.youtube.com/embed/**", (r) =>
       r.fulfill({ contentType: "text/html", body: "<button>Play</button>" }),
     );
-    await page.goto(process.env.TEST_URL || "http://127.0.0.1:4173");
+    await page.goto(new URL("hip-hop.html", process.env.TEST_URL || "http://127.0.0.1:4173").href);
     await page.evaluate(() => document.fonts.ready);
     assert.equal(await page.locator("html").getAttribute("lang"), "en");
     const ids = await page

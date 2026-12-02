@@ -26,7 +26,7 @@ const fs = require("node:fs");
       body: "<button>Video controls</button>",
     });
   });
-  await page.goto("http://127.0.0.1:4173/");
+  await page.goto("http://127.0.0.1:4173/hip-hop.html");
   await page.evaluate(() => document.fonts.ready);
   const trackScene = (id) => page.locator(`.scene [data-track="${id}"]`).first()
     .evaluate((button) => button.closest(".scene").id);

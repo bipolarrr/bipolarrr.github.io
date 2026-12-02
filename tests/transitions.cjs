@@ -22,7 +22,7 @@ const fs = require("node:fs");
       route.fulfill({ contentType: "text/html", body: "<button>Video controls</button>" }),
     );
     await page.route("https://www.youtube.com/iframe_api", (route) => route.abort());
-    await page.goto(process.env.TEST_URL || "http://127.0.0.1:4173");
+    await page.goto(new URL("hip-hop.html", process.env.TEST_URL || "http://127.0.0.1:4173").href);
     await page.evaluate(() => document.fonts.ready);
 
     const waitForTurn = () => page.waitForFunction(

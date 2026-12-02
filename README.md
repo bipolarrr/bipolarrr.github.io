@@ -1,4 +1,8 @@
-# Hip-Hop: From the Streets to the Mainstream
+# 발표 자료
+
+[발표 목록](index.html)에서 [닉네임 검토를 돕는 언어 모델](nickname/index.html)과 [힙합과 미국 사회](hip-hop.html)를 연다. 닉네임 발표는 방향키로 이동하고 P로 해당 장의 실제 실험 지시와 사진 출처를 확인한다. 발표 문안과 제작 원본은 `scripts/nickname/`에 있다.
+
+## Hip-Hop: From the Streets to the Mainstream
 
 대학교 「미국문화와사회」 수업을 위한 영어 웹 프레젠테이션이다. 영어 문구 아래에 읽기 쉬운 한국어 번역을 배치하며, 발표자 해설은 영어로 작성하였다. 브롱크스의 공동체 문화부터 저항, 산업화, 인터넷 세대, 종교, 세계화까지 미국 사회와 힙합의 상호 영향을 설명한다.
 
@@ -8,7 +12,7 @@
 npm start
 ```
 
-`http://127.0.0.1:4173`에서 열람한다. Python 3을 사용하는 정적 서버이며 패키지 설치가 필요하지 않다. YouTube iframe에는 출처를 식별하는 HTTP Referer가 필요하므로 음악 감상에는 이 주소 또는 GitHub Pages 주소를 사용한다. [index.html](index.html)을 직접 열면 발표·열람·리듬 비교 기능은 작동하지만 YouTube 재생은 제한될 수 있다. 공식 영상에는 인터넷 연결이 필요하다.
+`http://127.0.0.1:4173`에서 열람한다. Python 3을 사용하는 정적 서버이며 패키지 설치가 필요하지 않다. YouTube iframe에는 출처를 식별하는 HTTP Referer가 필요하므로 음악 감상에는 이 주소 또는 GitHub Pages 주소를 사용한다. [힙합 발표](hip-hop.html)를 직접 열면 발표·열람·리듬 비교 기능은 작동하지만 YouTube 재생은 제한될 수 있다. 공식 영상에는 인터넷 연결이 필요하다.
 
 ## 발표 구성과 조작
 
@@ -66,7 +70,7 @@ npm run build
 npm run check
 ```
 
-Node.js 20 이상에서 실행한다. `index.html`은 생성 결과이므로 본문과 발표자 해설은 `scripts/slides.mjs`에서, 참고문헌과 장면 메타데이터는 `scripts/content.mjs`에서 수정한다. `core: true`인 장면이 핵심 발표에 포함된다. 출처 화면은 두 경로의 끝에 자동으로 추가된다. 발표 본문과 리듬 예시는 외부 서비스 없이 작동한다. 음악 감상과 재생 시간 연동에는 YouTube 연결이 필요하다.
+Node.js 20 이상에서 실행한다. `hip-hop.html`은 생성 결과이므로 본문과 발표자 해설은 `scripts/slides.mjs`에서, 참고문헌과 장면 메타데이터는 `scripts/content.mjs`에서 수정한다. `core: true`인 장면이 핵심 발표에 포함된다. 출처 화면은 두 경로의 끝에 자동으로 추가된다. 발표 본문과 리듬 예시는 외부 서비스 없이 작동한다. 음악 감상과 재생 시간 연동에는 YouTube 연결이 필요하다.
 
 여러 화면으로 구성한 주제는 `slideContent`의 `pages` 배열에서 수정한다. 각 페이지의 `id`·영어 제목·한국어 제목·본문을 지정하며, 첫 페이지는 기존 주제의 `id`를 유지한다. 주제의 핵심·보충 구분과 출처·해설은 각 페이지에 상속한다. 같은 주제의 대표곡은 음악 감상 화면에서 함께 선택할 수 있다.
 
@@ -76,7 +80,7 @@ Node.js 20 이상에서 실행한다. `index.html`은 생성 결과이므로 본
 2. 저장소의 **Settings → Pages → Source**에서 **GitHub Actions**를 선택한다.
 3. 포함된 `pages.yml`이 `_site`를 생성하고 배포한다.
 
-저장소 하위 경로에서도 사용할 수 있도록 로컬 자산의 경로는 모두 상대 경로로 작성하였다. 브랜치 기반 배포를 선택하는 경우 생성된 `index.html`, `styles.css`, `archive.css`, `app.js`, `lyrics.js`, `music-excerpts.js`, `assets`, `.nojekyll`을 함께 배포한다.
+저장소 하위 경로에서도 사용할 수 있도록 로컬 자산의 경로는 모두 상대 경로로 작성하였다. 브랜치 기반 배포를 선택하는 경우 생성된 `index.html`, `hip-hop.html`, `nickname/`, `styles.css`, `archive.css`, `app.js`, `lyrics.js`, `music-excerpts.js`, `assets`, `.nojekyll`을 함께 배포한다.
 
 ## 자료와 라이선스
 

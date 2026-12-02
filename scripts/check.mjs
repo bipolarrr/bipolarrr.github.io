@@ -1,7 +1,7 @@
 import { readFile, access } from "node:fs/promises";
 import { sceneGroups, scenes, sources } from "./content.mjs";
 import assert from "node:assert/strict";
-const html = await readFile("index.html", "utf8");
+const html = await readFile("hip-hop.html", "utf8");
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
 assert.equal(ids.length, new Set(ids).size, "Duplicate HTML ids");
 assert.equal(sceneGroups.length, 32, "Preserve the existing 32 content topics");
@@ -47,3 +47,16 @@ assert(
 console.log(
   `Static checks passed: ${scenes.length + 1} scenes, ${sources.length} sources, local assets, navigation and music references.`,
 );
+
+const home = await readFile("index.html", "utf8");
+const deck = await readFile("nickname/index.html", "utf8");
+const { slides: nicknameSlides } = await import("./nickname/slides.mjs");
+for (const page of ["index.html", "hip-hop.html", "nickname/index.html"]) {
+  assert.equal(await readFile(page, "utf8"), await readFile("_site/" + page, "utf8"), page + " deployment copy");
+}
+for (const page of ["hip-hop.html", "nickname/index.html"]) assert(home.includes('href="' + page + '"'));
+for (const { id } of scenes) assert(home.includes(JSON.stringify(id)), "Legacy root link missing: " + id);
+assert.equal(new Set(nicknameSlides.map(s => s.id)).size, nicknameSlides.length);
+assert.equal((deck.match(/class="nojs-record"/g) || []).length, nicknameSlides.length);
+for (const s of nicknameSlides) assert(deck.includes('id="' + s.id + '"') && deck.includes('href="#' + s.id + '"'));
+console.log("Verified presentation index, legacy bookmarks and " + nicknameSlides.length + " nickname slides.");
