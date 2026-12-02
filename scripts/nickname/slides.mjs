@@ -19,6 +19,14 @@ export const slides = [
     "detail": "당시 랩에서 사용할 수 있었던 GPU 중 최고 사양은 GTX 1660 SUPER였고, 비디오 메모리는 6GB였다. 사진은 같은 GPU를 사용한 MSI 제품 예시다."
   },
   {
+    "id": "gpu-memory",
+    "title": "GPU로 답을 만들 때 VRAM이 필요한 이유",
+    "line": "GPU는 다음 토큰을 계산할 때마다 VRAM에서 모델 가중치를 읽는다.",
+    "layout": "terminal",
+    "record": "GPU에 모델 전체를 올리고 한 번에 답 하나를 생성하는 경우 · NVIDIA, Mastering LLM Techniques: Inference Optimization",
+    "detail": "VRAM은 GPU가 직접 접근하는 메모리다. 가중치를 올린 뒤에는 앞선 토큰에서 계산한 키와 값(KV 캐시), 연산 중간값을 담을 공간이 필요하다. 대화가 길어지면 저장할 키와 값도 늘어난다. 한 요청에서 토큰을 하나씩 생성할 때는 연산 장치가 데이터를 기다리는 경우가 많아 메모리 대역폭이 속도를 제한할 수 있다. CPU로도 로컬 추론이 가능하며, 그때는 시스템 RAM을 사용한다."
+  },
+  {
     "id": "initial-hardware",
     "title": "VRAM 6GB에 어떤 모델이 들어갈까?",
     "line": "로컬 LLM은 내 PC에 모델을 올리고, 입력 문장을 읽은 뒤 다음 토큰을 하나씩 예측해 답을 쓴다.",
