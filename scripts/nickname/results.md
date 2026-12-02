@@ -96,6 +96,17 @@
 | 인용 검증 | **INVALID_CITATION** |
 | 최종 판정과 설명 | 기록 없음 |
 
+## pipeline-overview
+<div class="overview-flow" role="group" aria-label="닉네임 접수에서 검색 조건과 모델 선택을 거쳐 결과를 검토하는 흐름">
+<div class="overview-end"><b>닉네임 접수</b></div>
+<i aria-hidden="true">→</i>
+<div class="overview-fork"><div><b>검색 사용</b><span>원문 또는 복원어로 커뮤니티·전체 웹 검색 → 용례 발췌</span></div><small>또는</small><div><b>검색 생략</b><span>외부 근거 없이 닉네임과 질문만 사용</span></div></div>
+<i aria-hidden="true">→</i>
+<div class="overview-fork"><div><b>디시전 모델</b><span>Kanana · Laya<br>문제 있음 / 없음 선택</span></div><small>또는</small><div><b>생성 LLM</b><span>판정과 이유를 문장으로 작성</span></div></div>
+<i aria-hidden="true">→</i>
+<div class="overview-end"><b>결과 확인</b><span>서비스에서는 운영자가 근거와 판정을 검토</span></div>
+</div>
+
 ## decision
 | 모델 · Hugging Face | 기대되는 답변 | 문제 있음 먼저 | 문제 없음 먼저 |
 | --- | --- | --- | --- |
