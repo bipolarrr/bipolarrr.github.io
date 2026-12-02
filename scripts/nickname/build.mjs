@@ -7,7 +7,7 @@ const esc = text => String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;"
 const readText = path => readFile(file(path), "utf8");
 const data = async (path, mime) => `data:${mime};base64,${(await readFile(file(path))).toString("base64")}`;
 
-const promptNames = { explain: "논란의 이유 설명", query: "검색어 생성", control: "일상 대조군", binary: "선택지 순서 교차", reasons: "판정 사유 선택", screen: "변형 표기 선별", shape: "모양 힌트", three: "대응 3개", four: "대응 4개와 조합 지시", table: "후보 음절표와 조합 예시", review: "운영자용 이유 설명", context: "용례에 따른 이분 판정" };
+const promptNames = { explain: "논란의 이유 설명", control: "일상 대조군", shape: "모양 힌트", three: "대응 3개", four: "대응 4개와 조합 지시", table: "후보 음절표와 조합 예시", review: "운영자용 이유 설명" };
 
 function renderResults(markdown) {
   const sections = new Map();
@@ -43,20 +43,24 @@ export async function buildNickname() {
   }
   const notes = [];
   const pages = slides.map((s,i) => {
-    if (!s.prompts.some(key => prompts[key].some(([,val]) => val.includes(s.excerpt)))) throw Error("Unverified prompt: " + s.id);
+    const keys = s.prompts ?? [];
+    if (keys.length || s.excerpt) {
+      if (!s.excerpt || !keys.some(key => prompts[key].some(([,val]) => val.includes(s.excerpt)))) throw Error("Unverified prompt: " + s.id);
+    }
     if (["split","stack","terminal"].includes(s.layout) && !markdown.has(s.id)) throw Error("Missing results: " + s.id);
     const source = [s.photo,s.photo2].filter(Boolean).map(name => {
       const p = photos[name];
       return p.source ? `<a href="${esc(p.source)}" target="_blank" rel="noopener noreferrer">${esc(p.credit)}</a>` : esc(p.credit + " · " + p.sourceName);
     }).join("<br>");
-    const promptNote = s.prompts.map(key => `<h3>${esc(promptNames[key])}</h3>${prompts[key].map(([k,v]) => `<h4>${esc(k)}</h4><pre>${esc(v)}</pre>`).join("")}`).join("");
+    const promptNote = keys.map(key => `<h3>${esc(promptNames[key])}</h3>${prompts[key].map(([k,v]) => `<h4>${esc(k)}</h4><pre>${esc(v)}</pre>`).join("")}`).join("");
+    const promptQuote = s.excerpt ? `<div class="prompt"><span>실험 프롬프트 · 발췌</span><q>${esc(s.excerpt)}</q></div>` : "";
     notes.push(`<article id="note-${s.id}" hidden><h2>${esc(s.title)}</h2><p>${esc(s.detail)}</p><p>${esc(s.record)}${source ? "<br>"+source : ""}</p>${promptNote}</article>`);
     const heading = i === 0 ? "h1" : "h2";
     const label = String(i+1).padStart(2,"0")+" / "+slides.length;
     return `<section class="tile ${s.layout}" id="${s.id}" aria-labelledby="title-${s.id}">
       <header class="heading"><${heading} id="title-${s.id}" class="title">${esc(s.title)}</${heading}><p class="line">${esc(s.line)}</p></header>
       <div class="exhibit${s.photo2 ? " diptych" : ""}">${s.photo ? imagePlate(s.photo) : ""}${s.photo2 ? imagePlate(s.photo2) : ""}${markdown.has(s.id) ? `<div class="result" aria-label="실험 결과">${markdown.get(s.id)}</div>` : ""}</div>
-      <footer><p class="record">${esc(s.record)}</p><div class="prompt"><span>${["game","google","browser","scope","setup","next-reading"].includes(s.id) ? "관련 실험 프롬프트" : "실제 프롬프트"} · 발췌</span><q>${esc(s.excerpt)}</q></div></footer>
+      <footer><p class="record">${esc(s.record)}</p>${promptQuote}</footer>
       <button class="page-number" aria-label="발표 메뉴, ${label}" title="발표 메뉴 (M)">${label}</button>
     </section>`;
   });
@@ -65,7 +69,7 @@ export async function buildNickname() {
     <main id="slides" aria-label="닉네임 검토를 돕는 언어 모델">${pages.join("\n")}</main>
     <nav class="keyboard-tools" aria-label="슬라이드 조작"><button id="prev">이전</button><button id="next">다음</button><button id="menu-button">발표 메뉴</button></nav><span class="sr-only" role="status" id="status"></span>
     <dialog id="menu" aria-label="발표 메뉴"><div class="dialog-bar"><b>발표 메뉴</b><button data-close>닫기</button></div><div class="menu-body"><p>방향키·화면 클릭으로 이동　·　F 전체화면　·　P 발표자 노트</p><div class="commands"><button id="fullscreen">전체화면</button><button id="notes-button">이 장의 노트</button><a href="../index.html">발표 자료 목록</a></div><ol>${toc}</ol></div></dialog>
-    <dialog id="notes" aria-label="발표자 노트"><div class="dialog-bar"><b>발표자 노트 · 프롬프트 원문</b><button data-close>닫기</button></div><div class="menu-body">${notes.join("\n")}</div></dialog>
+    <dialog id="notes" aria-label="발표자 노트"><div class="dialog-bar"><b>발표자 노트</b><button data-close>닫기</button></div><div class="menu-body">${notes.join("\n")}</div></dialog>
     <script>${js}</script></body></html>`;
   await mkdir(file("../../nickname/"), {recursive:true});
   await writeFile(file("../../nickname/index.html"),page);

@@ -57,7 +57,12 @@ for (const page of ["index.html", "hip-hop.html", "nickname/index.html"]) {
 for (const page of ["hip-hop.html", "nickname/index.html"]) assert(home.includes('href="' + page + '"'));
 for (const { id } of scenes) assert(home.includes(JSON.stringify(id)), "Legacy root link missing: " + id);
 assert.equal(new Set(nicknameSlides.map(s => s.id)).size, nicknameSlides.length);
-assert.equal((deck.match(/class="prompt"/g) || []).length, nicknameSlides.length);
+const experimentSlides = nicknameSlides.filter(s => s.prompts?.length);
+assert.equal((deck.match(/class="prompt"/g) || []).length, experimentSlides.length);
+const notesWithPrompts = [...deck.matchAll(/<article id="note-([^"]+)" hidden>([\s\S]*?)<\/article>/g)]
+  .filter(([, , body]) => body.includes("<pre>"))
+  .map(([, id]) => id);
+assert.deepEqual(notesWithPrompts, experimentSlides.map(s => s.id));
 assert.equal((deck.match(/class="result"/g) || []).length, nicknameSlides.filter(s => ["terminal", "stack", "split"].includes(s.layout)).length);
 assert(deck.includes("<blockquote>") && deck.includes("<table>"), "Expected rendered Markdown quotations and tables");
 for (const s of nicknameSlides) assert(deck.includes('id="' + s.id + '"') && deck.includes('href="#' + s.id + '"'));
