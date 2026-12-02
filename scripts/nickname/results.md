@@ -7,6 +7,13 @@
 
 **메모리 대역폭**은 초당 읽어 올 수 있는 데이터의 양이다. 가중치를 읽는 데 오래 걸리면 다음 토큰도 늦게 나온다.
 
+## memory-bandwidth
+<figure class="bw-chart" aria-label="제조사 최대 메모리 대역폭 비교, 단위 GB/s">
+<div class="bw-row"><div class="bw-label"><b>일반 RAM</b><span>Core i5-9400 · DDR4-2666 듀얼 채널</span><strong>41.6 GB/s</strong></div><div class="bw-track"><i style="width:10.4%"></i></div></div>
+<div class="bw-row"><div class="bw-label"><b>VRAM</b><span>GTX 1660 SUPER · GDDR6</span><strong>336 GB/s</strong></div><div class="bw-track"><i style="width:84%"></i></div></div>
+<div class="bw-axis" aria-hidden="true"><span>0</span><span>100</span><span>200</span><span>300</span><span>400 GB/s</span></div>
+</figure>
+
 ## initial-hardware
 | 연구에 사용한 모델 | 양자화 | 모델 파일 |
 | --- | --- | ---: |
