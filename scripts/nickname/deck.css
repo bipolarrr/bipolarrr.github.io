@@ -131,11 +131,17 @@ dialog button,.commands a,.keyboard-tools button{background:transparent;padding:
 
 #evidence-comparison .result{padding:1cqw 1.4cqw}
 #evidence-comparison .result table{font-size:1.55cqw}
-#evidence-comparison .result :is(td,th){padding:.48em .5em}
+#evidence-comparison .result :is(td,th){padding:.23em .5em}
 @media(max-width:650px) and (orientation:portrait){
   #evidence-comparison .result table{font-size:3vw}
 }
 
 @media print, (min-width:651px), (orientation:landscape){
-  #setup .exhibit{top:21%;height:69%}
+  #setup .exhibit{top:16%;height:78%;grid-template-columns: .78fr 1.22fr;grid-template-rows:1fr 1fr}
+  #setup [data-image="personal-gpu.jpg"]{grid-row:span 2}
+}
+
+#setup .plate{padding:0}
+@media(max-width:650px) and (orientation:portrait){
+  #setup [data-image="personal-gpu.jpg"]{height:76vw;max-height:none}
 }

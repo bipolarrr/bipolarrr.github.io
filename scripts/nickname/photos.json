@@ -51,5 +51,10 @@
     "credit": "MSI · GeForce GTX 1660 SUPER VENTUS XS OC 공식 갤러리",
     "caption": "동일 GPU 제품 예시 · MSI",
     "source": "https://www.msi.com/Graphics-Card/GeForce-GTX-1660-SUPER-VENTUS-XS-OC/Gallery"
+  },
+  "personal-gpu.jpg": {
+    "alt": "책상 위 외장 장비에 연결한 ASRock Creator 그래픽카드",
+    "credit": "발표자 제공",
+    "sourceName": "개인 연구 장비 사진"
   }
 }
