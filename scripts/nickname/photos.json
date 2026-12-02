@@ -23,11 +23,11 @@
     "caption": "주차비를 묻는 게시글 본문 · 발췌",
     "source": "https://gall.dcinside.com/board/view/?id=climbing&no=106485"
   },
-  "dictionary-home.jpg": {
-    "alt": "국립국어원 표준국어대사전 웹사이트의 첫 화면",
-    "credit": "국립국어원",
-    "caption": "점검 검색의 첫 결과 · 표준국어대사전",
-    "source": "https://kdict.korean.go.kr/standard/main/main.do"
+  "duckduckgo-home.png": {
+    "alt": "DuckDuckGo 로고와 빈 검색창이 보이는 한국어 첫 화면",
+    "credit": "DuckDuckGo",
+    "caption": "DuckDuckGo 검색 첫 화면",
+    "source": "https://duckduckgo.com/"
   },
   "instagram-context.jpg": {
     "alt": "첫 게시 사진의 게임 닉네임 두 줄과 원 게시물 설명",

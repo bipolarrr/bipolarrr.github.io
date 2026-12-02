@@ -61,7 +61,7 @@
 | 당시 SearXNG 배포본 기본값 | Brave·DuckDuckGo·Google CSE 등 (일반 Google은 꺼짐) |
 | SearXNG의 초기 설정 (실험 서버) | **네이버 · Brave · DuckDuckGo** |
 
-**검색 결과**　네이버 16건 중 두 번째는 전라도 비하 표현의 쓰임을 다룬 기사였다.
+**검색 결과**　네이버 16건 중 두 번째는 특정 지역 비하 표현의 쓰임을 다룬 기사였다.
 
 
 ## google

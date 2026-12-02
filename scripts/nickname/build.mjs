@@ -102,7 +102,7 @@ ${jsonLines.join(",\n")}
     const heading = i === 0 ? "h1" : "h2";
     const label = String(i).padStart(2,"0")+" / "+(slides.length-1);
     return `<section class="tile ${s.layout}" id="${s.id}" aria-labelledby="title-${s.id}">
-      <header class="heading"><${heading} id="title-${s.id}" class="title">${esc(s.title)}</${heading}>${s.line ? `<p class="line">${esc(s.line)}</p>` : ""}${s.question ? `<p class="cover-question">${esc(s.question)}</p>` : ""}${inputRow ? `<dl class="case-input">${inputRow}</dl>` : ""}</header>
+      <header class="heading"><${heading} id="title-${s.id}" class="title">${esc(s.displayTitle ?? s.title)}</${heading}>${s.line ? `<p class="line">${esc(s.line)}</p>` : ""}${s.question ? `<p class="cover-question">${esc(s.question)}</p>` : ""}${inputRow ? `<dl class="case-input">${inputRow}</dl>` : ""}</header>
       <div class="exhibit${s.photo2 ? " diptych" : ""}">${s.photo ? imagePlate(s.photo) : ""}${s.photo2 ? imagePlate(s.photo2) : ""}${result ? `<div class="result" aria-label="실험 결과">${result}</div>` : ""}${s.jsonFile ? editor : ""}${s.layout === "config" ? configEditor(s.queryNotes) : ""}</div>${s.record || promptQuote ? `
       <footer>${s.record ? `<p class="record">${esc(s.record)}</p>` : ""}${promptQuote}</footer>` : ""}
       <button class="page-number" aria-label="발표 메뉴, ${label}" title="발표 메뉴 (M)">${label}</button>

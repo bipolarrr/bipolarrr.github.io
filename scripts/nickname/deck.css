@@ -106,8 +106,19 @@ dialog button,.commands a,.keyboard-tools button{background:transparent;padding:
 
 #decision .title{font-size:3.25cqw}
 #decision .result a{color:var(--mint)}
+#explanation .exhibit{top:26%;height:57%}
+#explanation footer{top:84%}
+#explanation .result{padding:.6cqw 1.6cqw}
+#explanation .result table{font:1.23cqw/1.17 var(--mono);border:1px solid #68807c}
+#explanation .result :is(th,td){padding:.08em .7em;border-bottom:0}
+#explanation .result th{border-bottom:1px dashed #91afa5;color:var(--mint);font-size:inherit}
+#explanation .result :is(th,td):first-child{border-right:1px solid #68807c;width:22%;overflow-wrap:anywhere}
 @media(max-width:650px) and (orientation:portrait){
   #decision .title{font-size:7vw}
+  #explanation .exhibit{height:auto}
+  #explanation .result{padding:2vw}
+  #explanation .result table{font-size:2.75vw;line-height:1.2}
+  #explanation .result :is(th,td){padding:.15em .35em}
 }
 
 :is(#abstain,#neutral-decisions,#risk-comments) .exhibit{top:26%;height:62%}
