@@ -39,7 +39,7 @@ export async function buildNickname() {
   }
   function imagePlate(name) {
     const p = photos[name];
-    return `<figure class="plate" data-image="${esc(name)}"><img alt="${esc(p.alt)}" src="${images.get(name)}"><figcaption>${esc(p.caption)}</figcaption></figure>`;
+    return `<figure class="plate" data-image="${esc(name)}"><img alt="${esc(p.alt)}" src="${images.get(name)}">${p.caption ? `<figcaption>${esc(p.caption)}</figcaption>` : ""}</figure>`;
   }
   const output = JSON.parse(await readText("output.json"));
   const jsonLines = Object.entries(output).map(([key, value]) => {
@@ -80,13 +80,13 @@ ${jsonLines.join(",\n")}
     const inputRow = (s.inputs ?? []).map(([label,value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("");
     const queryNotes = (s.queryNotes ?? []).map(([label,value]) => `<h3>${esc(label)}</h3><p class="query-text">${esc(value)}</p>`).join("");
     const answers = s.answers ? "<h3>모델별 출력</h3>" + s.answers.map(([model, answer]) => `<h4>${esc(model)}</h4><p>${esc(answer)}</p>`).join("") : "";
-    notes.push(`<article id="note-${s.id}" hidden><h2>${esc(s.title)}</h2><p>${esc(s.detail)}</p><p>${esc(s.record)}${source ? "<br>"+source : ""}</p>${queryNotes}${answers}${promptNote}</article>`);
+    notes.push(`<article id="note-${s.id}" hidden><h2>${esc(s.title)}</h2><p>${esc(s.detail)}</p><p>${[s.record && esc(s.record), source].filter(Boolean).join("<br>")}</p>${queryNotes}${answers}${promptNote}</article>`);
     const heading = i === 0 ? "h1" : "h2";
     const label = String(i+1).padStart(2,"0")+" / "+slides.length;
     return `<section class="tile ${s.layout}" id="${s.id}" aria-labelledby="title-${s.id}">
-      <header class="heading"><${heading} id="title-${s.id}" class="title">${esc(s.title)}</${heading}><p class="line">${esc(s.line)}</p>${s.question ? `<p class="cover-question">${esc(s.question)}</p>` : ""}${inputRow ? `<dl class="case-input">${inputRow}</dl>` : ""}</header>
-      <div class="exhibit${s.photo2 ? " diptych" : ""}">${s.photo ? imagePlate(s.photo) : ""}${s.photo2 ? imagePlate(s.photo2) : ""}${result ? `<div class="result" aria-label="실험 결과">${result}</div>` : ""}${s.jsonFile ? editor : ""}${s.layout === "config" ? configEditor(s.queryNotes) : ""}</div>
-      <footer><p class="record">${esc(s.record)}</p>${promptQuote}</footer>
+      <header class="heading"><${heading} id="title-${s.id}" class="title">${esc(s.title)}</${heading}>${s.line ? `<p class="line">${esc(s.line)}</p>` : ""}${s.question ? `<p class="cover-question">${esc(s.question)}</p>` : ""}${inputRow ? `<dl class="case-input">${inputRow}</dl>` : ""}</header>
+      <div class="exhibit${s.photo2 ? " diptych" : ""}">${s.photo ? imagePlate(s.photo) : ""}${s.photo2 ? imagePlate(s.photo2) : ""}${result ? `<div class="result" aria-label="실험 결과">${result}</div>` : ""}${s.jsonFile ? editor : ""}${s.layout === "config" ? configEditor(s.queryNotes) : ""}</div>${s.record || promptQuote ? `
+      <footer>${s.record ? `<p class="record">${esc(s.record)}</p>` : ""}${promptQuote}</footer>` : ""}
       <button class="page-number" aria-label="발표 메뉴, ${label}" title="발표 메뉴 (M)">${label}</button>
     </section>`;
   });

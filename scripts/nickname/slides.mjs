@@ -465,19 +465,7 @@ export const slides = [
     "id": "setup",
     "detail": "검색 결과 수집, 로컬 모델 실행, 운영자 검토까지 주요 단계의 연결을 마쳤다. 장비 조달과 접근 권한 설정은 발표자의 진행 기록에 따른 설명이다. 정상 입력 판별과 변형 표기 복원은 후속 과제로 남아 있다. 이 장은 장비와 접속 상태를 확인한 기록이다.",
     "title": "개인 장비와 공동 연구 환경",
-    "line": "장비 조달과 공동 연구자의 보안 접속을 준비하면서, 검색·생성·검수를 연결한 뒤 실험할 시간이 짧았다.",
     "layout": "split",
-    "photo": "hardware-check.png",
-    "record": "이 PC의 GPU 조회 · 재부팅 후 접근 점검",
-    "inputs": [
-      [
-        "장비 조회",
-        "lspci"
-      ],
-      [
-        "접근 점검",
-        "jq '.success, .checks.https' reboot-result.json"
-      ]
-    ]
+    "photo": "hardware-check.png"
   }
 ];

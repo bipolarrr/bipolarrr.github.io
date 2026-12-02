@@ -135,3 +135,7 @@ dialog button,.commands a,.keyboard-tools button{background:transparent;padding:
 @media(max-width:650px) and (orientation:portrait){
   #evidence-comparison .result table{font-size:3vw}
 }
+
+@media print, (min-width:651px), (orientation:landscape){
+  #setup .exhibit{top:21%;height:69%}
+}

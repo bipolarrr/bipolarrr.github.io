@@ -44,7 +44,6 @@
   "hardware-check.png": {
     "alt": "이 PC의 GPU 모델명과 익명 데이터 요청 검증 결과를 읽은 실제 터미널 출력",
     "credit": "연구용 PC · 로컬 출력",
-    "caption": "GPU 조회와 재부팅 후 HTTPS 점검",
     "sourceName": "lspci · reboot-result.json"
   },
   "gtx-1660-super.png": {
