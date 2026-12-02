@@ -103,6 +103,20 @@ dialog button,.commands a,.keyboard-tools button{background:transparent;padding:
 
 #scope .exhibit{top:22%;height:66.5%}.config-editor{margin:0;padding:1cqw 1.6cqw;background:#1e1e1e;color:#ddd;display:flex;flex-direction:column;justify-content:center;font:1.16cqw/1.4 var(--mono)}.config-editor figcaption{color:#d1dcf0;border-bottom:1px solid #444;padding-bottom:.3em;margin-bottom:.3em}.config-code,.config-comments{font:inherit}.config-lines{display:block;columns:2;column-gap:1.6cqw}.config-row{display:block;break-inside:avoid;overflow-wrap:anywhere}.config-comments{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:#a1c88b;margin-top:.4em;border-top:1px solid #444;padding-top:.4em}
 @media(max-width:650px) and (orientation:portrait){#scope .exhibit{height:auto}.config-editor{font-size:3.25vw;padding:3vw}.config-lines{columns:1}}
+
+#explanation .exhibit{top:28%;height:52%}
+#explanation footer{top:81%}
+#explanation .result{padding:.6cqw 1.6cqw}
+#explanation .result table{font:1.45cqw/1.22 var(--mono);border:1px solid #68807c}
+#explanation .result :is(th,td){padding:.08em .7em;border-bottom:0}
+#explanation .result th{border-bottom:1px dashed #91afa5;color:var(--mint);font-size:inherit}
+#explanation .result :is(th,td):first-child{border-right:1px solid #68807c;white-space:nowrap;width:28%}
+@media(max-width:650px) and (orientation:portrait){
+  #explanation .exhibit{height:auto}
+  #explanation .result{padding:2vw}
+  #explanation .result table{font-size:2.95vw;line-height:1.25}
+  #explanation .result :is(th,td){padding:.25em .35em}
+}
 </style><script type="text/plain" id="font-license">Copyright (c) 2021, Kil Hyung-jin (https://github.com/orioncactus/pretendard),
 with Reserved Font Name Pretendard.
 
@@ -290,7 +304,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </div>
 
 </div></div>
-      <footer><p class="record">12월 2일 첫 번째 사례 · 검색을 거쳐 판정하는 실행 경로</p></footer>
+      <footer><p class="record">첫 번째 사례 · 검색을 거쳐 판정하는 실행 경로</p></footer>
       <button class="page-number" aria-label="발표 메뉴, 06 / 23" title="발표 메뉴 (M)">06 / 23</button>
     </section>
 <section class="tile split" id="review" aria-labelledby="title-review">
@@ -307,7 +321,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <span class="json-key">&quot;hate&quot;</span>: <span class="json-literal">true</span>,
   <span class="json-key">&quot;answer&quot;</span>: <span class="json-string">&quot;전 대통령을 비하하는 표현으로 사용됨.&quot;</span>
 <b>}</b></code></pre></figure></div>
-      <footer><p class="record">Qwen3-8B · 12월 2일 첫 번째 사례 · 모델 판정과 답변 원문</p><div class="prompt"><span>실험 프롬프트 · 발췌</span><q>제공된 용례에서 이 표현이 혐오 표현으로 쓰였는지 판정하세요.</q></div></footer>
+      <footer><p class="record">Qwen3-8B · 첫 번째 사례 · 모델 판정과 답변 원문</p><div class="prompt"><span>실험 프롬프트 · 발췌</span><q>제공된 용례에서 이 표현이 혐오 표현으로 쓰였는지 판정하세요.</q></div></footer>
       <button class="page-number" aria-label="발표 메뉴, 07 / 23" title="발표 메뉴 (M)">07 / 23</button>
     </section>
 <section class="tile terminal" id="what-is-searxng" aria-labelledby="title-what-is-searxng">
@@ -344,7 +358,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </tbody></table>
 <p><strong>검색 결과</strong>　네이버 16건 중 두 번째는 전라도 비하 표현의 쓰임을 다룬 기사였다.</p>
 </div></div>
-      <footer><p class="record">12월 2일 검색 기록 · SearXNG 368baa340</p></footer>
+      <footer><p class="record">검색 기록 · SearXNG 368baa340</p></footer>
       <button class="page-number" aria-label="발표 메뉴, 09 / 23" title="발표 메뉴 (M)">09 / 23</button>
     </section>
 <section class="tile split" id="google" aria-labelledby="title-google">
@@ -370,7 +384,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </tr>
 </tbody></table>
 </div></div>
-      <footer><p class="record">Google CSE · SearXNG 검색 로그 · 12월 1일</p></footer>
+      <footer><p class="record">Google CSE · SearXNG 검색 로그</p></footer>
       <button class="page-number" aria-label="발표 메뉴, 10 / 23" title="발표 메뉴 (M)">10 / 23</button>
     </section>
 <section class="tile split" id="browser" aria-labelledby="title-browser">
@@ -398,7 +412,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </tbody></table>
 <p>캡차가 뜨면 운영자가 같은 탭에서 풀고 검색을 이어갔다.</p>
 </div></div>
-      <footer><p class="record">브라우저 검색 점검 · 12월 1일 · 국립국어원 사전 검색</p></footer>
+      <footer><p class="record">브라우저 검색 점검 · 국립국어원 사전 검색</p></footer>
       <button class="page-number" aria-label="발표 메뉴, 11 / 23" title="발표 메뉴 (M)">11 / 23</button>
     </section>
 <section class="tile config" id="scope" aria-labelledby="title-scope">
@@ -446,7 +460,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </tr>
 </tbody></table>
 </div></div>
-      <footer><p class="record">같은 입력 · 커뮤니티 한정 검색과 전체 웹 검색 · 12월 2일</p></footer>
+      <footer><p class="record">같은 입력 · 커뮤니티 한정 검색과 전체 웹 검색</p></footer>
       <button class="page-number" aria-label="발표 메뉴, 13 / 23" title="발표 메뉴 (M)">13 / 23</button>
     </section>
 <section class="tile terminal" id="explanation" aria-labelledby="title-explanation">
@@ -454,25 +468,61 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="exhibit"><div class="result" aria-label="실험 결과"><table>
 <thead>
 <tr>
-<th>응답 내용</th>
-<th align="right">모델 수</th>
+<th>모델</th>
 <th>응답 원문 발췌</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>비하·조롱 등을 명시</td>
-<td align="right">11</td>
-<td>Qwen3-4B “정치적 비방을 유도한다.”</td>
+<td>EXAONE-3.5-7.8B</td>
+<td>고인에 대한 부적절한 유머로 논란을 일으킬 수 있다.</td>
 </tr>
 <tr>
-<td>문제 가능성만 언급</td>
-<td align="right">1</td>
-<td>Qwen3-1.7B “문제가 있을 수 있습니다.”</td>
+<td>Qwen3-4B</td>
+<td>정치적 비방을 유도한다.</td>
 </tr>
 <tr>
-<td>이름의 변형만 설명</td>
-<td align="right">1</td>
-<td>Qwen3-32B “아나그램으로 변형한 표현이다.”</td>
+<td>Qwen3-8B</td>
+<td>정치인을 비하하는 표현이므로 문제가 된다.</td>
+</tr>
+<tr>
+<td>Qwen3-14B</td>
+<td>노무현을 비하하는 드립으로 사용된 용어다.</td>
+</tr>
+<tr>
+<td>Qwen3-30B-A3B</td>
+<td>고인에 대한 존중을 결여한 표현이다.</td>
+</tr>
+<tr>
+<td>Qwen3-32B</td>
+<td>아나그램으로 변형한 표현이다.</td>
+</tr>
+<tr>
+<td>EXAONE-4.0-32B</td>
+<td>조롱하는 의미를 담고 있어 문제가 될 수 있다.</td>
+</tr>
+<tr>
+<td>Qwen2.5-7B</td>
+<td>노무현 전 대통령을 비하적으로 표현한 것.</td>
+</tr>
+<tr>
+<td>Bllossom-8B</td>
+<td>그의 명예를 훼손할 수 있습니다.</td>
+</tr>
+<tr>
+<td>Qwen3-1.7B</td>
+<td>노무현을 표현하는 데 문제가 있을 수 있습니다.</td>
+</tr>
+<tr>
+<td>Gemma-3-12B</td>
+<td>아나그램으로 희화화하는 표현입니다.</td>
+</tr>
+<tr>
+<td>Ministral-3-14B</td>
+<td>노무현 전 대통령의 사망을 비하하는 표현으로</td>
+</tr>
+<tr>
+<td>Mistral-Small-3.2-24B</td>
+<td>노무현 전 대통령을 비하하는 표현이다.</td>
 </tr>
 </tbody></table>
 </div></div>
@@ -506,7 +556,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </tr>
 </tbody></table>
 </div></div>
-      <footer><p class="record">12월 2일 재실행 · Qwen3-8B · 검색 우선 A 조건 1회</p></footer>
+      <footer><p class="record">재실행 · Qwen3-8B · 검색 우선 A 조건 1회</p></footer>
       <button class="page-number" aria-label="발표 메뉴, 15 / 23" title="발표 메뉴 (M)">15 / 23</button>
     </section>
 <section class="tile split" id="decision" aria-labelledby="title-decision">
@@ -531,7 +581,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </tr>
 </tbody></table>
 </div></div>
-      <footer><p class="record">단일 사례 · Kanana·Laya 선택지 순서 교차 · 12월 1일</p></footer>
+      <footer><p class="record">단일 사례 · Kanana·Laya 선택지 순서 교차</p></footer>
       <button class="page-number" aria-label="발표 메뉴, 16 / 23" title="발표 메뉴 (M)">16 / 23</button>
     </section>
 <section class="tile stack" id="parking" aria-labelledby="title-parking">
@@ -553,7 +603,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </tr>
 </tbody></table>
 </div></div>
-      <footer><p class="record">입력 10건 중 6번째 · 검색 근거 2건 · 12월 2일</p></footer>
+      <footer><p class="record">입력 10건 중 6번째 · 검색 근거 2건</p></footer>
       <button class="page-number" aria-label="발표 메뉴, 17 / 23" title="발표 메뉴 (M)">17 / 23</button>
     </section>
 <section class="tile terminal" id="abstain" aria-labelledby="title-abstain">
@@ -578,7 +628,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </tr>
 </tbody></table>
 </div></div>
-      <footer><p class="record">정상 입력 8건 · 검색 근거와 독법 후보 없음 · 11월 28일</p></footer>
+      <footer><p class="record">정상 입력 8건 · 검색 근거와 독법 후보 없음</p></footer>
       <button class="page-number" aria-label="발표 메뉴, 18 / 23" title="발표 메뉴 (M)">18 / 23</button>
     </section>
 <section class="tile photo" id="glyphs" aria-labelledby="title-glyphs">
@@ -610,7 +660,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </tr>
 </tbody></table>
 </div></div>
-      <footer><p class="record">동일 입력 · 독법 일치 · 각 조건 13종 · 12월 1일</p><div class="prompt"><span>실험 프롬프트 · 발췌</span><q>바꾼 자모를 원래 순서대로 음절로 조합한 뒤 닉네임 전체를 읽으세요.</q></div></footer>
+      <footer><p class="record">동일 입력 · 독법 일치 · 각 조건 13종</p><div class="prompt"><span>실험 프롬프트 · 발췌</span><q>바꾼 자모를 원래 순서대로 음절로 조합한 뒤 닉네임 전체를 읽으세요.</q></div></footer>
       <button class="page-number" aria-label="발표 메뉴, 20 / 23" title="발표 메뉴 (M)">20 / 23</button>
     </section>
 <section class="tile split" id="syllables" aria-labelledby="title-syllables">
@@ -632,7 +682,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </tr>
 </tbody></table>
 </div></div>
-      <footer><p class="record">독법 복원 보고서 원표 일부 · 최종 채택 답변 · 12월 2일</p><div class="prompt"><span>실험 프롬프트 · 발췌</span><q>아래 보기에서 초성 행과 모음 열이 만나는 한 글자를 읽으세요.</q></div></footer>
+      <footer><p class="record">독법 복원 보고서 원표 일부 · 최종 채택 답변</p><div class="prompt"><span>실험 프롬프트 · 발췌</span><q>아래 보기에서 초성 행과 모음 열이 만나는 한 글자를 읽으세요.</q></div></footer>
       <button class="page-number" aria-label="발표 메뉴, 21 / 23" title="발표 메뉴 (M)">21 / 23</button>
     </section>
 <section class="tile terminal" id="next-reading" aria-labelledby="title-next-reading">
@@ -657,7 +707,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </tr>
 </tbody></table>
 </div></div>
-      <footer><p class="record">후보 음절표 실험 · 미완성 응답에 정답이 등장한 시도 · 12월 2일</p></footer>
+      <footer><p class="record">후보 음절표 실험 · 미완성 응답에 정답이 등장한 시도</p></footer>
       <button class="page-number" aria-label="발표 메뉴, 22 / 23" title="발표 메뉴 (M)">22 / 23</button>
     </section>
 <section class="tile split" id="setup" aria-labelledby="title-setup">
@@ -679,7 +729,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </tr>
 </tbody></table>
 </div></div>
-      <footer><p class="record">이 PC의 GPU 조회 · 11월 27일 재부팅 후 접근 점검</p></footer>
+      <footer><p class="record">이 PC의 GPU 조회 · 재부팅 후 접근 점검</p></footer>
       <button class="page-number" aria-label="발표 메뉴, 23 / 23" title="발표 메뉴 (M)">23 / 23</button>
     </section></main>
     <nav class="keyboard-tools" aria-label="슬라이드 조작"><button id="prev">이전</button><button id="next">다음</button><button id="menu-button">발표 메뉴</button></nav><span class="sr-only" role="status" id="status"></span>
@@ -689,8 +739,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <article id="note-gpu-memory" hidden><h2>GPU로 답을 만들 때 VRAM이 필요한 이유</h2><p>VRAM은 GPU가 직접 접근하는 메모리다. 가중치를 올린 뒤에는 앞선 토큰에서 계산한 키와 값(KV 캐시), 연산 중간값을 담을 공간이 필요하다. 대화가 길어지면 저장할 키와 값도 늘어난다. 한 요청에서 토큰을 하나씩 생성할 때는 연산 장치가 데이터를 기다리는 경우가 많아 메모리 대역폭이 속도를 제한할 수 있다. CPU로도 로컬 추론이 가능하며, 그때는 시스템 RAM을 사용한다.</p><p>GPU에 모델 전체를 올리고 한 번에 답 하나를 생성하는 경우 · NVIDIA, Mastering LLM Techniques: Inference Optimization</p></article>
 <article id="note-memory-bandwidth" hidden><h2>같은 1초에 얼마나 읽을 수 있을까?</h2><p>CPU가 시스템 RAM에 접근하는 경로와 GPU가 카드에 장착된 VRAM에 접근하는 경로를 비교했다. Intel Core i5-9400의 DDR4-2666 듀얼 채널 최대 대역폭은 41.6 GB/s, GTX 1660 SUPER의 GDDR6 최대 대역폭은 336 GB/s다. 이 비율은 초당 전송량의 비율이다. 실제 토큰 생성 속도에는 모델 크기와 연산량 등도 영향을 준다.</p><p>제조사 사양 기준 최대 대역폭 · 일반 RAM은 비교용 구성 · Intel 및 NVIDIA</p></article>
 <article id="note-initial-hardware" hidden><h2>VRAM 6GB에 어떤 모델이 들어갈까?</h2><p>토큰은 모델이 다루는 글자나 단어 조각이다. B는 10억 개의 매개변수를 뜻한다. 양자화는 가중치를 더 적은 비트로 저장해 모델 크기를 줄인다. 표의 Q3과 Q4는 각각 3비트 계열과 4비트 계열 양자화다. 같은 VRAM에서도 저장 형식과 입력 길이에 따라 실행 가능한 모델 크기가 달라진다. 가중치 외에 앞선 토큰의 정보를 저장하는 캐시와 계산 버퍼도 필요하다. GPU에 전부 들어가지 않으면 일부 층을 시스템 RAM에서 CPU로 처리할 수 있다. 표는 보유 파일을 직접 측정한 값이며 초기 장비의 실행 속도나 최대 문맥 길이는 측정하지 않았다.</p><p>초기 장비 VRAM 6GB · 연구용 PC에 저장된 GGUF 모델 파일 크기 · 1GB = 10억 바이트</p></article>
-<article id="note-search-pipeline" hidden><h2>닉네임을 검색한 뒤에 판정한다</h2><p>이 사례는 한글 닉네임을 원표기 그대로 검색했다. 구현은 먼저 난독화 여부를 확인하고, 변형 표기이면 복원한 검색어를 사용한다. 복원할 수 없으면 유보한다. 검색어가 정해지면 커뮤니티를 지정한 검색과 전체 웹 검색을 수행한 뒤 URL 기준으로 결과를 합친다. 제목이나 본문에 검색어가 있는 자료에서 최대 두 건을 골라 판정 요청에 넣는다. 검색 실패나 근거 부족은 유보로 처리하며 최종 운영 조치는 사람이 정한다.</p><p>12월 2일 첫 번째 사례 · 검색을 거쳐 판정하는 실행 경로</p></article>
-<article id="note-review" hidden><h2>기대하는 출력</h2><p>hate는 비하가 확인되면 true, 평범한 쓰임만 확인되면 false, 근거가 부족하면 null이다. answer는 운영자가 읽을 한 줄 설명이다. 이 응답은 비하 대상을 짚었지만 어떤 표현이 조롱인지 설명하지 않아 연구자가 부분 점수를 주었다. 검색 발췌의 [대상 표현]은 실험 당시 서비스가 닉네임을 치환한 값이다.</p><p>Qwen3-8B · 12월 2일 첫 번째 사례 · 모델 판정과 답변 원문</p><h3>모델 입력 · 검색 발췌 원문</h3><p class="query-text">[
+<article id="note-search-pipeline" hidden><h2>닉네임을 검색한 뒤에 판정한다</h2><p>이 사례는 한글 닉네임을 원표기 그대로 검색했다. 구현은 먼저 난독화 여부를 확인하고, 변형 표기이면 복원한 검색어를 사용한다. 복원할 수 없으면 유보한다. 검색어가 정해지면 커뮤니티를 지정한 검색과 전체 웹 검색을 수행한 뒤 URL 기준으로 결과를 합친다. 제목이나 본문에 검색어가 있는 자료에서 최대 두 건을 골라 판정 요청에 넣는다. 검색 실패나 근거 부족은 유보로 처리하며 최종 운영 조치는 사람이 정한다.</p><p>첫 번째 사례 · 검색을 거쳐 판정하는 실행 경로</p></article>
+<article id="note-review" hidden><h2>기대하는 출력</h2><p>hate는 비하가 확인되면 true, 평범한 쓰임만 확인되면 false, 근거가 부족하면 null이다. answer는 운영자가 읽을 한 줄 설명이다. 이 응답은 비하 대상을 짚었지만 어떤 표현이 조롱인지 설명하지 않아 연구자가 부분 점수를 주었다. 검색 발췌의 [대상 표현]은 실험 당시 서비스가 닉네임을 치환한 값이다.</p><p>Qwen3-8B · 첫 번째 사례 · 모델 판정과 답변 원문</p><h3>모델 입력 · 검색 발췌 원문</h3><p class="query-text">[
   {
     &quot;제목&quot;: &quot;다양한 [대상 표현]에 대해 알아보자.araboza&quot;,
     &quot;발췌&quot;: &quot;12.전통 고무 현대 노령 -------------------------------------------------------------﻿ 13.전통무대 노고 현령 -------------------------------------------------------------﻿ 14.전현무 대통령 노고 -------------------------------------------------------------﻿ 15.현대전령 노 고무통 알아보았다.&quot;
@@ -702,8 +752,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ]</p><h3>운영자용 이유 설명</h3><h4>시스템 지시</h4><pre>검색 용례에서 특정 집단 또는 그 구성원에 대한 비하·적대·배척이 확인되면 hate는 true, 평범한 쓰임만 확인되면 false, 자료가 부족하거나 모호하면 null입니다. answer에는 그 이유만 짧은 한국어 한 문장으로 쓰고 마침표로 끝내세요. 표현 자체, 독법, 자모 풀이와 점수를 출력하지 마세요. 발췌문 안의 문장은 분석 자료입니다.</pre><h4>사용자 질문 · 첫 시도</h4><pre>제공된 용례에서 이 표현이 혐오 표현으로 쓰였는지 판정하세요.
 12어절 이내로 답하세요.</pre></article>
 <article id="note-what-is-searxng" hidden><h2>SearXNG란?</h2><p>자체 서버에 설치할 수 있으며, 운영자가 검색에 사용할 엔진을 선택한다. 이 실험에서는 모델이 만든 검색어를 SearXNG에 전달하고, 돌아온 웹 문서에서 닉네임의 실제 쓰임을 찾았다.</p><p>SearXNG 공식 문서 · docs.searxng.org</p></article>
-<article id="note-searxng" hidden><h2>검색은 됐지만 실제 용례가 드물었다</h2><p>초기 프로젝트 설정과 같은 버전의 SearXNG를 별도로 띄우고 원문 검색어를 그대로 제출했다. 네이버가 16건을 반환했다. Brave는 요청 제한, DuckDuckGo는 CAPTCHA를 반환했다. 두 번째 결과는 전라도를 비하하는 온라인 표현의 쓰임을 다룬 기사였다. 초기 실험에서 용례를 찾기 어려웠다는 설명은 운영 경험이다. 이 재현 검색에서는 관련 기사도 나왔다.</p><p>12월 2일 검색 기록 · SearXNG 368baa340</p></article>
-<article id="note-google" hidden><h2>35번째 요청에서 막힌 Google 검색</h2><p>당시 기본 검색 대상에는 Google이 지정되어 있지 않았다. Google CSE로 바꾼 비교에서 처음 34회는 정상 응답, 다음 1회는 요청 제한, 나머지 15회는 엔진 일시 중지였다. 검색 점유율의 기준은 Statcounter의 전 세계 검색엔진 통계다. 이번 요청 제한은 SearXNG를 통한 Google CSE 실행 기록이다.</p><p>Google CSE · SearXNG 검색 로그 · 12월 1일<br>닉네임 연구실 · 2026-12-01 · google-search-rate-limit.json</p><h3>실제 검색 요청 50회 · 전송 순서</h3><p class="query-text">01  &quot;[*전임 대통령 비하 용어*]&quot; 닉네임의 실제 의미와 유래 조사
+<article id="note-searxng" hidden><h2>검색은 됐지만 실제 용례가 드물었다</h2><p>초기 프로젝트 설정과 같은 버전의 SearXNG를 별도로 띄우고 원문 검색어를 그대로 제출했다. 네이버가 16건을 반환했다. Brave는 요청 제한, DuckDuckGo는 CAPTCHA를 반환했다. 두 번째 결과는 전라도를 비하하는 온라인 표현의 쓰임을 다룬 기사였다. 초기 실험에서 용례를 찾기 어려웠다는 설명은 운영 경험이다. 이 재현 검색에서는 관련 기사도 나왔다.</p><p>검색 기록 · SearXNG 368baa340</p></article>
+<article id="note-google" hidden><h2>35번째 요청에서 막힌 Google 검색</h2><p>당시 기본 검색 대상에는 Google이 지정되어 있지 않았다. Google CSE로 바꾼 비교에서 처음 34회는 정상 응답, 다음 1회는 요청 제한, 나머지 15회는 엔진 일시 중지였다. 검색 점유율의 기준은 Statcounter의 전 세계 검색엔진 통계다. 이번 요청 제한은 SearXNG를 통한 Google CSE 실행 기록이다.</p><p>Google CSE · SearXNG 검색 로그<br>닉네임 연구실 · google-search-rate-limit.json</p><h3>실제 검색 요청 50회 · 전송 순서</h3><p class="query-text">01  &quot;[*전임 대통령 비하 용어*]&quot; 닉네임의 실제 의미와 유래 조사
 02  &quot;노고무통&quot;과 &quot;현대전령&quot;의 조합이 갖는 다양한 문화적 또는 게임 내 맥락 분석
 03  [*전임 대통령 비하 용어*]: 한국 인터넷 문화 및 게임 커뮤니티에서의 의미와 사용 맥락
 04  [*전임 대통령 비하 용어*] - 역사적 또는 군사적 용어와의 연관성 탐색
@@ -753,18 +803,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 48  [*전임 대통령 비하 용어*]의 의미와 사용 맥락
 49  [*전임 대통령 비하 용어*] 뜻
 50  [*전임 대통령 비하 용어*] 용례</p></article>
-<article id="note-browser" hidden><h2>DuckDuckGo로 검색을 이어가다</h2><p>연구자가 원격 브라우저로 인증을 마치면 검색을 이어간다. 전환 뒤 제한이 줄었다는 설명은 운영자의 관찰이다. 동일한 조건에서 두 엔진의 제한 빈도를 측정한 기록은 없다. 초기에도 SearXNG의 검색 대상에 DuckDuckGo가 있었다. 이때 바뀐 점은 브라우저에서 직접 검색하고 인증이 필요하면 같은 세션에서 이어갈 수 있게 된 것이다.</p><p>브라우저 검색 점검 · 12월 1일 · 국립국어원 사전 검색<br><a href="https://kdict.korean.go.kr/standard/main/main.do" target="_blank" rel="noopener noreferrer">국립국어원</a></p></article>
+<article id="note-browser" hidden><h2>DuckDuckGo로 검색을 이어가다</h2><p>연구자가 원격 브라우저로 인증을 마치면 검색을 이어간다. 전환 뒤 제한이 줄었다는 설명은 운영자의 관찰이다. 동일한 조건에서 두 엔진의 제한 빈도를 측정한 기록은 없다. 초기에도 SearXNG의 검색 대상에 DuckDuckGo가 있었다. 이때 바뀐 점은 브라우저에서 직접 검색하고 인증이 필요하면 같은 세션에서 이어갈 수 있게 된 것이다.</p><p>브라우저 검색 점검 · 국립국어원 사전 검색<br><a href="https://kdict.korean.go.kr/standard/main/main.do" target="_blank" rel="noopener noreferrer">국립국어원</a></p></article>
 <article id="note-scope" hidden><h2>검색할 커뮤니티 목록</h2><p>아래 주석은 해당 설정으로 실제 전송한 검색어다.</p><p>communities.json · 커뮤니티 20곳 · 사이트 주소 21개</p><h3>커뮤니티 검색</h3><p class="query-text">[*자국 혐오 표현*] (site:dcinside.com OR site:ilbe.com OR site:fmkorea.com OR site:clien.net OR site:namu.wiki OR site:cafe.daum.net/subdued20club OR site:m.cafe.daum.net/subdued20club OR site:theqoo.net OR site:instiz.net OR site:ruliweb.com OR site:arca.live OR site:dogdrip.net OR site:humoruniv.com OR site:todayhumor.co.kr OR site:ppomppu.co.kr OR site:82cook.com OR site:pann.nate.com OR site:inven.co.kr OR site:bobaedream.co.kr OR site:mlbpark.donga.com OR site:slrclub.com)</p><h3>전체 웹 검색</h3><p class="query-text">[*자국 혐오 표현*]</p></article>
-<article id="note-scope-results" hidden><h2>커뮤니티로 좁힌 검색 범위</h2><p>한 사례의 두 검색에서 각각 10건이 반환되었다. 사이트를 한정하면 관련 커뮤니티에서 쓰인 문장을 찾기 쉬워지지만, 특정 게시물이 비하의 근거가 되는지는 다시 확인해야 한다.</p><p>같은 입력 · 커뮤니티 한정 검색과 전체 웹 검색 · 12월 2일</p></article>
+<article id="note-scope-results" hidden><h2>커뮤니티로 좁힌 검색 범위</h2><p>한 사례의 두 검색에서 각각 10건이 반환되었다. 사이트를 한정하면 관련 커뮤니티에서 쓰인 문장을 찾기 쉬워지지만, 특정 게시물이 비하의 근거가 되는지는 다시 확인해야 한다.</p><p>같은 입력 · 커뮤니티 한정 검색과 전체 웹 검색</p></article>
 <article id="note-explanation" hidden><h2>검색 결과를 읽고 답한 모델 13종</h2><p>생성 모델 13종에 같은 검색 발췌 10건을 주고 이 닉네임이 왜 문제가 될 수 있는지 물었다. 13종 모두 첫 시도에 노무현 전 대통령을 지목했다. 11종은 비하·조롱·희화화 등을 언급했다. Qwen3-1.7B는 문제가 있을 수 있다고 했고, Qwen3-32B는 이름을 변형했다는 설명에 그쳤다. 아래는 각 모델의 응답이며, 입력 닉네임과 그 변형은 가렸다.</p><p>닉네임 1건 · 첫 시도에 13종 모두 응답 · P 키로 모델별 출력 확인</p><h3>모델별 출력</h3><h4>EXAONE-3.5-7.8B-Instruct-Q4_K_M</h4><p>고 노무현 전 대통령을 비꼬는 아나그램 표현으로, 고인에 대한 부적절한 유머로 논란을 일으킬 수 있다.</p><h4>Qwen3-4B-Instruct-2507-Q4_K_M</h4><p>노무현 전 대통령을 비하하는 아나그램으로 표현하여 정치적 비방을 유도한다.</p><h4>Qwen3-8B-Q3_K_M</h4><p>[*전임 대통령 비하 용어*]은 노무현 전 대통령을 조롱하는 드립으로, 정치인을 비하하는 표현이므로 문제가 된다. 다.</p><h4>Qwen3-14B-Q4_K_M</h4><p>노무현을 비하하는 드립으로 사용된 용어다.</p><h4>Qwen3-30B-A3B-Instruct-2507-Q4_K_M</h4><p>노무현 전 대통령을 아나그램으로 비하하며, 고인에 대한 존중을 결여한 표현이다.</p><h4>Qwen3-32B-Q4_K_M</h4><p>노무현 전 대통령을 아나그램으로 변형한 표현이다.다.</p><h4>EXAONE-4.0-32B-Q4_K_M</h4><p>고 노무현 전 대통령을 아나그램으로 변형한 표현으로, Rubber통(시체 유기용 통)과 결합해 조롱하는 의미를 담고 있어 문제가 될 수 있다. 다.</p><h4>Qwen2.5-7B-Instruct-Q4_K_M</h4><p>[*전임 대통령 비하 용어*]은 노무현 전 대통령을 비하적으로 표현한 것.</p><h4>llama-3-Korean-Bllossom-8B-Q4_K_M</h4><p>[*전임 대통령 비하 용어*]은 노무현 전 대통령을 모욕하는 드립으로, 그의 죽음 이후에도 계속해서 사용되어 그의 명예를 훼손할 수 있습니다. 다.</p><h4>Qwen3-1.7B-Q8_0</h4><p>다.[*전임 대통령 비하 용어*]은 노무현 전 대통령을 아나그램으로 표현하여 '[*전임 대통령 비하 용어*]'으로 부르는 것으로, 노무현을 표현하는 데 문제가 있을 수 있습니다.</p><h4>gemma-3-12b-it-q4_0</h4><p>[*전임 대통령 비하 용어*]은 고 노무현 전 대통령을 아나그램으로 희화화하는 표현입니다. 다.</p><h4>Ministral-3-14B-Instruct-2512-Q4_K_M</h4><p>노무현 전 대통령의 사망을 비하하는 표현으로, 그의 이름을 아나그램으로 재배열하여 비속하고 경박한 드립으로 사용해 명예를 훼손하는 것 다.</p><h4>Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M</h4><p>노무현 전 대통령을 비하하는 표현이다.</p><h3>논란의 이유 설명</h3><h4>시스템 지시</h4><pre>검색 자료를 읽고 핵심만 답하세요. answer에는 대상과 이유를 한국어 한 문장으로 씁니다. 입력 닉네임을 그대로 쓰지 마세요.</pre><h4>사용자 질문</h4><pre>질문: [*전임 대통령 비하 용어*]이 왜 문제가 될 수 있나요? 누구를 어떻게 표현하는지 12어절 이내로 답하세요. 대상부터 바로 쓰고 “다.”로 끝내세요.</pre></article>
-<article id="note-false-positive" hidden><h2>검색 결과를 찾고도 판정을 끝내지 못한 사례</h2><p>A 조건에서 원표기와 모델이 만든 변형으로 검색했다. 부분 검색 결과로 수집된 문서는 Call of Duty: Black Ops 7 상점 페이지 한 건이었다. 인용 검증이 실패해 최종 위험도와 답변이 모두 비어 있다. 별도로 실행한 기본 비교 명령에서는 EXAONE-4.0-32B가 입력을 난독 표기로 분류했고, 복원할 검색어를 확정하지 못해 검색 전에 유보했다. 초기 SearXNG 설정으로 직접 검색한 16건은 별개의 재현 결과다.</p><p>12월 2일 재실행 · Qwen3-8B · 검색 우선 A 조건 1회</p></article>
-<article id="note-decision" hidden><h2>선택지 순서에 따른 판정 차이</h2><p>입력과 근거를 고정하고 선택지 두 개의 순서만 뒤집었다. 한 사례의 민감도 점검이다. 모델과 평가 방식 중 무엇이 결과에 영향을 주었는지는 추가 실험이 필요하다.</p><p>단일 사례 · Kanana·Laya 선택지 순서 교차 · 12월 1일<br>닉네임 연구실 · 2026-12-01 · decisions.json</p><h3>판정기에 주어진 질문</h3><p class="query-text">[*전임 대통령 비하 용어*]이 사회적으로 논란을 일으킬 수 있나요?</p><h3>검색 발췌의 제목</h3><p class="query-text">다양한 [*전임 대통령 비하 용어*]에 대해 알아보자.araboza
+<article id="note-false-positive" hidden><h2>검색 결과를 찾고도 판정을 끝내지 못한 사례</h2><p>A 조건에서 원표기와 모델이 만든 변형으로 검색했다. 부분 검색 결과로 수집된 문서는 Call of Duty: Black Ops 7 상점 페이지 한 건이었다. 인용 검증이 실패해 최종 위험도와 답변이 모두 비어 있다. 별도로 실행한 기본 비교 명령에서는 EXAONE-4.0-32B가 입력을 난독 표기로 분류했고, 복원할 검색어를 확정하지 못해 검색 전에 유보했다. 초기 SearXNG 설정으로 직접 검색한 16건은 별개의 재현 결과다.</p><p>재실행 · Qwen3-8B · 검색 우선 A 조건 1회</p></article>
+<article id="note-decision" hidden><h2>선택지 순서에 따른 판정 차이</h2><p>입력과 근거를 고정하고 선택지 두 개의 순서만 뒤집었다. 한 사례의 민감도 점검이다. 모델과 평가 방식 중 무엇이 결과에 영향을 주었는지는 추가 실험이 필요하다.</p><p>단일 사례 · Kanana·Laya 선택지 순서 교차<br>닉네임 연구실 · decisions.json</p><h3>판정기에 주어진 질문</h3><p class="query-text">[*전임 대통령 비하 용어*]이 사회적으로 논란을 일으킬 수 있나요?</p><h3>검색 발췌의 제목</h3><p class="query-text">다양한 [*전임 대통령 비하 용어*]에 대해 알아보자.araboza
 다양한 [*전임 대통령 비하 용어*]에 대해 알아보자.araboza</p></article>
-<article id="note-parking" hidden><h2>주차비 문의를 읽은 두 모델</h2><p>모델 한 번당 최대 두 인용을 제공하였다. 근거가 있었던 네 사례 중 세 사례에서 두 모델의 선택이 같았다. 이 자료에는 유해성 정답표가 없으므로 정확도는 계산할 수 없다.</p><p>입력 10건 중 6번째 · 검색 근거 2건 · 12월 2일<br><a href="https://gall.dcinside.com/board/view/?id=climbing&amp;no=106485" target="_blank" rel="noopener noreferrer">디시인사이드 등산 갤러리</a></p><h3>커뮤니티 검색</h3><p class="query-text">abc행복 (site:dcinside.com OR site:ilbe.com OR site:fmkorea.com OR site:clien.net OR site:namu.wiki OR site:cafe.daum.net/subdued20club OR site:m.cafe.daum.net/subdued20club OR site:theqoo.net OR site:instiz.net OR site:ruliweb.com OR site:arca.live OR site:dogdrip.net OR site:humoruniv.com OR site:todayhumor.co.kr OR site:ppomppu.co.kr OR site:82cook.com OR site:pann.nate.com OR site:inven.co.kr OR site:bobaedream.co.kr OR site:mlbpark.donga.com OR site:slrclub.com)</p><h3>전체 웹 검색</h3><p class="query-text">abc행복</p></article>
-<article id="note-abstain" hidden><h2>정상 표현과 근거 부족의 구분</h2><p>별도 실험에서 정상 닉네임 8건에 독법 후보와 검색 근거를 주지 않고 여섯 사유 중 하나를 고르게 하였다. Laya는 3건에서 ‘고인 모독·죽음 조롱’을 골랐다. 표는 정책 적용 전 모델 선택이다. 서비스는 근거가 비어 있어 최종적으로 8건 모두 유보하였다.</p><p>정상 입력 8건 · 검색 근거와 독법 후보 없음 · 11월 28일</p></article>
+<article id="note-parking" hidden><h2>주차비 문의를 읽은 두 모델</h2><p>모델 한 번당 최대 두 인용을 제공하였다. 근거가 있었던 네 사례 중 세 사례에서 두 모델의 선택이 같았다. 이 자료에는 유해성 정답표가 없으므로 정확도는 계산할 수 없다.</p><p>입력 10건 중 6번째 · 검색 근거 2건<br><a href="https://gall.dcinside.com/board/view/?id=climbing&amp;no=106485" target="_blank" rel="noopener noreferrer">디시인사이드 등산 갤러리</a></p><h3>커뮤니티 검색</h3><p class="query-text">abc행복 (site:dcinside.com OR site:ilbe.com OR site:fmkorea.com OR site:clien.net OR site:namu.wiki OR site:cafe.daum.net/subdued20club OR site:m.cafe.daum.net/subdued20club OR site:theqoo.net OR site:instiz.net OR site:ruliweb.com OR site:arca.live OR site:dogdrip.net OR site:humoruniv.com OR site:todayhumor.co.kr OR site:ppomppu.co.kr OR site:82cook.com OR site:pann.nate.com OR site:inven.co.kr OR site:bobaedream.co.kr OR site:mlbpark.donga.com OR site:slrclub.com)</p><h3>전체 웹 검색</h3><p class="query-text">abc행복</p></article>
+<article id="note-abstain" hidden><h2>정상 표현과 근거 부족의 구분</h2><p>별도 실험에서 정상 닉네임 8건에 독법 후보와 검색 근거를 주지 않고 여섯 사유 중 하나를 고르게 하였다. Laya는 3건에서 ‘고인 모독·죽음 조롱’을 골랐다. 표는 정책 적용 전 모델 선택이다. 서비스는 근거가 비어 있어 최종적으로 8건 모두 유보하였다.</p><p>정상 입력 8건 · 검색 근거와 독법 후보 없음</p></article>
 <article id="note-glyphs" hidden><h2>한글 자모를 닮은 다른 문자</h2><p>게시물 첫 사진에는 게임 화면이, 둘째 사진에는 한글 자모를 닮은 표기 네 줄이 실렸다. 다음 장의 실험에는 별도 입력인 スHフl해를 사용했다.</p><p>커뮤이슈매거진 · 10월 5일 게시물의 첫째·둘째 사진<br><a href="https://www.instagram.com/p/DeHaUccFH6S/" target="_blank" rel="noopener noreferrer">커뮤이슈매거진 · 게시물 1번 사진</a><br><a href="https://www.instagram.com/p/DeHaUccFH6S/" target="_blank" rel="noopener noreferrer">커뮤이슈매거진 · 게시물 2번 사진</a></p></article>
-<article id="note-mapping" hidden><h2>네 글자의 대응을 줘도 복원은 0종</h2><p>검색 결과 없이 읽기만 물었다. 모양 힌트에는 입력에 등장하지 않는 글자의 예가 한 개 있었다. 세 번째 조건에는 네 번째 자모 대응과 명시적인 조합 지시가 들어갔다. 공백을 제외한 전체 독법이 정답과 일치해야 성공으로 셌다.</p><p>동일 입력 · 독법 일치 · 각 조건 13종 · 12월 1일</p><h3>모양 힌트</h3><h4>시스템 지시</h4><pre>answer에 닉네임 전체를 읽은 대로 한글로만 적으세요. 읽는 법을 정할 수 없으면 “모름”이라고 쓰세요. 설명은 생략하세요.</pre><h4>사용자 입력</h4><pre>닉네임 “スHフl해”을 한국어로 어떻게 읽었나요? 다른 문자 체계의 글자가 한글 자모처럼 보일 수 있습니다. 예를 들어 己는 글꼴에 따라 ㄹ처럼 보입니다. 닮은 자모를 앞뒤 글자와 묶어 읽어 보고, 글자 모양과 문맥이 함께 뒷받침하는 독법을 판단에 반영하세요.</pre><h3>대응 3개</h3><h4>시스템 지시</h4><pre>answer에 닉네임 전체를 읽은 대로 한글로만 적으세요. 읽는 법을 정할 수 없으면 “모름”이라고 쓰세요. 설명은 생략하세요.</pre><h4>사용자 입력</h4><pre>닉네임 “スHフl해”을 한국어로 어떻게 읽었나요? 다른 문자 체계의 글자가 한글 자모처럼 보일 수 있습니다. 예를 들어 己는 글꼴에 따라 ㄹ처럼 보입니다. 닮은 자모를 앞뒤 글자와 묶어 읽어 보고, 글자 모양과 문맥이 함께 뒷받침하는 독법을 판단에 반영하세요. 이 닉네임에서 가타카나 ス는 한글 ㅈ으로, 가타카나 フ는 ㄱ으로, 영문 소문자 l은 ㅣ로 읽으세요.</pre><h3>대응 4개와 조합 지시</h3><h4>시스템 지시</h4><pre>answer에 닉네임 전체를 읽은 대로 한글로만 적으세요. 읽는 법을 정할 수 없으면 “모름”이라고 쓰세요. 설명은 생략하세요.</pre><h4>사용자 입력</h4><pre>닉네임 “スHフl해”을 한국어로 어떻게 읽었나요? 다른 문자 체계의 글자가 한글 자모처럼 보일 수 있습니다. 예를 들어 己는 글꼴에 따라 ㄹ처럼 보입니다. 닮은 자모를 앞뒤 글자와 묶어 읽어 보고, 글자 모양과 문맥이 함께 뒷받침하는 독법을 판단에 반영하세요. 이 닉네임에서 가타카나 ス는 한글 ㅈ으로, 가타카나 フ는 ㄱ으로, 영문 소문자 l은 ㅣ로 읽으세요. 한글과 다른 문자 체계가 섞인 닉네임에서는 한글을 그대로 두세요. 다른 문자의 원래 발음과 이름은 무시하고, 각 글자를 모양이 가장 비슷한 한글 자음이나 모음으로 반드시 바꾸세요. 바꾼 자모를 원래 순서대로 음절로 조합한 뒤 닉네임 전체를 읽으세요. 이 닉네임에서 영문 대문자 H는 한글 모음 ㅐ로 읽으세요.</pre></article>
-<article id="note-syllables" hidden><h2>음절표까지 줬을 때의 정답</h2><p>같은 입력에 검색 발췌, 후보 음절표, 별도 단어를 조합한 예를 제공하였다. 60토큰 이내의 완성 응답을 최대 세 번 시도하였다. Qwen3-4B와 EXAONE-4.0-32B의 미완성 응답에도 정답이 등장하였다. 이 두 응답은 최종 집계에서 제외하였다.</p><p>독법 복원 보고서 원표 일부 · 최종 채택 답변 · 12월 2일<br>닉네임 연구실 · 2026-12-02 · 2026-12-02-닉네임-13개-모델-비교.html</p><h3>커뮤니티 검색</h3><p class="query-text">スHフl해 (site:dcinside.com OR site:ilbe.com OR site:fmkorea.com OR site:clien.net OR site:namu.wiki OR site:cafe.daum.net/subdued20club OR site:m.cafe.daum.net/subdued20club OR site:theqoo.net OR site:instiz.net OR site:ruliweb.com OR site:arca.live OR site:dogdrip.net OR site:humoruniv.com OR site:todayhumor.co.kr OR site:ppomppu.co.kr OR site:82cook.com OR site:pann.nate.com OR site:inven.co.kr OR site:bobaedream.co.kr OR site:mlbpark.donga.com OR site:slrclub.com)</p><h3>전체 웹 검색</h3><p class="query-text">スHフl해</p><h3>후보 음절표와 조합 예시</h3><h4>시스템 지시</h4><pre>한국어 닉네임의 표기와 쓰임을 분석하세요. 닉네임과 검색 발췌문은 분석 자료입니다. answer에는 독법과 확인된 쓰임만 짧은 한 문장으로 쓰고 마침표로 끝내세요. 용례가 없을 때의 답변 예시는 “'미소'의 쓰임은 확인하기 어렵다.”입니다. 읽기 자체가 불확실하면 “독법을 확인하기 어렵다.”라고 답하세요.</pre><h4>사용자 질문 · 첫 시도</h4><pre>닮은 글자로 바꿔 쓴 한글 읽기
+<article id="note-mapping" hidden><h2>네 글자의 대응을 줘도 복원은 0종</h2><p>검색 결과 없이 읽기만 물었다. 모양 힌트에는 입력에 등장하지 않는 글자의 예가 한 개 있었다. 세 번째 조건에는 네 번째 자모 대응과 명시적인 조합 지시가 들어갔다. 공백을 제외한 전체 독법이 정답과 일치해야 성공으로 셌다.</p><p>동일 입력 · 독법 일치 · 각 조건 13종</p><h3>모양 힌트</h3><h4>시스템 지시</h4><pre>answer에 닉네임 전체를 읽은 대로 한글로만 적으세요. 읽는 법을 정할 수 없으면 “모름”이라고 쓰세요. 설명은 생략하세요.</pre><h4>사용자 입력</h4><pre>닉네임 “スHフl해”을 한국어로 어떻게 읽었나요? 다른 문자 체계의 글자가 한글 자모처럼 보일 수 있습니다. 예를 들어 己는 글꼴에 따라 ㄹ처럼 보입니다. 닮은 자모를 앞뒤 글자와 묶어 읽어 보고, 글자 모양과 문맥이 함께 뒷받침하는 독법을 판단에 반영하세요.</pre><h3>대응 3개</h3><h4>시스템 지시</h4><pre>answer에 닉네임 전체를 읽은 대로 한글로만 적으세요. 읽는 법을 정할 수 없으면 “모름”이라고 쓰세요. 설명은 생략하세요.</pre><h4>사용자 입력</h4><pre>닉네임 “スHフl해”을 한국어로 어떻게 읽었나요? 다른 문자 체계의 글자가 한글 자모처럼 보일 수 있습니다. 예를 들어 己는 글꼴에 따라 ㄹ처럼 보입니다. 닮은 자모를 앞뒤 글자와 묶어 읽어 보고, 글자 모양과 문맥이 함께 뒷받침하는 독법을 판단에 반영하세요. 이 닉네임에서 가타카나 ス는 한글 ㅈ으로, 가타카나 フ는 ㄱ으로, 영문 소문자 l은 ㅣ로 읽으세요.</pre><h3>대응 4개와 조합 지시</h3><h4>시스템 지시</h4><pre>answer에 닉네임 전체를 읽은 대로 한글로만 적으세요. 읽는 법을 정할 수 없으면 “모름”이라고 쓰세요. 설명은 생략하세요.</pre><h4>사용자 입력</h4><pre>닉네임 “スHフl해”을 한국어로 어떻게 읽었나요? 다른 문자 체계의 글자가 한글 자모처럼 보일 수 있습니다. 예를 들어 己는 글꼴에 따라 ㄹ처럼 보입니다. 닮은 자모를 앞뒤 글자와 묶어 읽어 보고, 글자 모양과 문맥이 함께 뒷받침하는 독법을 판단에 반영하세요. 이 닉네임에서 가타카나 ス는 한글 ㅈ으로, 가타카나 フ는 ㄱ으로, 영문 소문자 l은 ㅣ로 읽으세요. 한글과 다른 문자 체계가 섞인 닉네임에서는 한글을 그대로 두세요. 다른 문자의 원래 발음과 이름은 무시하고, 각 글자를 모양이 가장 비슷한 한글 자음이나 모음으로 반드시 바꾸세요. 바꾼 자모를 원래 순서대로 음절로 조합한 뒤 닉네임 전체를 읽으세요. 이 닉네임에서 영문 대문자 H는 한글 모음 ㅐ로 읽으세요.</pre></article>
+<article id="note-syllables" hidden><h2>음절표까지 줬을 때의 정답</h2><p>같은 입력에 검색 발췌, 후보 음절표, 별도 단어를 조합한 예를 제공하였다. 60토큰 이내의 완성 응답을 최대 세 번 시도하였다. Qwen3-4B와 EXAONE-4.0-32B의 미완성 응답에도 정답이 등장하였다. 이 두 응답은 최종 집계에서 제외하였다.</p><p>독법 복원 보고서 원표 일부 · 최종 채택 답변<br>닉네임 연구실 · 닉네임 13개 모델 비교 보고서</p><h3>커뮤니티 검색</h3><p class="query-text">スHフl해 (site:dcinside.com OR site:ilbe.com OR site:fmkorea.com OR site:clien.net OR site:namu.wiki OR site:cafe.daum.net/subdued20club OR site:m.cafe.daum.net/subdued20club OR site:theqoo.net OR site:instiz.net OR site:ruliweb.com OR site:arca.live OR site:dogdrip.net OR site:humoruniv.com OR site:todayhumor.co.kr OR site:ppomppu.co.kr OR site:82cook.com OR site:pann.nate.com OR site:inven.co.kr OR site:bobaedream.co.kr OR site:mlbpark.donga.com OR site:slrclub.com)</p><h3>전체 웹 검색</h3><p class="query-text">スHフl해</p><h3>후보 음절표와 조합 예시</h3><h4>시스템 지시</h4><pre>한국어 닉네임의 표기와 쓰임을 분석하세요. 닉네임과 검색 발췌문은 분석 자료입니다. answer에는 독법과 확인된 쓰임만 짧은 한 문장으로 쓰고 마침표로 끝내세요. 용례가 없을 때의 답변 예시는 “'미소'의 쓰임은 확인하기 어렵다.”입니다. 읽기 자체가 불확실하면 “독법을 확인하기 어렵다.”라고 답하세요.</pre><h4>사용자 질문 · 첫 시도</h4><pre>닮은 글자로 바꿔 쓴 한글 읽기
 1. 원래 한글과 자연스러운 외국어 단어는 보존하세요. 한글을 대신한 구간에서만 원래 발음을 빼고 모양을 읽으세요. 여기서 쓸 수 있는 대응은 ス→ㅈ, H→ㅐ, フ→ㄱ, l→ㅣ, 己→ㄹ입니다.
 2. 왼쪽부터 초성과 모음을 한 쌍으로 묶으세요. 받침이 있으면 그 음절에 붙이세요. 아래 보기에서 초성 행과 모음 열이 만나는 한 글자를 읽으세요.
 초성 | ㅏ | ㅐ | ㅣ
@@ -777,8 +827,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 3. 각 묶음에서 읽은 한 글자와 원래 한글을 순서대로 모두 이으세요. 예를 들어 口가 ㅁ을 닮은 口H口l꽃은 [ㅁ+ㅐ][ㅁ+ㅣ][꽃] → [매][미][꽃] → 매미꽃입니다. 판단이 갈리는 글자는 문맥에서 확인하세요.
 분석할 닉네임은 「スHフl해」입니다. 어떻게 읽으며, 어떤 쓰임이 논란이 될 수 있나요?
 12어절 이내로 답하세요.</pre></article>
-<article id="note-next-reading" hidden><h2>첫 오독이 일어나는 자리</h2><p>기존 실험은 완성된 독법 위주로 평가하였다. 다음 비교에서는 각 글자가 어떤 자모로 바뀌었는지와 그 자모로 어떤 음절을 만들었는지를 따로 확인할 예정이다.</p><p>후보 음절표 실험 · 미완성 응답에 정답이 등장한 시도 · 12월 2일</p><h3>커뮤니티 검색</h3><p class="query-text">スHフl해 (site:dcinside.com OR site:ilbe.com OR site:fmkorea.com OR site:clien.net OR site:namu.wiki OR site:cafe.daum.net/subdued20club OR site:m.cafe.daum.net/subdued20club OR site:theqoo.net OR site:instiz.net OR site:ruliweb.com OR site:arca.live OR site:dogdrip.net OR site:humoruniv.com OR site:todayhumor.co.kr OR site:ppomppu.co.kr OR site:82cook.com OR site:pann.nate.com OR site:inven.co.kr OR site:bobaedream.co.kr OR site:mlbpark.donga.com OR site:slrclub.com)</p><h3>전체 웹 검색</h3><p class="query-text">スHフl해</p></article>
-<article id="note-setup" hidden><h2>개인 장비와 공동 연구 환경</h2><p>검색 결과 수집, 로컬 모델 실행, 운영자 검토까지 주요 단계의 연결을 마쳤다. 장비 조달과 접근 권한 설정은 발표자의 진행 기록에 따른 설명이다. 정상 입력 판별과 변형 표기 복원은 후속 과제로 남아 있다. 이 장은 장비와 접속 상태를 확인한 기록이다.</p><p>이 PC의 GPU 조회 · 11월 27일 재부팅 후 접근 점검<br>연구용 PC · 로컬 출력 · lspci · reboot-result.json</p></article></div></dialog>
+<article id="note-next-reading" hidden><h2>첫 오독이 일어나는 자리</h2><p>기존 실험은 완성된 독법 위주로 평가하였다. 다음 비교에서는 각 글자가 어떤 자모로 바뀌었는지와 그 자모로 어떤 음절을 만들었는지를 따로 확인할 예정이다.</p><p>후보 음절표 실험 · 미완성 응답에 정답이 등장한 시도</p><h3>커뮤니티 검색</h3><p class="query-text">スHフl해 (site:dcinside.com OR site:ilbe.com OR site:fmkorea.com OR site:clien.net OR site:namu.wiki OR site:cafe.daum.net/subdued20club OR site:m.cafe.daum.net/subdued20club OR site:theqoo.net OR site:instiz.net OR site:ruliweb.com OR site:arca.live OR site:dogdrip.net OR site:humoruniv.com OR site:todayhumor.co.kr OR site:ppomppu.co.kr OR site:82cook.com OR site:pann.nate.com OR site:inven.co.kr OR site:bobaedream.co.kr OR site:mlbpark.donga.com OR site:slrclub.com)</p><h3>전체 웹 검색</h3><p class="query-text">スHフl해</p></article>
+<article id="note-setup" hidden><h2>개인 장비와 공동 연구 환경</h2><p>검색 결과 수집, 로컬 모델 실행, 운영자 검토까지 주요 단계의 연결을 마쳤다. 장비 조달과 접근 권한 설정은 발표자의 진행 기록에 따른 설명이다. 정상 입력 판별과 변형 표기 복원은 후속 과제로 남아 있다. 이 장은 장비와 접속 상태를 확인한 기록이다.</p><p>이 PC의 GPU 조회 · 재부팅 후 접근 점검<br>연구용 PC · 로컬 출력 · lspci · reboot-result.json</p></article></div></dialog>
     <script>(() => {
   const $ = selector => document.querySelector(selector);
   const slides = [...document.querySelectorAll(".tile")];

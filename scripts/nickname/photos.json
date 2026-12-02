@@ -7,21 +7,21 @@
   },
   "google-limit.png": {
     "alt": "SearXNG 경유 Google CSE의 50회 A/B 요청 집계. responses 항목은 정상 34, 제한 1, 정지 15이다.",
-    "credit": "닉네임 연구실 · 2026-12-01",
+    "credit": "닉네임 연구실",
     "caption": "Google 요청 집계 · JSON 발췌",
     "sourceName": "google-search-rate-limit.json"
   },
   "choice-order.png": {
     "alt": "동일한 사례와 검색 용례를 그대로 두고 선택지 순서만 바꿨을 때 Kanana는 있음·있음, Laya는 없음·있음을 선택.",
-    "credit": "닉네임 연구실 · 2026-12-01",
+    "credit": "닉네임 연구실",
     "caption": "선택지 순서 교차 · 판정 기록",
     "sourceName": "decisions.json"
   },
   "reading-table.png": {
     "alt": "후보 음절표 실험의 최종 독법 결과 원표 중 앞 7행. Qwen3-30B-A3B 한 건이 최종 일치했다.",
-    "credit": "닉네임 연구실 · 2026-12-02",
+    "credit": "닉네임 연구실",
     "caption": "13종 비교 보고서 · 모델별 응답 원표",
-    "sourceName": "2026-12-02-닉네임-13개-모델-비교.html"
+    "sourceName": "닉네임 13개 모델 비교 보고서"
   },
   "parking-body.png": {
     "alt": "주말과 공휴일의 주차비를 묻는 원문의 두 문단",

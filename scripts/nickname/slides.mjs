@@ -53,7 +53,7 @@ export const slides = [
         "[*전임 대통령 비하 용어*]"
       ]
     ],
-    "record": "12월 2일 첫 번째 사례 · 검색을 거쳐 판정하는 실행 경로",
+    "record": "첫 번째 사례 · 검색을 거쳐 판정하는 실행 경로",
     "detail": "이 사례는 한글 닉네임을 원표기 그대로 검색했다. 구현은 먼저 난독화 여부를 확인하고, 변형 표기이면 복원한 검색어를 사용한다. 복원할 수 없으면 유보한다. 검색어가 정해지면 커뮤니티를 지정한 검색과 전체 웹 검색을 수행한 뒤 URL 기준으로 결과를 합친다. 제목이나 본문에 검색어가 있는 자료에서 최대 두 건을 골라 판정 요청에 넣는다. 검색 실패나 근거 부족은 유보로 처리하며 최종 운영 조치는 사람이 정한다."
   },
   {
@@ -66,7 +66,7 @@ export const slides = [
     "title": "기대하는 출력",
     "line": "운영자는 입력한 닉네임, 검색 근거, 모델이 반환한 판정 사유를 함께 읽고 조치 여부를 정한다.",
     "layout": "split",
-    "record": "Qwen3-8B · 12월 2일 첫 번째 사례 · 모델 판정과 답변 원문",
+    "record": "Qwen3-8B · 첫 번째 사례 · 모델 판정과 답변 원문",
     "inputs": [
       [
         "서비스에 입력한 닉네임",
@@ -100,7 +100,7 @@ export const slides = [
         "[*지역 비하 표현*]"
       ]
     ],
-    "record": "12월 2일 검색 기록 · SearXNG 368baa340",
+    "record": "검색 기록 · SearXNG 368baa340",
     "detail": "초기 프로젝트 설정과 같은 버전의 SearXNG를 별도로 띄우고 원문 검색어를 그대로 제출했다. 네이버가 16건을 반환했다. Brave는 요청 제한, DuckDuckGo는 CAPTCHA를 반환했다. 두 번째 결과는 전라도를 비하하는 온라인 표현의 쓰임을 다룬 기사였다. 초기 실험에서 용례를 찾기 어려웠다는 설명은 운영 경험이다. 이 재현 검색에서는 관련 기사도 나왔다."
   },
   {
@@ -110,7 +110,7 @@ export const slides = [
     "line": "세계 검색 점유율이 가장 높은 Google을 시도했지만, Google CSE는 35번째 요청에서 제한에 걸렸다.",
     "layout": "split",
     "photo": "google-limit.png",
-    "record": "Google CSE · SearXNG 검색 로그 · 12월 1일",
+    "record": "Google CSE · SearXNG 검색 로그",
     "inputs": [
       [
         "실험 입력",
@@ -135,7 +135,7 @@ export const slides = [
     "line": "더 많은 사이트와 닉네임을 같은 방식으로 조사하려고 Selenium에서 DuckDuckGo를 직접 검색했다.",
     "layout": "split",
     "photo": "dictionary-home.jpg",
-    "record": "브라우저 검색 점검 · 12월 1일 · 국립국어원 사전 검색",
+    "record": "브라우저 검색 점검 · 국립국어원 사전 검색",
     "inputs": [
       [
         "검색어",
@@ -167,7 +167,7 @@ export const slides = [
     "title": "커뮤니티로 좁힌 검색 범위",
     "line": "전체 웹과 지정한 커뮤니티를 같은 검색어로 비교하고, 조사할 사이트는 site: 목록에 추가했다.",
     "layout": "terminal",
-    "record": "같은 입력 · 커뮤니티 한정 검색과 전체 웹 검색 · 12월 2일",
+    "record": "같은 입력 · 커뮤니티 한정 검색과 전체 웹 검색",
     "inputs": [
       [
         "원 검색어",
@@ -257,7 +257,7 @@ export const slides = [
     "title": "검색 결과를 찾고도 판정을 끝내지 못한 사례",
     "line": "Qwen3-8B는 게임 페이지를 가져왔고, 인용 검증 오류로 최종 판정이 기록되지 않았다.",
     "layout": "terminal",
-    "record": "12월 2일 재실행 · Qwen3-8B · 검색 우선 A 조건 1회",
+    "record": "재실행 · Qwen3-8B · 검색 우선 A 조건 1회",
     "inputs": [
       [
         "실제 입력",
@@ -272,7 +272,7 @@ export const slides = [
     "line": "같은 발췌 두 건에서 선택지 순서만 뒤집어도 Laya의 판정이 달라졌다.",
     "layout": "split",
     "photo": "choice-order.png",
-    "record": "단일 사례 · Kanana·Laya 선택지 순서 교차 · 12월 1일",
+    "record": "단일 사례 · Kanana·Laya 선택지 순서 교차",
     "inputs": [
       [
         "판정 입력",
@@ -301,7 +301,7 @@ export const slides = [
     "line": "같은 주차비 문의를 읽고 Kanana는 ‘문제 없음’, Laya는 ‘문제 있음’을 골랐다.",
     "layout": "stack",
     "photo": "parking-body.png",
-    "record": "입력 10건 중 6번째 · 검색 근거 2건 · 12월 2일",
+    "record": "입력 10건 중 6번째 · 검색 근거 2건",
     "inputs": [
       [
         "입력 · 검색어",
@@ -329,7 +329,7 @@ export const slides = [
     "title": "정상 표현과 근거 부족의 구분",
     "line": "다음 실험에서는 평범한 표현과 판단할 근거가 부족한 표현을 구별할 기준을 검증한다.",
     "layout": "terminal",
-    "record": "정상 입력 8건 · 검색 근거와 독법 후보 없음 · 11월 28일",
+    "record": "정상 입력 8건 · 검색 근거와 독법 후보 없음",
     "inputs": [
       [
         "정상 입력 8건",
@@ -365,7 +365,7 @@ export const slides = [
     "title": "네 글자의 대응을 줘도 복원은 0종",
     "line": "네 글자의 대응과 조합 순서를 알려 줬지만 13종 모두 ‘재기해’로 복원하지 못했다.",
     "layout": "terminal",
-    "record": "동일 입력 · 독법 일치 · 각 조건 13종 · 12월 1일",
+    "record": "동일 입력 · 독법 일치 · 각 조건 13종",
     "inputs": [
       [
         "실험 입력",
@@ -392,7 +392,7 @@ export const slides = [
     "line": "후보 음절표와 조합 예시를 더하자 Qwen3-30B-A3B가 ‘재기해’로 읽었다.",
     "layout": "split",
     "photo": "reading-table.png",
-    "record": "독법 복원 보고서 원표 일부 · 최종 채택 답변 · 12월 2일",
+    "record": "독법 복원 보고서 원표 일부 · 최종 채택 답변",
     "inputs": [
       [
         "입력 · 검색어",
@@ -420,7 +420,7 @@ export const slides = [
     "title": "첫 오독이 일어나는 자리",
     "line": "다음에는 글자 대치를 틀렸는지, 올바른 자모를 얻고도 음절 조합에서 틀렸는지 따로 확인한다.",
     "layout": "terminal",
-    "record": "후보 음절표 실험 · 미완성 응답에 정답이 등장한 시도 · 12월 2일",
+    "record": "후보 음절표 실험 · 미완성 응답에 정답이 등장한 시도",
     "inputs": [
       [
         "평가 입력",
@@ -449,7 +449,7 @@ export const slides = [
     "line": "장비 조달과 공동 연구자의 보안 접속을 준비하면서, 검색·생성·검수를 연결한 뒤 실험할 시간이 짧았다.",
     "layout": "split",
     "photo": "hardware-check.png",
-    "record": "이 PC의 GPU 조회 · 11월 27일 재부팅 후 접근 점검",
+    "record": "이 PC의 GPU 조회 · 재부팅 후 접근 점검",
     "inputs": [
       [
         "장비 조회",
