@@ -4,7 +4,6 @@ import { slides } from "./slides.mjs";
 
 const file = path => new URL(path, import.meta.url);
 const esc = text => String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-const formatExample = text => esc(text).replaceAll("[*자국 혐오 표현*]", "[<em>자국 혐오 표현</em>]");
 const readText = path => readFile(file(path), "utf8");
 const data = async (path, mime) => `data:${mime};base64,${(await readFile(file(path))).toString("base64")}`;
 
@@ -56,7 +55,7 @@ ${jsonLines.join(",\n")}
     `<span class="config-row">{ <span class="json-key">"name"</span>: ${colorString(name)}, <span class="json-key">"sites"</span>: [${sites.map(colorString).join(", ")}] }${index + 1 < config.length ? "," : ""}</span>`
   ).join("\n");
   function configEditor(queries) {
-    const comments = queries.map(([label, query]) => `// ${esc(label)}: ${formatExample(query)}`).join("\n");
+    const comments = queries.map(([label, query]) => `// ${esc(label)}: ${esc(query)}`).join("\n");
     return `<figure class="config-editor"><figcaption>communities.json</figcaption><code class="config-code">[<span class="config-lines">${configLines}</span>]</code><code class="config-comments">${comments}</code></figure>`;
   }
   const notes = [];
@@ -72,8 +71,8 @@ ${jsonLines.join(",\n")}
     }).join("<br>");
     const promptNote = keys.map(key => `<h3>${esc(promptNames[key])}</h3>${prompts[key].map(([k,v]) => `<h4>${esc(k)}</h4><pre>${esc(v)}</pre>`).join("")}`).join("");
     const promptQuote = s.excerpt ? `<div class="prompt"><span>실험 프롬프트 · 발췌</span><q>${esc(s.excerpt)}</q></div>` : "";
-    const inputRow = (s.inputs ?? []).map(([label,value]) => `<div><dt>${esc(label)}</dt><dd>${formatExample(value)}</dd></div>`).join("");
-    const queryNotes = (s.queryNotes ?? []).map(([label,value]) => `<h3>${esc(label)}</h3><p class="query-text">${formatExample(value)}</p>`).join("");
+    const inputRow = (s.inputs ?? []).map(([label,value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("");
+    const queryNotes = (s.queryNotes ?? []).map(([label,value]) => `<h3>${esc(label)}</h3><p class="query-text">${esc(value)}</p>`).join("");
     notes.push(`<article id="note-${s.id}" hidden><h2>${esc(s.title)}</h2><p>${esc(s.detail)}</p><p>${esc(s.record)}${source ? "<br>"+source : ""}</p>${queryNotes}${promptNote}</article>`);
     const heading = i === 0 ? "h1" : "h2";
     const label = String(i+1).padStart(2,"0")+" / "+slides.length;
