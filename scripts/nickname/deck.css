@@ -97,5 +97,6 @@ dialog button,.commands a,.keyboard-tools button{background:transparent;padding:
 .json-editor{min-width:0;margin:0;background:#1e1e1e;color:#ddd;font-family:var(--mono)}.json-editor figcaption{background:#292a2d;border-top:2px solid #70b5ef;padding:.65em 1.2em;font-size:1.4cqw}.json-editor pre{margin:0;padding:1.6cqw;font:400 1.85cqw/1.65 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}.json-editor code{font:inherit}.json-editor b{color:#ffd700}.json-key{color:#9cdcfe}.json-string{color:#ce9178}.json-literal{color:#70b5ef}
 @media(max-width:650px) and (orientation:portrait){.json-editor figcaption{font-size:3.3vw}.json-editor pre{font-size:4vw;padding:3vw}}
 
-#review .result{display:block;padding:0;background:#1e1e1e}#review .review-input pre{font-size:1.64cqw;line-height:1.48}
-@media(max-width:650px) and (orientation:portrait){#review .review-input pre{font-size:3.8vw}}
+
+.pipeline-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2.2cqw}.pipeline-flow div{position:relative;border-top:2px solid var(--mint);padding-top:1.2cqw}.pipeline-flow div+div:before{content:"→";position:absolute;left:-2cqw;color:var(--mint)}.pipeline-flow small,.pipeline-flow b,.pipeline-flow span{display:block}.pipeline-flow small{color:var(--mint);font-size:1.35cqw}.pipeline-flow b{margin:.6em 0;font-size:2.1cqw}.pipeline-flow span{font-size:1.55cqw;line-height:1.55}
+@media(max-width:650px) and (orientation:portrait){.pipeline-flow{grid-template-columns:1fr;gap:3vw}.pipeline-flow div{padding-top:2vw}.pipeline-flow div+div:before{content:none}.pipeline-flow small{font-size:3.2vw}.pipeline-flow b{font-size:4.6vw;margin:.2em 0}.pipeline-flow span{font-size:3.8vw}}

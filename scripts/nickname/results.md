@@ -1,8 +1,17 @@
+## search-pipeline
+<div class="pipeline-flow" aria-label="검색을 거치는 닉네임 검토 과정">
+<div><small>서비스 입력</small><b>닉네임 접수</b><span>표기를 확인하고 검색어를 정한다.</span></div>
+<div><small>웹 검색</small><b>용례 수집</b><span>커뮤니티와 전체 웹에서 각각 10건을 찾았다.</span></div>
+<div><small>모델 판정</small><b>근거와 함께 질문</b><span>관련 발췌 2건과 판정 질문을 함께 보낸다.</span></div>
+<div><small>운영자 검토</small><b>결과 확인</b><span>JSON으로 받은 판정과 이유를 읽고 조치를 결정한다.</span></div>
+</div>
+
 ## review
-<figure class="json-editor review-input"><figcaption>모델 입력 · 검색 결과 2건 중 1건 발췌</figcaption><pre><code>[<b>{</b>
-  <span class="json-key">"제목"</span>: <span class="json-string">"다양한 [대상 표현]에 대해 알아보자.araboza"</span>,
-  <span class="json-key">"발췌"</span>: <span class="json-string">"… 15.현대전령 노 고무통 알아보았다."</span>
-<b>}</b>]</code></pre></figure>
+**서비스에 접수된 닉네임**
+> 노고무통현대전령
+
+**검색으로 찾은 게시글 제목**
+> 다양한 노고무통현대전령에 대해 알아보자.araboza
 
 ## gpu-memory
 | VRAM 6GB에 담는 것 | 왜 필요한가 |
