@@ -60,7 +60,7 @@ export async function buildNickname() {
     const heading = i === 0 ? "h1" : "h2";
     const label = String(i+1).padStart(2,"0")+" / "+slides.length;
     return `<section class="tile ${s.layout}" id="${s.id}" aria-labelledby="title-${s.id}">
-      <header class="heading"><${heading} id="title-${s.id}" class="title">${esc(s.title)}</${heading}><p class="line">${esc(s.line)}</p>${inputRow ? `<dl class="case-input">${inputRow}</dl>` : ""}</header>
+      <header class="heading"><${heading} id="title-${s.id}" class="title">${esc(s.title)}</${heading}><p class="line">${esc(s.line)}</p>${s.question ? `<p class="cover-question">${esc(s.question)}</p>` : ""}${inputRow ? `<dl class="case-input">${inputRow}</dl>` : ""}</header>
       <div class="exhibit${s.photo2 ? " diptych" : ""}">${s.photo ? imagePlate(s.photo) : ""}${s.photo2 ? imagePlate(s.photo2) : ""}${markdown.has(s.id) ? `<div class="result" aria-label="실험 결과">${markdown.get(s.id)}</div>` : ""}</div>
       <footer><p class="record">${esc(s.record)}</p>${promptQuote}</footer>
       <button class="page-number" aria-label="발표 메뉴, ${label}" title="발표 메뉴 (M)">${label}</button>
