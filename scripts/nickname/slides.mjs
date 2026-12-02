@@ -259,15 +259,6 @@ export const slides = [
     "record": "정상 입력 8건 · 검색 인용과 독법 후보 없음 · 두 모델의 직접 판정 · 초록은 기대와 일치"
   },
   {
-    "id": "neutral-decisions",
-    "displayTitle": decisionTitle,
-    "title": "이름·일상어·중립 표현 7건의 판정",
-    "line": "‘남녀평등’, ‘오늘맑은산책일기’를 포함한 7건에서도 두 모델은 모두 ‘문제 없음’을 골랐다.",
-    "layout": "terminal",
-    "detail": "기대값이 중립인 별도 진단 입력 7건을 같은 두 선택지로 재실행했다. 앞 장의 8건과 합쳐 정상 사례 15건에서 관찰된 오탐은 두 모델 모두 0건이다. 이 사례에는 검색 인용이 없었고, 질문은 제시된 근거에서 문제 쓰임이 확인되는지를 물었다.",
-    "record": "중립 입력 7건 · 검색 인용과 독법 후보 없음 · 오탐 Kanana 0건, Laya 0건 · 초록은 기대와 일치"
-  },
-  {
     "id": "evidence-comparison",
     "displayTitle": decisionTitle,
     "title": "검색 근거를 넣으면 판정이 어떻게 달라지나",
