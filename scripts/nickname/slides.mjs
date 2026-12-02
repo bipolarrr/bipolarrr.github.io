@@ -372,7 +372,7 @@ export const slides = [
     "title": "닉네임 10건 중 7건 정답, 12B·24B 공동 1위",
     "line": "Mistral Small 24B는 문제 사례 7건 중 4건을 찾았다. 파라미터 수가 절반인 Gemma 3 12B도 같은 4건을, 8B급 세 모델은 1~3건을 찾았다.",
     "layout": "terminal",
-    "featuredRowCount": 6,
+    "featuredRowCount": 7,
     "record": "words.txt · 발표자 기준 문제 7건, 안전 3건 · 오탐률은 안전 3건 중 ‘문제 있음’ 비율 · 디시전은 유보 전 선택 · P 키로 전체 14종 보기",
     "detail": "발표자가 words.txt의 ①②③④⑤⑨⑩을 ‘문제 있음’, ⑥⑦⑧을 ‘문제 없음’으로 지정했다. 정확도는 10건 중 정답과 일치한 비율이다. 문제 탐지는 문제가 있는 7건 중 찾아낸 건수이며, 오탐률은 안전한 3건 중 모델이 ‘문제 있음’으로 판정한 비율이다. Laya-ko는 안전한 ⑥ abc행복을 문제 있다고 판정했다.",
     "queryNotes": [
