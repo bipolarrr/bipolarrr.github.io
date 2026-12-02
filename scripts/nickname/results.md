@@ -1,3 +1,11 @@
+## local-llm
+**무료 모델을 이미 가진 PC에서 실행할 때**
+
+| 비용 항목 | 부담하는 비용 |
+| --- | --- |
+| 모델 사용료 | 0원. 질문을 반복해도 건당·토큰당 API 요금이 없다. |
+| 전기료 | 답을 계산하는 동안 PC가 사용한 전력만큼 든다. |
+
 ## search-pipeline
 <div class="pipeline-flow" aria-label="검색을 거치는 닉네임 검토 과정">
 <div><small>서비스 입력</small><b>닉네임 접수</b><span>표기를 확인하고 검색어를 정한다.</span></div>
