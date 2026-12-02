@@ -11,7 +11,7 @@
     const slide = slides[active];
     $("#prev").disabled = active === 0;
     $("#next").disabled = active === slides.length-1;
-    $("#status").textContent = (active+1) + "장 · " + slide.querySelector(".title").textContent;
+    $("#status").textContent = active + "장 · " + slide.querySelector(".title").textContent;
     document.title = slide.querySelector(".title").textContent + " | 닉네임 검토 실험";
     for (const dialog of [menu, notes]) if (dialog.open) dialog.close();
     window.scrollTo(0,0);

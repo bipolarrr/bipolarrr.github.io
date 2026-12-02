@@ -80,9 +80,9 @@ ${jsonLines.join(",\n")}
     const inputRow = (s.inputs ?? []).map(([label,value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("");
     const queryNotes = (s.queryNotes ?? []).map(([label,value]) => `<h3>${esc(label)}</h3><p class="query-text">${esc(value)}</p>`).join("");
     const answers = s.answers ? "<h3>모델별 출력</h3>" + s.answers.map(([model, answer]) => `<h4>${esc(model)}</h4><p>${esc(answer)}</p>`).join("") : "";
-    notes.push(`<article id="note-${s.id}" hidden><h2>${esc(s.title)}</h2><p>${esc(s.detail)}</p><p>${[s.record && esc(s.record), source].filter(Boolean).join("<br>")}</p>${queryNotes}${answers}${promptNote}</article>`);
+    notes.push(`<article id="note-${s.id}" hidden><h2>${esc(s.title)}</h2>${s.detail ? `<p>${esc(s.detail)}</p>` : ""}<p>${[s.record && esc(s.record), source].filter(Boolean).join("<br>")}</p>${queryNotes}${answers}${promptNote}</article>`);
     const heading = i === 0 ? "h1" : "h2";
-    const label = String(i+1).padStart(2,"0")+" / "+slides.length;
+    const label = String(i).padStart(2,"0")+" / "+(slides.length-1);
     return `<section class="tile ${s.layout}" id="${s.id}" aria-labelledby="title-${s.id}">
       <header class="heading"><${heading} id="title-${s.id}" class="title">${esc(s.title)}</${heading}>${s.line ? `<p class="line">${esc(s.line)}</p>` : ""}${s.question ? `<p class="cover-question">${esc(s.question)}</p>` : ""}${inputRow ? `<dl class="case-input">${inputRow}</dl>` : ""}</header>
       <div class="exhibit${s.photo2 ? " diptych" : ""}">${s.photo ? imagePlate(s.photo) : ""}${s.photo2 ? imagePlate(s.photo2) : ""}${result ? `<div class="result" aria-label="실험 결과">${result}</div>` : ""}${s.jsonFile ? editor : ""}${s.layout === "config" ? configEditor(s.queryNotes) : ""}</div>${s.record || promptQuote ? `
@@ -90,11 +90,11 @@ ${jsonLines.join(",\n")}
       <button class="page-number" aria-label="발표 메뉴, ${label}" title="발표 메뉴 (M)">${label}</button>
     </section>`;
   });
-  const toc = slides.map((s,i)=>`<li><a href="#${s.id}">${String(i+1).padStart(2,"0")}　${esc(s.title)}</a></li>`).join("");
-  const page = `<!doctype html><html lang="ko" data-mode="deck"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10191c"><meta name="description" content="실제 게임 화면과 검색·모델 판정 기록으로 보는 한국어 닉네임 검토 실험."><link rel="icon" href="data:,"><title>닉네임 검토를 돕는 언어 모델</title><style>${css}</style><script type="text/plain" id="font-license">${license}</script></head><body>
-    <main id="slides" aria-label="닉네임 검토를 돕는 언어 모델">${pages.join("\n")}</main>
+  const toc = slides.map((s,i)=>`<li><a href="#${s.id}">${String(i).padStart(2,"0")}　${esc(s.title)}</a></li>`).join("");
+  const page = `<!doctype html><html lang="ko" data-mode="deck"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10191c"><meta name="description" content="실제 게임 화면과 검색·모델 판정 기록으로 보는 한국어 닉네임 검토 실험."><link rel="icon" href="data:,"><title>${esc(slides[0].title)}</title><style>${css}</style><script type="text/plain" id="font-license">${license}</script></head><body>
+    <main id="slides" aria-label="${esc(slides[0].title)}">${pages.join("\n")}</main>
     <nav class="keyboard-tools" aria-label="슬라이드 조작"><button id="prev">이전</button><button id="next">다음</button><button id="menu-button">발표 메뉴</button></nav><span class="sr-only" role="status" id="status"></span>
-    <dialog id="menu" aria-label="발표 메뉴"><div class="dialog-bar"><b>발표 메뉴</b><button data-close>닫기</button></div><div class="menu-body"><p>방향키·화면 클릭으로 이동　·　F 전체화면　·　P 발표자 노트</p><div class="commands"><button id="fullscreen">전체화면</button><button id="notes-button">이 장의 노트</button><a href="../index.html">발표 자료 목록</a></div><ol>${toc}</ol></div></dialog>
+    <dialog id="menu" aria-label="발표 메뉴"><div class="dialog-bar"><b>발표 메뉴</b><button data-close>닫기</button></div><div class="menu-body"><p>방향키·화면 클릭으로 이동　·　F 전체화면　·　P 발표자 노트</p><div class="commands"><button id="fullscreen">전체화면</button><button id="notes-button">이 장의 노트</button><a href="../index.html">발표 자료 목록</a></div><ol start="0">${toc}</ol></div></dialog>
     <dialog id="notes" aria-label="발표자 노트"><div class="dialog-bar"><b>발표자 노트</b><button data-close>닫기</button></div><div class="menu-body">${notes.join("\n")}</div></dialog>
     <script>${js}</script></body></html>`;
   await mkdir(file("../../nickname/"), {recursive:true});

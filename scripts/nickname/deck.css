@@ -145,3 +145,10 @@ dialog button,.commands a,.keyboard-tools button{background:transparent;padding:
 @media(max-width:650px) and (orientation:portrait){
   #setup [data-image="personal-gpu.jpg"]{height:76vw;max-height:none}
 }
+
+.title-slide .heading{position:absolute;left:7%;top:50%;width:84%;padding:0;transform:translateY(-50%)}
+.title-slide .title{font-size:5.3cqw;line-height:1.25}
+.title-slide .exhibit{display:none}
+@media(max-width:650px) and (orientation:portrait){
+  .title-slide .title{font-size:9vw}
+}
