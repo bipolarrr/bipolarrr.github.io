@@ -10,6 +10,15 @@ export const slides = [
     "question": "[한대남가리뚝스딱스] 같은 닉네임의 유래를 자동으로 찾고, 운영자에게 왜 문제가 될 수 있는지 알려주는 파이프라인을 최소한의 자원으로 만들 수 있을까?"
   },
   {
+    "id": "lab-gpu",
+    "title": "GeForce GTX 1660 SUPER 6GB",
+    "line": "실험을 시작할 당시 랩에서 쓸 수 있는 가장 좋은 그래픽카드였다.",
+    "layout": "photo",
+    "photo": "gtx-1660-super.png",
+    "record": "초기 랩 장비 · 발표자 기록",
+    "detail": "당시 랩에서 사용할 수 있었던 GPU 중 최고 사양은 GTX 1660 SUPER였고, 비디오 메모리는 6GB였다. 사진은 같은 GPU를 사용한 MSI 제품 예시다."
+  },
+  {
     "id": "initial-hardware",
     "title": "VRAM 6GB에 어떤 모델이 들어갈까?",
     "line": "로컬 LLM은 내 PC에 모델을 올리고, 입력 문장을 읽은 뒤 다음 토큰을 하나씩 예측해 답을 쓴다.",
