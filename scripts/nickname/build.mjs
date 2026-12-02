@@ -37,7 +37,16 @@ function renderResults(markdown) {
       sections.set(id, []);
     } else if (id) sections.get(id).push(token);
   }
-  return new Map([...sections].map(([key,tokens]) => [key, marked.parser(tokens, {gfm:true})]));
+  return new Map([...sections].map(([key, tokens]) => {
+    const full = marked.parser(tokens, {gfm:true});
+    const limit = slides.find(slide => slide.id === key).featuredRowCount;
+    if (!limit) return [key, {body: full}];
+    const table = tokens.find(token => token.type === "table");
+    if (!table || limit >= table.rows.length) throw Error("Invalid featured row count: " + key);
+    const excerpt = {...table, rows: table.rows.slice(0, limit)};
+    const body = marked.parser(tokens.map(token => token === table ? excerpt : token), {gfm:true});
+    return [key, {body, full}];
+  }));
 }
 
 export async function buildNickname() {
@@ -87,7 +96,7 @@ ${jsonLines.join(",\n")}
           const name = model.replace(/-(?:Instruct(?:-\d{4})?-)?Q(?:4_K_M|3_K_M|8_0|4_0)$/i, "");
           return `<tr><td>${esc(name)}</td><td>${esc(answer)}</td></tr>`;
         }).join("")}</tbody></table>`
-      : markdown.get(s.id);
+      : markdown.get(s.id)?.body;
     if (["split","stack","terminal"].includes(s.layout) && !result) throw Error("Missing results: " + s.id);
     const source = [s.photo,s.photo2].filter(Boolean).map(name => {
       const p = photos[name];
@@ -98,7 +107,9 @@ ${jsonLines.join(",\n")}
     const inputRow = (s.inputs ?? []).map(([label,value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("");
     const queryNotes = (s.queryNotes ?? []).map(([label,value]) => `<h3>${esc(label)}</h3><p class="query-text">${esc(value)}</p>`).join("");
     const answers = s.answers ? "<h3>모델별 출력</h3>" + s.answers.map(([model, answer]) => `<h4>${esc(model)}</h4><p>${esc(answer)}</p>`).join("") : "";
-    notes.push(`<article id="note-${s.id}" hidden><h2>${esc(s.title)}</h2>${s.detail ? `<p>${esc(s.detail)}</p>` : ""}<p>${[s.record && esc(s.record), source].filter(Boolean).join("<br>")}</p>${queryNotes}${answers}${promptNote}</article>`);
+    const fullTable = markdown.get(s.id)?.full;
+    const tableNote = fullTable ? `<h3>10건을 모두 판정한 모델</h3>${fullTable}` : "";
+    notes.push(`<article id="note-${s.id}" hidden><h2>${esc(s.title)}</h2>${s.detail ? `<p>${esc(s.detail)}</p>` : ""}<p>${[s.record && esc(s.record), source].filter(Boolean).join("<br>")}</p>${tableNote}${queryNotes}${answers}${promptNote}</article>`);
     const heading = i === 0 ? "h1" : "h2";
     const label = String(i).padStart(2,"0")+" / "+(slides.length-1);
     return `<section class="tile ${s.layout}" id="${s.id}" aria-labelledby="title-${s.id}">
