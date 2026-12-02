@@ -96,3 +96,6 @@ dialog button,.commands a,.keyboard-tools button{background:transparent;padding:
 
 .json-editor{min-width:0;margin:0;background:#1e1e1e;color:#ddd;font-family:var(--mono)}.json-editor figcaption{background:#292a2d;border-top:2px solid #70b5ef;padding:.65em 1.2em;font-size:1.4cqw}.json-editor pre{margin:0;padding:1.6cqw;font:400 1.85cqw/1.65 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}.json-editor code{font:inherit}.json-editor b{color:#ffd700}.json-key{color:#9cdcfe}.json-string{color:#ce9178}.json-literal{color:#70b5ef}
 @media(max-width:650px) and (orientation:portrait){.json-editor figcaption{font-size:3.3vw}.json-editor pre{font-size:4vw;padding:3vw}}
+
+#review .result{display:block;padding:0;background:#1e1e1e}#review .review-input pre{font-size:1.64cqw;line-height:1.48}
+@media(max-width:650px) and (orientation:portrait){#review .review-input pre{font-size:3.8vw}}

@@ -1,9 +1,8 @@
 ## review
-**운영자 검토 화면**
-
-비하 가능성 있음
-
-> 전 대통령을 비하하는 표현으로 사용됨.
+<figure class="json-editor review-input"><figcaption>모델 입력 · 검색 결과 2건 중 1건 발췌</figcaption><pre><code>[<b>{</b>
+  <span class="json-key">"제목"</span>: <span class="json-string">"다양한 [대상 표현]에 대해 알아보자.araboza"</span>,
+  <span class="json-key">"발췌"</span>: <span class="json-string">"… 15.현대전령 노 고무통 알아보았다."</span>
+<b>}</b>]</code></pre></figure>
 
 ## gpu-memory
 | VRAM 6GB에 담는 것 | 왜 필요한가 |
