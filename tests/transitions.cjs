@@ -4,12 +4,8 @@ const fs = require("node:fs");
 
 (async () => {
   const { scenes: expectedScenes } = await import("../scripts/content.mjs");
-  const core = expectedScenes.filter((scene) => scene.core);
-  const appendix = expectedScenes.filter((scene) => !scene.core);
-  const delightScene = appendix.find((scene) => scene.body.includes('data-track="delight"')).id;
-  const afterDelight = appendix[appendix.findIndex((scene) => scene.id === delightScene) + 1].id;
-  const beforeResistanceAll = expectedScenes[expectedScenes.findIndex((scene) => scene.id === "resistance") - 1].id;
-  const afterMCingAll = expectedScenes[expectedScenes.findIndex((scene) => scene.id === "culture-mcing") + 1].id;
+  const messageScene = "street-narrator";
+  const nextScene = "selling-the-west";
   fs.mkdirSync("test-results", { recursive: true });
   const browser = await chromium.launch({
     headless: true,
@@ -45,66 +41,7 @@ const fs = require("node:fs");
         changedTouches: [new Touch({ identifier: 1, target, clientX: x, clientY: 10 })],
       }));
     }, { type, x });
-    async function sampleZoom(scroll = 0) {
-      const sample = await page.evaluate(() => {
-        const main = document.querySelector("main");
-        const outgoing = document.querySelector("#culture-mcing");
-        const incoming = document.querySelector("#resistance");
-        const animations = main.getAnimations({ subtree: true });
-        animations.forEach((animation) => { animation.pause(); animation.currentTime = 0; });
-        const startY = outgoing.getBoundingClientRect().y;
-        animations.forEach((animation) => { animation.currentTime = 600; });
-        const label = outgoing.querySelector("[data-zoom-to] h3 en-text").getBoundingClientRect();
-        const frame = main.getBoundingClientRect();
-        return {
-          from: "culture-mcing", to: "resistance", kind: "zoom", startY,
-          count: animations.length, inert: outgoing.inert, turning: main.classList.contains("is-page-turning"),
-          scale: new DOMMatrix(getComputedStyle(outgoing).transform).a,
-          focusX: label.x + label.width / 2 - frame.x,
-          focusY: label.y + label.height / 2 - frame.y,
-          width: frame.width, height: frame.height, scroll: main.scrollTop,
-          outgoingOpacity: Number(getComputedStyle(outgoing).opacity),
-          incomingOpacity: Number(getComputedStyle(incoming).opacity),
-        };
-      });
-      assert(sample.turning && sample.inert);
-      assert.equal(sample.count, 2);
-      assert(Math.abs(sample.startY + scroll) < 2, "Zoom must preserve the initial scroll position");
-      assert(sample.scale >= 2, "MCing must visibly enlarge");
-      assert(Math.abs(sample.focusX - sample.width / 2) < 2, "Zoom must center MCing horizontally");
-      assert(Math.abs(sample.focusY - sample.height / 2) < 2, "Zoom must center MCing vertically");
-      assert(sample.outgoingOpacity > 0 && sample.incomingOpacity > 0, "Scenes must crossfade");
-      assert.equal(sample.scroll, 0);
-      turns.push(sample);
-      return sample;
-    }
     async function sampleTurn(from, to, direction = 1, scroll = 0) {
-      if (from === "culture-mcing" && to === "resistance" && direction === 1) return sampleZoom(scroll);
-      if (await page.locator(`#${from} .atlas-camera`).count() && await page.locator(`#${to} .atlas-camera`).count()) {
-        const sample = await page.locator(`#${to} .atlas-camera`).evaluate((camera, from) => {
-          const previous = document.getElementById(from).querySelector(".atlas-camera");
-          const animation = camera.getAnimations()[0];
-          animation.pause();
-          animation.currentTime = 0;
-          const start = getComputedStyle(camera).transform;
-          animation.currentTime = animation.effect.getTiming().duration / 2;
-          const middle = getComputedStyle(camera).transform;
-          animation.finish();
-          const end = getComputedStyle(camera).transform;
-          return { start, middle, end, expectedStart: getComputedStyle(previous).transform };
-        }, from);
-        assert.equal(sample.start, sample.expectedStart);
-        assert.notEqual(sample.middle, sample.start);
-        assert.notEqual(sample.middle, sample.end);
-        if (from === "south-houston" && to === "south-memphis") {
-          assert(Number(sample.middle.match(/matrix\(([^,]+)/)[1]) > 2.4, "Nearby cities should stay in regional view");
-        }
-        if (from === "south-new-york" && to === "south-los-angeles") {
-          assert(Number(sample.middle.match(/matrix\(([^,]+)/)[1]) < 1.4, "A coast-to-coast move should show national context");
-        }
-        turns.push({ from, to, kind: "map", ...sample });
-        return sample;
-      }
       // Inspect actual rendered geometry halfway through the live animations.
       const sample = await page.evaluate(({ from, to }) => {
         const main = document.querySelector("main");
@@ -141,7 +78,7 @@ const fs = require("node:fs");
       await page.evaluate(() => document.querySelector("main").getAnimations({ subtree: true })
         .forEach((animation) => animation.play()));
       await waitForTurn();
-      assert.deepEqual(await page.locator(".page-outgoing, .page-zoom-outgoing, main > [inert]").evaluateAll(
+      assert.deepEqual(await page.locator(".page-outgoing, main > [inert]").evaluateAll(
         (elements) => elements.map((el) => ({ id: el.id, className: el.className, inert: el.inert })),
       ), [], `${to}: cleanup; browser errors: ${errors.join(", ")}`);
       assert.equal(await page.locator(`#${to}`).evaluate((el) => el.getBoundingClientRect().x), 0);
@@ -157,83 +94,72 @@ const fs = require("node:fs");
         await page.keyboard.press("Space");
       },
     ];
-    for (const route of ["core", "all"]) {
-      await page.keyboard.press("Home");
-      await waitForTurn();
-      if (route === "all") await page.keyboard.press("c");
-      const scenes = await page.locator(".scene").evaluateAll((elements, route) =>
-        elements.filter((el) => route === "all" || el.dataset.core === "true" || el.id === "sources")
-          .map((el) => ({ id: el.id, track: Boolean(el.querySelector("[data-track]")) })), route);
-      assert.deepEqual(scenes.map((s) => s.id), [
-        ...expectedScenes.filter((s) => route === "all" || s.core).map((s) => s.id), "sources",
-      ]);
-      for (let i = 0; i < scenes.length; i++) {
-        const scene = scenes[i];
+    const scenes = await page.locator(".scene").evaluateAll((elements) =>
+      elements.map((el) => ({ id: el.id, track: Boolean(el.querySelector("[data-track]")) })),
+    );
+    assert.deepEqual(scenes.map((s) => s.id), [...expectedScenes.map((s) => s.id), "sources"]);
+    for (let i = 0; i < scenes.length; i++) {
+      const scene = scenes[i];
+      assert.equal(await page.locator(".scene.active").getAttribute("id"), scene.id);
+      let from = scene.id;
+      if (scene.track) {
+        await nextActions[i % nextActions.length]();
+        await sampleTurn(from, "listening-panel");
+        // Repeated keys, main clicks and wheel/touch events must not skip a page.
+        await page.locator("main").dispatchEvent("wheel", { deltaY: 20 });
+        await touch("touchstart", 200);
+        await page.keyboard.press("ArrowRight");
+        await page.mouse.click(8, 8);
         assert.equal(await page.locator(".scene.active").getAttribute("id"), scene.id);
-        let from = scene.id;
-        if (scene.track) {
-          await nextActions[i % nextActions.length]();
-          await sampleTurn(from, "listening-panel");
-          // Repeated keys, main clicks and wheel/touch events must not skip a page.
-          await page.locator("main").dispatchEvent("wheel", { deltaY: 20 });
-          await touch("touchstart", 200);
-          await page.keyboard.press("ArrowRight");
-          await page.mouse.click(8, 8);
-          assert.equal(await page.locator(".scene.active").getAttribute("id"), scene.id);
-          await finishTurn("listening-panel", i === 1 && route === "core" ? "to-music" : null);
-          assert(await page.locator(`#${scene.id}`).isHidden());
-          from = "listening-panel";
-        }
-        if (i + 1 < scenes.length) {
-          if (from === "listening-panel") await page.click("[data-next-scene]");
-          else await nextActions[i % nextActions.length]();
-          await sampleTurn(from, scenes[i + 1].id);
-          await finishTurn(scenes[i + 1].id,
-            route === "core" && i < 3 ? `next-${i}` : null);
-        }
+        await finishTurn("listening-panel", scene.id === messageScene ? "to-music" : null);
+        assert(await page.locator(`#${scene.id}`).isHidden());
+        from = "listening-panel";
       }
-      await page.keyboard.press("ArrowRight");
-      assert.equal(await page.locator(".scene.active").getAttribute("id"), "sources");
-      assert.equal(await page.locator(".page-outgoing").count(), 0);
+      if (i + 1 < scenes.length) {
+        if (from === "listening-panel") await page.click("[data-next-scene]");
+        else await nextActions[i % nextActions.length]();
+        await sampleTurn(from, scenes[i + 1].id);
+        await finishTurn(scenes[i + 1].id,
+          i < 3 ? `next-${i}` : null);
+      }
     }
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await page.locator(".scene.active").getAttribute("id"), "sources");
+    assert.equal(await page.locator(".page-outgoing").count(), 0);
 
     // Backward turns, including the music-to-explanation return.
-    await page.keyboard.press("c");
-    await go("south-houston");
-    await page.keyboard.press("ArrowLeft");
-    await sampleTurn("south-houston", "south-los-angeles", -1);
-    await finishTurn("south-los-angeles");
-    await go(delightScene);
-    await page.click(`#${delightScene} [data-track="delight"]`);
+    await go(messageScene);
+    await page.click(`#${messageScene} [data-track="message"]`);
     await waitForTurn();
     await page.keyboard.press("Escape");
-    await sampleTurn("listening-panel", delightScene, -1);
-    await finishTurn(delightScene);
-    await go(afterDelight);
+    await sampleTurn("listening-panel", messageScene, -1);
+    await finishTurn(messageScene);
+    await go(nextScene);
     await page.keyboard.press("ArrowLeft");
-    await sampleTurn(afterDelight, delightScene, -1);
-    await finishTurn(delightScene);
+    await sampleTurn(nextScene, messageScene, -1);
+    await finishTurn(messageScene);
 
     // A long mobile page must leave at its current scroll position.
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize({ width: 390, height: 620 });
     const scroll = await page.locator("main").evaluate((main) => {
       main.scrollTop = 120;
       return main.scrollTop;
     });
+    assert(scroll > 0, "Expected a scrolled mobile scene");
     await touch("touchstart", 340);
     await touch("touchend", 30);
-    await sampleTurn(delightScene, "listening-panel", 1, scroll);
+    await sampleTurn(messageScene, "listening-panel", 1, scroll);
     await finishTurn("listening-panel", "mobile");
 
     // Resizing and changing motion preferences settle an in-progress turn cleanly.
     await page.keyboard.press("ArrowRight");
-    await sampleTurn("listening-panel", afterDelight);
+    await sampleTurn("listening-panel", nextScene);
     await page.setViewportSize({ width: 400, height: 844 });
     await waitForTurn();
     assert.equal(await page.locator(".page-outgoing, main > [inert]").count(), 0);
-    await go("culture-mcing");
-    await jump("resistance");
-    await sampleZoom();
+    await go(nextScene);
+    await jump(messageScene);
+    await sampleTurn(nextScene, messageScene, -1);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await waitForTurn();
     assert.equal(await page.locator("#player-slot iframe").count(), 0);
@@ -262,93 +188,37 @@ const fs = require("node:fs");
       await page.keyboard.press("Escape");
     }
     await page.keyboard.press("ArrowRight");
-    await checkNewRhythm("intro", core[1].id);
-    await go(delightScene);
+    await checkNewRhythm("intro", expectedScenes[1].id);
+    await go(messageScene);
     await page.keyboard.press("ArrowRight");
     await waitForTurn();
     await page.keyboard.press("Escape");
-    await checkNewRhythm("listening-panel", delightScene, -1);
+    await checkNewRhythm("listening-panel", messageScene, -1);
     await page.keyboard.press("ArrowRight");
     await waitForTurn();
     await page.keyboard.press("ArrowRight");
-    await checkNewRhythm("listening-panel", afterDelight);
+    await checkNewRhythm("listening-panel", nextScene);
 
-    // Selecting the original destination in Contents still uses the MCing focus.
-    const openCulture = () => go("culture-mcing");
-    const focusHeading = page.locator('#culture-mcing [data-zoom-to="resistance"] h3');
-    assert.equal(await focusHeading.count(), 1);
-    assert.equal(await focusHeading.locator("button, a, [role=button], [tabindex]").count(), 0);
-    assert.equal(await focusHeading.locator("en-text").textContent(), "MCing");
-    await openCulture();
+    // Contents, reading mode and a second hash jump share the transition lifecycle.
+    await go("intro");
     await page.keyboard.press("m");
-    await page.locator('#appendix-contents a[data-goto="resistance"]').click();
-    await sampleZoom();
-    await page.keyboard.press("ArrowRight");
-    await page.mouse.click(8, 8);
-    assert.equal(await page.locator(".scene.active").getAttribute("id"), "resistance");
-    assert.equal(await page.locator("iframe").count(), 0);
-    await finishTurn("resistance", "mcing-zoom");
-    assert.equal(await page.locator("main").evaluate((el) => el.getAnimations({ subtree: true }).length), 0);
-    await jump("culture-mcing");
-    await sampleTurn("resistance", "culture-mcing", -1);
-    await finishTurn("culture-mcing");
-    // The full route follows the cultural supplements between MCing and resistance.
-    await page.keyboard.press("c");
-    assert.match(afterMCingAll, /^culture-tools(?:-|$)/);
-    await page.keyboard.press("ArrowRight");
-    await sampleTurn("culture-mcing", afterMCingAll);
-    await finishTurn(afterMCingAll);
-    await go("resistance");
-    await page.keyboard.press("ArrowLeft");
-    await sampleTurn("resistance", beforeResistanceAll, -1);
-    await finishTurn(beforeResistanceAll);
-    await page.keyboard.press("c");
-
-    // A mobile camera can find MCing both below the fold and after scrolling to it.
-    await page.setViewportSize({ width: 390, height: 844 });
-    for (const scrolled of [false, true]) {
-      await openCulture();
-      const offset = await page.locator("main").evaluate((main, scrolled) => {
-        if (scrolled) document.querySelector('#culture-mcing [data-zoom-to="resistance"] h3').scrollIntoView({ block: "center" });
-        else main.scrollTop = 0;
-        return main.scrollTop;
-      }, scrolled);
-      await jump("resistance");
-      await sampleZoom(offset);
-      await finishTurn("resistance", scrolled ? "mcing-mobile-scrolled" : "mcing-mobile");
-    }
-    // Motion preferences, resize, read mode and hash jumps all settle a zoom cleanly.
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await openCulture();
-    await jump("resistance");
-    assert.equal(await page.locator(".scene.active").getAttribute("id"), "resistance");
-    assert.equal(await page.locator("main").evaluate((el) => el.getAnimations({ subtree: true }).length), 0);
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await openCulture();
-    await jump("resistance");
-    await sampleZoom();
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await waitForTurn();
-    assert.equal(await page.locator(".page-outgoing, .page-zoom-outgoing, main > [inert]").count(), 0);
-    await openCulture();
-    await jump("resistance");
-    await sampleZoom();
+    await page.locator('.contents-list a[data-goto="street-narrator"]').click();
+    await sampleTurn("intro", messageScene);
     await page.keyboard.press("r");
     assert(await page.locator("body").evaluate((el) => el.classList.contains("is-reading")));
-    assert.equal(await page.locator(".page-outgoing, .page-zoom-outgoing, main > [inert]").count(), 0);
+    assert.equal(await page.locator(".page-outgoing, main > [inert]").count(), 0);
     await page.keyboard.press("r");
-    await openCulture();
-    await jump("resistance");
-    await sampleZoom();
-    await page.evaluate(() => { location.hash = "bronx"; });
-    await page.waitForFunction(() => document.querySelector(".scene.active").id === "bronx");
+    await go("intro");
+    await jump(nextScene);
+    await sampleTurn("intro", nextScene);
+    await jump("atlanta-voices");
     await waitForTurn();
-    assert.equal(await page.locator(".page-outgoing, .page-zoom-outgoing, main > [inert]").count(), 0);
+    assert.equal(await page.locator(".page-outgoing, main > [inert]").count(), 0);
 
     // Home/End follow the same duplicate-input guard as next/previous.
     await page.keyboard.press("End");
     await waitForTurn();
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize({ width: 390, height: 620 });
     const sourceScroll = await page.locator("main").evaluate((main) => {
       main.scrollTop = 120;
       return main.scrollTop;
@@ -367,7 +237,7 @@ const fs = require("node:fs");
     await finishTurn("sources");
     assert.deepEqual(errors, []);
     fs.writeFileSync("test-results/transition-report.json", JSON.stringify({ turns, errors }, null, 2));
-    console.log(`Passed ${turns.length} slide, MCing zoom and city map transition samples: both routes, all scenes, listening controls, reverse, keys, clicks, swipe, repeated input, resize, reduced motion, read mode, hash jumps and rhythm cleanup.`);
+    console.log(`Passed ${turns.length} horizontal transition samples: all scenes, listening controls, reverse, keys, clicks, swipe, repeated input, resize, reduced motion, read mode, hash jumps and rhythm cleanup.`);
   } finally {
     await browser.close();
   }

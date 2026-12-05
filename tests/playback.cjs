@@ -26,20 +26,19 @@ const fs = require("node:fs");
       body: "<button>Video controls</button>",
     });
   });
-  await page.goto("http://127.0.0.1:4173/hip-hop.html");
+  await page.route("https://www.youtube.com/iframe_api", (r) => r.abort());
+  const base = new URL(process.env.TEST_URL || "http://127.0.0.1:4173");
+  await page.goto(new URL("hip-hop.html", base).href);
   await page.evaluate(() => document.fonts.ready);
-  const trackScene = (id) => page.locator(`.scene [data-track="${id}"]`).first()
-    .evaluate((button) => button.closest(".scene").id);
-  const delightScene = await trackScene("delight");
-  const gfunkScene = "industry-west-coast";
-  const appendixIds = await page.locator('.scene[data-core="false"]').evaluateAll((scenes) => scenes.map((scene) => scene.id));
-  const afterDelight = appendixIds[appendixIds.indexOf(delightScene) + 1];
+  const messageScene = "street-narrator";
+  const nextScene = "selling-the-west";
+  const atlantaScene = "atlanta-voices";
   async function go(id) {
     await page.evaluate((id) => { location.hash = id; }, id);
     await page.waitForFunction((id) => document.querySelector(".scene.active").id === id, id);
     await waitForTurn();
   }
-  await go(delightScene);
+  await go(messageScene);
   assert.equal(await page.locator("iframe").count(), 0);
   await page.mouse.click(8, 8);
   await page.waitForTimeout(160);
@@ -54,8 +53,8 @@ const fs = require("node:fs");
   assert(mid.incoming > 0 && mid.incoming < mid.width, "Next page must enter from the right");
   await waitForTurn();
   assert(await page.locator("#listening-panel").isVisible());
-  assert.equal(await page.locator(".scene.active").getAttribute("id"), delightScene);
-  assert.equal(referer, "http://127.0.0.1:4173/");
+  assert.equal(await page.locator(".scene.active").getAttribute("id"), messageScene);
+  assert.equal(referer, base.origin + "/");
   const src = new URL(
     await page.locator("#player-slot iframe").getAttribute("src"),
   );
@@ -64,37 +63,37 @@ const fs = require("node:fs");
   await page.frameLocator("#player-slot iframe").locator("button").click();
   assert.equal(
     await page.locator(".scene.active").getAttribute("id"),
-    delightScene,
+    messageScene,
     "Player controls must not navigate",
   );
   await page.mouse.click(8, 8);
   await waitForTurn();
   assert.equal(
     await page.locator(".scene.active").getAttribute("id"),
-    afterDelight,
+    nextScene,
   );
   assert.equal(await page.locator("iframe").count(), 0);
-  await go(gfunkScene);
-  await page.click(`#${gfunkScene} [data-track="gfunk"]`);
-  await page.waitForTimeout(800);
-  await page.click('#track-choices [data-track="tribe"]');
-  await page.waitForTimeout(50);
+  await go(atlantaScene);
+  await page.click(`#${atlantaScene} [data-track="outkast"]`);
+  await waitForTurn();
+  await page.click('#track-choices [data-track="migos"]');
   assert.equal(
     await page.locator("#track-title en-text").textContent(),
-    "Can I Kick It?",
+    "Bad and Boujee",
   );
   assert.equal(await page.locator("iframe").count(), 1);
   await page.keyboard.press("Escape");
-  await page.waitForTimeout(800);
+  await waitForTurn();
   assert.equal(await page.locator("iframe").count(), 0);
   assert(await page.locator("#listening-panel").isHidden());
-  await page.click(`#${gfunkScene} [data-track="gfunk"]`);
+  await page.click(`#${atlantaScene} [data-track="outkast"]`);
   await waitForTurn();
   await page.click("#listening-panel [data-back-to-scene]");
   await waitForTurn();
-  assert.equal(await page.locator(".scene.active").getAttribute("id"), gfunkScene);
-  assert(await page.locator(`#${gfunkScene}`).isVisible());
+  assert.equal(await page.locator(".scene.active").getAttribute("id"), atlantaScene);
+  assert(await page.locator(`#${atlantaScene}`).isVisible());
   assert.equal(await page.locator("iframe").count(), 0);
+  fs.mkdirSync("test-results", { recursive: true });
   const layouts = [];
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const viewport of [
@@ -104,8 +103,8 @@ const fs = require("node:fs");
     { width: 390, height: 844 },
   ]) {
     await page.setViewportSize(viewport);
-    await go(delightScene);
-    await page.click(`#${delightScene} [data-track="delight"]`);
+    await go(messageScene);
+    await page.click(`#${messageScene} [data-track="message"]`);
     const metrics = await page.evaluate(() => {
       const p = document.querySelector("#listening-panel"),
         m = document.querySelector("main"),
@@ -131,16 +130,16 @@ const fs = require("node:fs");
     await page.click("#listening-panel [data-next-scene]");
     assert.equal(
       await page.locator(".scene.active").getAttribute("id"),
-      afterDelight,
+      nextScene,
     );
   }
   await page.keyboard.press("r");
-  await page.locator(`#${delightScene} [data-track="delight"]`).click();
+  await page.locator(`#${messageScene} [data-track="message"]`).click();
   assert.equal(
     await page
       .locator("#listening-panel")
       .evaluate((p) => p.previousElementSibling.id),
-    delightScene,
+    messageScene,
   );
   await page.keyboard.press("r");
   assert(await page.locator("#listening-panel").isHidden());

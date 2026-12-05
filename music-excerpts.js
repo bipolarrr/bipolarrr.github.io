@@ -2,6 +2,27 @@
 // caption = cached captions, asr = automatic word timing, estimate = unverified alignment.
 // No cue is audio-verified. See README.md for per-track timing limits.
 window.PRESENTATION_LYRICS = {
+  myAdidas: {
+    "video": "Qx0huz6TiLo",
+    "start": 40,
+    "end": 70,
+    "source": "https://www.youtube.com/watch?v=Qx0huz6TiLo",
+    "cues": []
+  },
+  war: {
+    "video": "lIlMtVGI5Pg",
+    "start": 22,
+    "end": 52,
+    "source": "https://www.youtube.com/watch?v=lIlMtVGI5Pg",
+    "cues": []
+  },
+  vinxenSong: {
+    "video": "eZExMa_ioAY",
+    "start": 41,
+    "end": 71,
+    "source": "https://www.youtube.com/watch?v=eZExMa_ioAY",
+    "cues": []
+  },
   chiefKeefFaneto: {
     video: "zwKTB_-5gtE",
     start: 46,

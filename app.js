@@ -14,21 +14,36 @@
     element.replaceChildren(pair);
   }
   const scenes = $$(".scene");
-  const coreScenes = scenes.filter((s) => s.dataset.core === "true");
-  const appendixScenes = scenes.filter((s) => s.dataset.core !== "true" && s.id !== "sources");
-  const reference = $("#sources");
-  const appendixContents = $("#appendix-contents");
   const main = $("#main");
-  const exhibitDialog = $("#exhibit-dialog");
-  const exhibitContent = $("#exhibit-content");
   let current = 0,
     reading = false,
-    inAppendix = false,
-    route = "core",
     observer;
   let returnFocus = null;
-  let exhibitScene = null;
   const tracks = {
+    myAdidas: {
+      "title": "My Adidas",
+      "titleKo": "마이 아디다스",
+      "artist": "Run-DMC",
+      "year": "1986",
+      "yearKo": "런 디엠씨 · 1986년",
+      "video": "Qx0huz6TiLo"
+    },
+    war: {
+      "title": "War",
+      "titleKo": "워",
+      "artist": "Drake",
+      "year": "2019",
+      "yearKo": "드레이크 · 2019년",
+      "video": "lIlMtVGI5Pg"
+    },
+    vinxenSong: {
+      "title": "Yoo Jae Suk",
+      "titleKo": "유재석",
+      "artist": "VINXEN",
+      "year": "2018",
+      "yearKo": "빈첸 · 2018년",
+      "video": "eZExMa_ioAY"
+    },
     chiefKeefFaneto: {
       title: "Faneto",
       titleKo: "파네토",
@@ -178,14 +193,6 @@
     beatEpoch = 0,
     step = 0;
 
-  function activeRoute() {
-    if (route === "all") return scenes;
-    return [...(inAppendix ? appendixScenes : coreScenes), reference];
-  }
-  function selectScene(index) {
-    current = index;
-    if (scenes[index] !== reference) inAppendix = appendixScenes.includes(scenes[index]);
-  }
   function setHash(id) {
     try {
       history.replaceState(null, "", `#${id}`);
@@ -195,9 +202,9 @@
   }
   function sceneFromHash() {
     try {
-      return decodeURIComponent(location.hash.slice(1)) || coreScenes[0].id;
+      return decodeURIComponent(location.hash.slice(1)) || scenes[0].id;
     } catch {
-      return coreScenes[0].id;
+      return scenes[0].id;
     }
   }
   function status(text) {
@@ -205,13 +212,11 @@
   }
   function updateNavigation() {
     const s = scenes[current],
-      list = activeRoute(),
-      position = list.indexOf(s) + 1;
-    const appendix = appendixScenes.includes(s);
+      position = current + 1;
     $("#page-number").textContent = String(position).padStart(2, "0");
-    $("#page-total").textContent = `/ ${list.length}`;
-    $("#page-era").textContent = appendix ? "APPENDIX" : s.dataset.era;
-    $("#progress-bar").style.width = `${(position / list.length) * 100}%`;
+    $("#page-total").textContent = `/ ${scenes.length}`;
+    $("#page-era").textContent = s.dataset.era;
+    $("#progress-bar").style.width = `${(position / scenes.length) * 100}%`;
     $$(".contents-list [data-goto]").forEach((link) => {
       if (link.dataset.goto === s.id) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
@@ -220,21 +225,17 @@
       if (item.dataset.chapter === s.dataset.chapter) item.setAttribute("aria-current", "step");
       else item.removeAttribute("aria-current");
     });
-    setBilingual($("#route-label"),
-      route === "all" ? "All scenes, including appendices" : inAppendix ? "Appendix" : "Core presentation",
-      route === "all" ? "보충 자료를 포함한 전체 발표" : inAppendix ? "보충 자료" : "핵심 발표");
     if (listening) $("#page-era").textContent += " · LISTEN";
   }
   function go(id, focus = true) {
     const index =
       typeof id === "number" ? id : scenes.findIndex((s) => s.id === id);
     if (index < 0 || index >= scenes.length) return;
-    if (exhibitDialog.open) exhibitDialog.close();
     turnPage(scenes[index], index > current ? 1 : -1, () => {
       stopBeat();
       pauseTrack();
       listening = false;
-      selectScene(index);
+      current = index;
       scenes.forEach((s, i) => s.classList.toggle("active", i === current));
     }, clearPlayer, focus);
     if (reading)
@@ -245,9 +246,7 @@
     if (focus && !reading) main.focus({ preventScroll: true });
   }
   function move(direction) {
-    const list = activeRoute();
-    const target = list[list.indexOf(scenes[current]) + direction];
-    if (target) go(target.id);
+    go(current + direction);
   }
   function cancelScroll() {
     cancelAnimationFrame(scrollFrame);
@@ -259,21 +258,8 @@
     const offset = main.scrollTop;
     const shouldAnimate = animate && !reading && !reducedMotion.matches &&
       outgoing !== target && outgoing.getClientRects().length > 0;
-    const zoomCard = shouldAnimate && direction > 0 &&
-      outgoing.querySelector(`[data-zoom-to="${target.id}"]`);
-    // Measure before hiding the outgoing scene; use the MCing label as the camera focus.
-    let zoomTransform;
-    if (zoomCard) {
-      const label = zoomCard.querySelector("h3 en-text").getBoundingClientRect();
-      const page = outgoing.getBoundingClientRect();
-      const scale = Math.min(4.5, Math.max(2, main.clientWidth / zoomCard.clientWidth * 0.85));
-      const x = label.left + label.width / 2 - page.left;
-      const y = label.top + label.height / 2 - page.top;
-      zoomTransform = `translate3d(${main.clientWidth / 2 - x * scale}px, ${main.clientHeight / 2 - y * scale}px, 0) scale(${scale})`;
-    }
     if (shouldAnimate) {
       outgoing.classList.add("page-outgoing");
-      outgoing.classList.toggle("page-zoom-outgoing", Boolean(zoomCard));
       outgoing.inert = true;
     }
     update();
@@ -288,47 +274,7 @@
     main.classList.add("is-page-turning");
     const options = { duration: 720, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "both" };
     // Keep a scrolled page at its visible position while it leaves the viewport.
-    const previousCamera = outgoing.querySelector(".atlas-camera");
-    const camera = target.querySelector(".atlas-camera");
-    let animations;
-    if (previousCamera && camera) {
-      // Pull back between stops so the audience can follow the move across states.
-      const from = previousCamera.style.transform;
-      const to = camera.style.transform;
-      const frames = [{ transform: from }];
-      if (outgoing.id !== "south" && target.id !== "south") {
-        const start = previousCamera.querySelector(".selected").transform.baseVal.getItem(0).matrix;
-        const end = camera.querySelector(".selected").transform.baseVal.getItem(0).matrix;
-        const view = camera.ownerSVGElement.viewBox.baseVal;
-        const cityScale = new DOMMatrix(to).a;
-        const distance = Math.hypot(end.e - start.e, end.f - start.f);
-        const visibleWidth = view.width / cityScale;
-        const midScale = Math.max(1, cityScale / Math.hypot(1, distance / visibleWidth));
-        const x = view.width / 2 - (start.e + end.e) / 2 * midScale;
-        const y = view.height / 2 - (start.f + end.f) / 2 * midScale;
-        frames.push({ transform: `translate(${x}px, ${y}px) scale(${midScale})`, offset: 0.5 });
-      }
-      frames.push({ transform: to });
-      const travel = { ...options, duration: 1050 };
-      animations = [
-        outgoing.animate([{ opacity: 0 }, { opacity: 0 }], travel),
-        camera.animate(frames, travel),
-        target.querySelector(".atlas-layout > :last-child").animate([
-          { opacity: 0 }, { opacity: 0, offset: 0.48 }, { opacity: 1 },
-        ], travel),
-      ];
-    } else animations = zoomCard ? [
-      outgoing.animate([
-        { transform: `translate3d(0, ${-offset}px, 0) scale(1)`, transformOrigin: "0 0", opacity: 1 },
-        { transform: zoomTransform, transformOrigin: "0 0", opacity: 1, offset: 0.62 },
-        { transform: zoomTransform, transformOrigin: "0 0", opacity: 0 },
-      ], { ...options, duration: 960 }),
-      target.animate([
-        { transform: "scale(1.08)", opacity: 0 },
-        { transform: "scale(1.08)", opacity: 0, offset: 0.45 },
-        { transform: "scale(1)", opacity: 1 },
-      ], { ...options, duration: 960 }),
-    ] : [
+    const animations = [
       outgoing.animate([
         { transform: `translate3d(0, ${-offset}px, 0)` },
         { transform: `translate3d(${-direction * 100}%, ${-offset}px, 0)` },
@@ -342,7 +288,7 @@
       if (finishPageTurn !== finish) return;
       finishPageTurn = undefined;
       animations.forEach((animation) => animation.cancel());
-      outgoing.classList.remove("page-outgoing", "page-zoom-outgoing");
+      outgoing.classList.remove("page-outgoing");
       outgoing.inert = false;
       main.classList.remove("is-page-turning");
       listeningPanel.hidden = !listening;
@@ -422,17 +368,7 @@
     $("#notes-content").innerHTML = notes.innerHTML;
     openDialog("#notes-dialog");
   }
-  function openExhibit(scene = scenes[current]) {
-    const template = scene?.querySelector(".exhibit-template");
-    if (!(template instanceof HTMLTemplateElement)) return;
-    exhibitScene = scene;
-    setBilingual($("#exhibit-title"), scene.dataset.title, scene.dataset.titleKo);
-    exhibitContent.replaceChildren(template.content.cloneNode(true));
-    openDialog("#exhibit-dialog");
-    exhibitDialog.scrollTop = 0;
-  }
   function setMode(value) {
-    if (exhibitDialog.open) exhibitDialog.close();
     finishPageTurn?.();
     cancelScroll();
     stopMedia();
@@ -452,16 +388,7 @@
               (a, b) => a.boundingClientRect.top - b.boundingClientRect.top,
             );
           if (visible.length) {
-            const scene = visible[0].target;
-            const index = scenes.indexOf(scene);
-            if (index !== current) {
-              if (
-                exhibitDialog.open &&
-                scene !== exhibitScene
-              )
-                exhibitDialog.close();
-            }
-            selectScene(index);
+            current = scenes.indexOf(visible[0].target);
             updateNavigation();
             setHash(scenes[current].id);
           }
@@ -499,6 +426,7 @@
       setBilingual($("#track-meta"), `${t.artist} · ${t.year}`, t.yearKo);
     else $("#track-meta").textContent = `${t.artist} · ${t.year}`;
     const official = $("#official-track");
+    listeningPanel.classList.remove("embed-unavailable");
     setBilingual(official, "Open excerpt on YouTube ↗", "YouTube에서 이 구간 열기 ↗");
     official.href = `https://www.youtube.com/watch?v=${t.video}&t=${selectedExcerpt.start}s`;
     const trackIds = [
@@ -627,7 +555,8 @@
             },
             onError: () => {
               if (generation !== playerGeneration) return;
-              setBilingual($("#official-track"), "Play this excerpt on YouTube ↗", "YouTube에서 이 구간 재생 ↗");
+              listeningPanel.classList.add("embed-unavailable");
+              setBilingual($("#official-track"), "Open the official recording on YouTube ↗", "YouTube에서 공식 음원 열기 ↗");
               status("Embedded playback unavailable. Open the excerpt on YouTube.");
             },
             onStateChange: sync,
@@ -825,7 +754,7 @@
   document.addEventListener("click", (e) => {
     if (e.target.closest("#open-contents")) {
       e.preventDefault();
-      openContents();
+      openDialog("#contents-dialog");
       return;
     }
     const link = e.target.closest(".contents-list a[data-goto]");
@@ -836,7 +765,7 @@
       return;
     }
     const b = e.target.closest("button");
-    if (!b || exhibitDialog.open) return;
+    if (!b) return;
     if (b.hasAttribute("data-next-scene")) {
       if (!transitioning) move(1);
       return;
@@ -863,7 +792,7 @@
     if (b.dataset.track) {
       if (transitioning) return;
       const scene = b.closest(".scene");
-      if (scene) selectScene(scenes.indexOf(scene));
+      if (scene) current = scenes.indexOf(scene);
       openTrack(b.dataset.track);
       return;
     }
@@ -881,13 +810,6 @@
   });
   $$("dialog").forEach((d) => {
     d.addEventListener("close", () => {
-      if (d === exhibitDialog) {
-        if (d.open) return;
-        exhibitContent.replaceChildren();
-        main.focus({ preventScroll: true });
-        exhibitScene = null;
-        return;
-      }
       stopBeat();
       if (listening) listeningPanel.focus({ preventScroll: true });
       else if (returnFocus?.isConnected)
@@ -906,23 +828,10 @@
       }
     });
   });
-  function toggleRoute() {
-    route = route === "core" ? "all" : "core";
-    appendixContents.open = route === "all" || inAppendix;
-    updateNavigation();
-  }
-  function openContents() {
-    appendixContents.open = route === "all" || inAppendix;
-    openDialog("#contents-dialog");
-  }
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
     const dialog = $("dialog[open]");
     if (dialog) {
-      if (dialog.id === "contents-dialog" && e.key.toLowerCase() === "c") {
-        e.preventDefault();
-        toggleRoute();
-      }
       if (dialog.id === "lab-dialog") {
         if (/^[1-5]$/.test(e.key)) {
           e.preventDefault();
@@ -953,23 +862,13 @@
     }
     if (key === "m") {
       e.preventDefault();
-      openContents();
-      return;
-    }
-    if (key === "a") {
-      e.preventDefault();
-      openExhibit();
+      openDialog("#contents-dialog");
       return;
     }
     if (key === "l") {
       e.preventDefault();
       updateBeat();
       openDialog("#lab-dialog");
-      return;
-    }
-    if (key === "c") {
-      e.preventDefault();
-      toggleRoute();
       return;
     }
     if (key === "r") {
@@ -1010,8 +909,8 @@
       (e.key === " " && e.shiftKey)
     )
       retreat();
-    else if (e.key === "Home") go(coreScenes[0].id);
-    else if (e.key === "End") go(reference.id);
+    else if (e.key === "Home") go(scenes[0].id);
+    else if (e.key === "End") go(scenes.length - 1);
   });
   let touchStart;
   main.addEventListener(
@@ -1059,5 +958,5 @@
   document.body.classList.add("is-deck");
   updateBeat();
   go(sceneFromHash(), false);
-  if (!$(".scene.active")) go(coreScenes[0].id, false);
+  if (!$(".scene.active")) go(scenes[0].id, false);
 })();

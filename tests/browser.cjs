@@ -5,10 +5,8 @@ const path = require("node:path");
 const base = process.env.TEST_URL || "http://127.0.0.1:4173";
 
 (async () => {
-  const { scenes: expectedScenes } = await import("../scripts/content.mjs");
+  const { scenes: core } = await import("../scripts/content.mjs");
   const { chapters } = await import("../scripts/slides.mjs");
-  const core = expectedScenes.filter((scene) => scene.core);
-  const appendix = expectedScenes.filter((scene) => !scene.core);
   fs.mkdirSync("test-results", { recursive: true });
   const browser = await chromium.launch({
     headless: true,
@@ -32,14 +30,14 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
   const ids = await page
     .locator(".scene")
     .evaluateAll((els) => els.map((e) => e.id));
-  assert.deepEqual(ids, [...expectedScenes.map((scene) => scene.id), "sources"]);
-  assert(ids.length >= 61, "Expected separate pages for formerly small content blocks");
+  assert.deepEqual(ids, [...core.map((scene) => scene.id), "sources"]);
+  assert.equal(ids.length, 18, "Expected seventeen core scenes followed by References");
   assert.equal(await page.locator(".site-header").count(), 0);
   assert.equal(await page.locator("main").evaluate(el => el.getBoundingClientRect().top), 0);
   assert.equal(await page.locator(".scene.active").getAttribute("id"), "intro");
   assert.equal(await page.locator("iframe").count(), 0);
   assert.equal(
-    await page.locator("#next, #previous, #presentation-tools, #contents-button, #notes-button, #mode-button, #fullscreen-button, #lab-button, #route-select, [data-close]").count(),
+    await page.locator("#next, #previous, #presentation-tools, #contents-button, #notes-button, #mode-button, #fullscreen-button, #lab-button, #route-select, #route-label, #appendix-contents, #exhibit-dialog, .exhibit-template, [data-exhibit], [data-close]").count(),
     0,
     "Removed controls must be absent",
   );
@@ -98,24 +96,7 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
           img.loading = "eager";
           await img.decode();
         }));
-        const cities = [...s.querySelectorAll(".city-label[data-city]")];
         return {
-          hiddenCities: cities.filter((city) => {
-            const { width, height } = city.getBoundingClientRect();
-            return !width || !height || getComputedStyle(city).visibility === "hidden";
-          }).map((city) => city.dataset.city),
-          wrappedCities: cities.filter((city) => {
-            return [...city.querySelectorAll("en-text, ko-text")].some((label) => {
-              const range = document.createRange();
-              range.selectNodeContents(label);
-              return range.getClientRects().length !== 1;
-            });
-          }).map((city) => city.dataset.city),
-          overlappingCities: cities.flatMap((city, i) => cities.slice(i + 1).flatMap((other) => {
-            const a = city.getBoundingClientRect(), b = other.getBoundingClientRect();
-            return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
-              ? [`${city.dataset.city}/${other.dataset.city}`] : [];
-          })),
           smallBody: [...s.querySelectorAll(".focus-copy p en-text, .focus-copy p ko-text")]
             .filter((text) => text.getClientRects().length && !text.closest(".track, .record-link, .chart-note"))
             .filter((text) => parseFloat(getComputedStyle(text).fontSize) < (text.tagName === "KO-TEXT" ? 22 : (innerWidth < 1000 ? 27 : 28)))
@@ -142,30 +123,14 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
       assert.equal(metrics.broken.length, 0, `${id}: broken images`);
       assert.deepEqual(metrics.distorted, [], `${id}: photo aspect ratio at ${viewport.width}`);
       assert.deepEqual(metrics.smallBody, [], `${id}: readable bilingual body size at ${viewport.width}`);
-      assert.deepEqual(metrics.hiddenCities, [], `${id}: hidden city labels at ${viewport.width}`);
-      assert.deepEqual(metrics.wrappedCities, [], `${id}: wrapped city labels at ${viewport.width}`);
-      assert.deepEqual(metrics.overlappingCities, [], `${id}: city labels overlap at ${viewport.width}`);
       if (viewport.width >= 1000 && id !== "sources")
         assert(
           !metrics.vertical,
           `${id} overflows the presentation viewport at ${viewport.width}`,
         );
       results.layouts.push({ width: viewport.width, id, ...metrics });
-      if (
-        (viewport.width === 1440 &&
-          [
-            "intro",
-            "bronx",
-            "resistance",
-            "industry",
-            "south",
-            "mental-health",
-            "internet",
-            "inner-voice",
-          ].includes(id)) ||
-        (viewport.width === 390 &&
-          ["intro", "south", "mental-health", "global"].includes(id))
-      )
+      if ([1440, 390].includes(viewport.width) &&
+          ["intro", "neighborhood-party", "atlanta-voices", "korean-drill", "sources"].includes(id))
         await page.screenshot({
           path: `test-results/${id}-${viewport.width}.png`,
         });
@@ -176,21 +141,22 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
     JSON.stringify(results.layouts, null, 2),
   );
   await page.setViewportSize({ width: 1440, height: 900 });
-  const timeline = expectedScenes.filter((scene) => scene.groupId === "timeline");
-  assert.equal(timeline.length, 6);
-  for (const scene of timeline) {
-    await page.evaluate((id) => { location.hash = id; }, scene.id);
-    await page.waitForFunction(
-      (id) => document.querySelector(".scene.active")?.id === id,
-      scene.id,
-    );
-    assert.equal(await currentChapter.count(), 0, scene.id);
-    assert.equal(await page.locator("#page-era").textContent(), "APPENDIX");
+  await page.keyboard.press("End");
+  assert.equal(await page.locator(".scene.active").getAttribute("id"), "sources");
+  for (const drawer of await page.locator("#sources .reference-drawer").all()) {
+    const summary = drawer.locator("summary");
+    await summary.click();
+    assert(await drawer.evaluate(node => node.open));
+    assert(await drawer.locator("a").first().isVisible());
+    await summary.click();
+    assert.equal(await page.locator(".scene.active").getAttribute("id"), "sources");
   }
+  assert.equal(await page.locator("#page-number").textContent(), "18");
+  assert.equal(await currentChapter.count(), 0);
   await page.keyboard.press("ArrowRight");
   assert.equal(await page.locator(".scene.active").getAttribute("id"), "sources");
   await page.keyboard.press("ArrowLeft");
-  assert.equal(await page.locator(".scene.active").getAttribute("id"), appendix.at(-1).id);
+  assert.equal(await page.locator(".scene.active").getAttribute("id"), "conclusion");
   await page.keyboard.press("Home");
   assert.equal(await page.locator(".scene.active").getAttribute("id"), "intro");
   assert.equal(await currentChapter.count(), 0);
@@ -237,28 +203,21 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
     await page.locator('.contents-list [data-goto]').evaluateAll((links) =>
       links.map((link) => [link.tagName, link.getAttribute("href")]),
     ),
-    [...core.map((s) => s.id), "sources", ...appendix.map((s) => s.id)].map((id) => ["A", `#${id}`]),
+    ids.map((id) => ["A", `#${id}`]),
   );
   assert(await page.locator('#contents-dialog a[data-goto="sources"]').isVisible());
   await checkButtons();
-  const appendixContents = page.locator("#appendix-contents");
-  assert(!(await appendixContents.evaluate((details) => details.open)));
+  const sourceLink = page.locator('#contents-dialog a[data-goto="sources"]');
   await page.keyboard.press("c");
-  assert(await appendixContents.evaluate((details) => details.open));
   assert(await page.locator("#contents-dialog").isVisible());
+  await sourceLink.click();
+  assert.equal(await page.locator(".scene.active").getAttribute("id"), "sources");
+  assert.equal(await sourceLink.getAttribute("aria-current"), "location");
+  assert(await page.locator("#contents-dialog").isHidden());
+  await page.keyboard.press("a");
   await page.keyboard.press("c");
-  assert(!(await appendixContents.evaluate((details) => details.open)));
-  await appendixContents.locator("summary").click();
-  await page.click('.contents-list a[data-goto="fair-use"]');
-  assert.equal(
-    await page.locator(".scene.active").getAttribute("id"),
-    "fair-use",
-  );
-  assert.equal(await page.locator("#page-total").textContent(), `/ ${appendix.length + 1}`);
-  await page.keyboard.press("c");
-  assert.equal(await page.locator("#page-total").textContent(), `/ ${ids.length}`);
-  await page.keyboard.press("c");
-  assert.equal(await page.locator("#page-total").textContent(), `/ ${appendix.length + 1}`);
+  assert.equal(await page.locator("dialog[open]").count(), 0);
+  assert.equal(await page.locator("#page-total").textContent(), "/ 18");
   await page.keyboard.press("Home");
   await page.route("https://www.youtube.com/embed/**", (r) =>
     r.fulfill({
@@ -283,30 +242,6 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
   assert.equal(await currentChapter.count(), 0);
   await page.keyboard.press("ArrowLeft");
   assert.equal(await page.locator(".scene.active").getAttribute("id"), "conclusion");
-  await page.evaluate(() => { location.hash = "south"; });
-  await page.waitForFunction(() => document.querySelector(".scene.active").id === "south");
-  const cityNames = ["New York", "Los Angeles", "Houston", "Memphis", "New Orleans", "Atlanta"];
-  assert.deepEqual(
-    await page.locator("#south .city-label[data-city] en-text").allTextContents(),
-    cityNames,
-  );
-  assert.equal(await page.locator("#city-detail, #south .city-label:is(button, a, [tabindex], [role=button])").count(), 0);
-  const southPages = appendix.filter((scene) => scene.groupId === "south").slice(1);
-  const seenCities = [];
-  assert.equal(southPages.at(-1)?.id, "south-atlanta");
-  for (const scene of southPages.slice(0, -1)) {
-    await page.locator(".scene.active .atlas-map").click();
-    assert.equal(await page.locator(".scene.active .atlas-pin.selected").count(), 1);
-    assert.equal(await page.locator(".scene.active").getAttribute("id"), scene.id);
-    const description = page.locator(".scene.active .focus-copy p");
-    const english = (await description.locator("en-text").allTextContents()).join(" ");
-    const korean = (await description.locator("ko-text").allTextContents()).join(" ");
-    assert(english.trim() && /[가-힣]/.test(korean), `${scene.id}: expected a bilingual city description`);
-    seenCities.push(scene.title);
-  }
-  assert.deepEqual(seenCities.sort(), [...cityNames].sort());
-  await page.keyboard.press("ArrowRight");
-  assert.equal(await page.locator(".scene.active").getAttribute("id"), "south-atlanta");
   await page.keyboard.press("m");
   const migosScene = await page.locator('.scene [data-track="migos"]').first().evaluate((button) => button.closest(".scene").id);
   await page.click(`.contents-list a[data-goto="${migosScene}"]`);
@@ -329,7 +264,7 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
     "Media removed on close",
   );
   results.functional.push(
-    "Eight chapters, core and full routes, appendix access, notes, city map, lazy embed and media cleanup",
+    "Eight chapters, 18-scene navigation, Contents, notes, lazy embed and media cleanup",
   );
   await page.keyboard.press("r");
   assert(
@@ -338,8 +273,8 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
       .evaluate((el) => el.classList.contains("is-reading")),
   );
   assert.equal(await page.locator(".scene:visible").count(), ids.length);
-  assert(await page.locator("#culture section.reading-notes > h3").isVisible());
-  assert(await page.locator("#culture section.reading-notes > .notes-copy").isVisible());
+  assert(await page.locator("#making-the-break section.reading-notes > h3").isVisible());
+  assert(await page.locator("#making-the-break section.reading-notes > .notes-copy").isVisible());
   assert.equal(await page.locator(".reading-notes:is(details, summary), .reading-notes :is(details, summary)").count(), 0);
   await page.keyboard.press("r");
   assert.equal(await page.locator(".scene:visible").count(), 1);
@@ -438,14 +373,14 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
   );
   await offline.close();
 
-  await page.goto(base + "/_site/index.html#bronx");
-  await page.waitForURL("**/hip-hop.html#bronx");
+  await page.goto(base + "/_site/index.html#neighborhood-party");
+  await page.waitForURL("**/hip-hop.html#neighborhood-party");
   await page.evaluate(() => document.fonts.ready);
-  assert.equal(await page.locator(".scene.active").getAttribute("id"), "bronx");
+  assert.equal(await page.locator(".scene.active").getAttribute("id"), "neighborhood-party");
   assert(
     await page
-      .locator("#bronx img")
-      .evaluate((el) => el.complete && el.naturalWidth > 0),
+      .locator("#neighborhood-party img")
+      .evaluate(async (el) => { await el.decode(); return el.naturalWidth > 0; }),
   );
   assert.equal(errors.length, 0, errors.join("\n"));
   results.functional.push(

@@ -19,6 +19,7 @@ const fs = require("node:fs");
     await page.route("https://www.youtube.com/embed/**", (r) =>
       r.fulfill({ contentType: "text/html", body: "<button>Play</button>" }),
     );
+    await page.route("https://www.youtube.com/iframe_api", (r) => r.abort());
     await page.goto(new URL("hip-hop.html", process.env.TEST_URL || "http://127.0.0.1:4173").href);
     await page.evaluate(() => document.fonts.ready);
     assert.equal(await page.locator("html").getAttribute("lang"), "en");
@@ -53,8 +54,9 @@ const fs = require("node:fs");
               const size = parseFloat(getComputedStyle(ko).fontSize);
               const primary = parseFloat(getComputedStyle(en).fontSize);
               if (ko.closest(".focus-exhibition")) {
-                const minimum = ko.closest(".chart-note") ? 18 : ko.closest(".focus-copy") ? 22
-                  : ko.closest(".ex-heading h2") ? 24 : 16;
+                const minimum = ko.closest(".focus-copy") ? 22
+                  : ko.closest(".ex-heading h2") ? 24
+                  : ko.closest(".listening-survey > div") ? 14 : 16;
                 return size < minimum || ko.offsetTop < en.offsetTop + en.offsetHeight - 1;
               }
               const heading = !!ko.closest("h1,h2,.protest-type");
@@ -79,12 +81,11 @@ const fs = require("node:fs");
       assert.deepEqual(result.bad, [], `${id}: translation size or placement`);
       report.push({ id, ...result });
     }
-    const delightScene = await page.locator('.scene [data-track="delight"]').first().evaluate((button) => button.closest(".scene").id);
-    await page.evaluate((id) => (location.hash = id), delightScene);
-    await page.click(`#${delightScene} [data-track="delight"]`);
+    await page.evaluate(() => (location.hash = "street-narrator"));
+    await page.click('#street-narrator [data-track="message"]');
     assert.equal(
       await page.locator("#track-title en-text").textContent(),
-      "Rapper’s Delight",
+      "The Message",
     );
     assert(await page.locator("#track-title ko-text").textContent());
     assert.equal(await page.locator("#track-reason").count(), 0);
@@ -97,16 +98,6 @@ const fs = require("node:fs");
     assert(lyricPairs.length > 0);
     assert(lyricPairs.every(({ en, ko }) => en && ko && !/[가-힣]/.test(en)));
     await page.keyboard.press("ArrowRight");
-    await page.evaluate(() => (location.hash = "south"));
-    await page.waitForFunction(() => document.querySelector(".scene.active")?.id === "south");
-    assert.equal(
-      await page.locator('#south .city-label[data-city="south-houston"] en-text').textContent(),
-      "Houston",
-    );
-    assert.equal(
-      await page.locator('#south .city-label[data-city="south-houston"] ko-text').textContent(),
-      "휴스턴",
-    );
     await page.keyboard.press("n");
     assert(await page.locator("#notes-dialog").isVisible());
     const notes = await page.locator("#notes-content > p").allTextContents();
@@ -134,7 +125,7 @@ const fs = require("node:fs");
       JSON.stringify({
         scenes: report.length,
         translationPairs: report.reduce((n, r) => n + r.pairs, 0),
-        bodyKorean: "Focus pages: body >=22px, heading >=24px, captions/actions >=16px; Korean below English",
+        bodyKorean: "Focus pages: body >=22px, heading >=24px, captions/actions >=16px, chart row labels >=14px; Korean below English",
         dynamicCopy: "passed",
         englishNotes: "passed",
       }),

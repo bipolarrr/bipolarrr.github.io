@@ -1,7 +1,63 @@
-import { slideContent, presentation } from "./slides.mjs";
+import { presentation } from "./slides.mjs";
 
 // Source fields: id, publisher, title, date, URL, English summary, Korean summary, Korean title, Korean date.
 export const sources = [
+  [
+    "run-dmc-my-adidas",
+    "Run DMC · RUNDMCVEVO",
+    "Run-DMC — “My Adidas” official audio",
+    "1986 recording",
+    "https://www.youtube.com/watch?v=Qx0huz6TiLo",
+    "The recording from Raising Hell celebrates laceless Adidas sneakers as part of the group’s streetwear.",
+    "〈Raising Hell〉 수록곡에서 런 디엠씨는 신발 끈을 뺀 아디다스 운동화를 일상 패션의 일부로 소개한다.",
+    "런 디엠씨 — 〈My Adidas〉 공식 음원",
+    "1986년 음원"
+  ],
+  [
+    "drake-war",
+    "Drake",
+    "Drake — “War” official video",
+    "2019-12-24",
+    "https://www.youtube.com/watch?v=lIlMtVGI5Pg",
+    "Drake’s December 2019 video of the track produced by London’s AXL Beats. The track also appeared on Dark Lane Demo Tapes in 2020.",
+    "런던의 AXL Beats가 제작한 곡의 2019년 12월 공식 영상이다. 2020년 〈Dark Lane Demo Tapes〉에도 수록되었다.",
+    "드레이크 — 〈War〉 공식 뮤직비디오",
+    ""
+  ],
+  [
+    "drake-war-credits",
+    "OVO · Republic Records",
+    "Drake — “War” recording credits",
+    "2020-05-01",
+    "https://www.youtube.com/watch?v=YTsXfmp3kOg",
+    "The label’s Dark Lane Demo Tapes audio lists AXL Beats as producer.",
+    "〈Dark Lane Demo Tapes〉 수록 음원의 제작 크레디트에서 AXL Beats를 확인할 수 있다.",
+    "드레이크 — 〈War〉 음원 크레디트",
+    ""
+  ],
+  [
+    "vinxen-yoo-jae-suk",
+    "1theK",
+    "VINXEN — “Yoo Jae Suk” official video",
+    "2018-09-18",
+    "https://www.youtube.com/watch?v=eZExMa_ioAY",
+    "The official video of VINXEN’s song addressing television host Yoo Jae-suk.",
+    "방송 진행자 유재석에게 말을 건네는 빈첸의 곡을 담은 공식 뮤직비디오.",
+    "빈첸 — 〈유재석〉 공식 뮤직비디오",
+    ""
+  ],
+  [
+    "vinxen-star-credits",
+    "Romantic Factory · Bugs",
+    "VINXEN — Star release credits",
+    "2018-09-17",
+    "https://music.bugs.co.kr/album/20194874",
+    "The September 17 release credits VINXEN as lyricist and Jin Dae-ho as co-composer and arranger on “Yoo Jae Suk.”",
+    "9월 17일 발매한 싱글의 소개 자료에서 〈유재석〉의 작사가 빈첸과 공동 작곡·편곡에 참여한 진대호를 확인할 수 있다.",
+    "빈첸 — 〈별〉 발매 크레디트",
+    ""
+  ],
+
   [
     "drill-faneto",
     "Chief Keef – Topic",
@@ -911,277 +967,26 @@ export const sources = [
 
 // Keep the topic order and core/appendix distinction; each topic can now span
 // several readable pages. Optional exhibits stay beside their related period.
-const supplement = (id, era, title, titleKo, theme, refs) => ({
-  id, era, title, titleKo, theme, refs, core: false, chapter: "EXHIBITION · FURTHER EXPLORATION",
-});
-const supplements = {
-  culture: [supplement("culture-tools", "SOUND & TOOLS", "Records, Replays, and Machines", "음반·재연주·음악 제작 도구", "paper", ["delight", "shearin", "roland"])],
-  bronx: [
-    supplement("bronx-city", "1948–1977", "How the Bronx Was Reshaped", "브롱크스의 주거·산업·도시 변화", "archive", ["bronx-housing", "bronx-jobs", "bronx-highway", "nyc-crisis"]),
-    supplement("break-to-record", "1973 / 1979", "From a Break to a Record", "브레이크에서 음반으로", "paper", ["birth", "early-flyers", "delight", "shearin"]),
-  ],
-  resistance: [supplement("eighties-records", "1982–1989", "The Record and the Response", "음악과 공적 반응의 기록", "red", ["message", "drug-act", "nwa-letter", "nwa-registry", "public-enemy", "run-dmc"])],
-  industry: [
-    supplement("la-1992", "1991–1992", "Los Angeles: Evidence and Aftermath", "로스앤젤레스의 인종 갈등과 기록", "ink", ["la-king", "la-context", "chronic"]),
-    supplement("women", "1993–1998", "Whose Voice, Whose Image?", "여성의 발언과 자기표현", "paper", ["queen", "salt-pepa", "lauryn", "represent"]),
-  ],
-  south: [supplement("southern-records", "1990s–2000s", "Four Cities, Different Sounds", "남부 네 도시의 서로 다른 소리", "map", ["south", "screw", "bounce", "mystic-stylez", "kings-of-crunk", "trap-muzik"])],
-  politics: [supplement("politics-chain", "1989–2015", "Different Ways to Enter Politics", "힙합의 다양한 정치 참여", "politics", ["stop-violence", "rock-vote", "hiphop-coalition", "vote", "obama-2008", "obama-2012", "alright-footage"])],
-  mainstream: [supplement("mainstream-records", "2012–2018", "Six Albums, Different Digital Sounds", "여섯 음반의 서로 다른 소리", "signal", ["roland", "nielsen", "pulitzer"])],
-  "inner-voice": [supplement("emo-lineage", "2008–2018", "Before and Around Emo Rap", "이모 랩의 선례와 교차", "emo", ["west-808s", "kid-cudi", "peep", "star-shopping", "xxxtentacion", "juice", "yung-lean"])],
-  fusion: [
-    supplement("digital-sounds", "2013–2024", "Digital Sounds and Production Choices", "클라우드 랩에서 샘플 드릴까지", "signal", ["yung-lean", "rage", "sampledrill", "fisherrr"]),
-    supplement("lyrics-law", "2022 / 2023", "Art Is Not Automatically a Confession", "창작 표현의 증거 채택과 편견", "paper", ["ab2799", "ab-text", "ab-summary"]),
-  ],
-  global: [supplement("global-exchange", "GLOBAL EXCHANGE", "Influence Travels Back", "세계와 미국의 상호 교류", "global", ["korea-cole", "japan", "nujabes", "iam", "drill", "breaking-results"])],
-};
-const expandedRefs = {
-  culture: ["howard", "early-flyers", "shearin", "roland"],
-  bronx: ["birth", "campbells", "bronx-housing", "bronx-highway", "delight"],
-  resistance: ["message", "reagan", "drug-act", "nwa-letter", "public-enemy", "run-dmc"],
-  industry: ["la-king", "chronic", "south", "queen", "lauryn"],
-  dream: ["adidas", "rocawear-close", "sean-john", "beats"],
-  south: ["south", "screw", "bounce"],
-  politics: ["vote", "obama-2008", "obama-2012", "alright-footage", "alright-protest"],
-  mainstream: ["nielsen", "nielsen-table", "pulitzer"],
-  internet: ["soundcloud", "peep", "yung-lean"],
-  "inner-voice": ["west-808s", "kid-cudi", "peep", "juice", "mental"],
-  fusion: ["oldtown", "rage", "sampledrill", "fisherrr"],
-  faith: ["jesus-walks", "noi", "faith"],
-  global: ["korea-cole", "japan", "nujabes", "iam", "drill", "breaking-results"],
-  contradictions: ["queen", "rocawear-close", "mental", "soundcloud", "ab2799"],
-};
-
-const archiveGroups = [
-  {
-    id: "bronx",
-    chapter: "01 · BORN IN THE BRONX",
-    era: "1970s",
-    title: "Urban Crisis, Community Creation",
-    theme: "archive",
-    core: false,
-    refs: ["birth", "howard", "delight"],
-    titleKo: "도시의 위기, 공동체의 창조",
-  },
-  {
-    id: "culture",
-    chapter: "02 · WHAT IS HIP-HOP?",
-    era: "CULTURE",
-    title: "A Culture Beyond Music",
-    theme: "paper",
-    core: false,
-    refs: ["howard", "delight"],
-    titleKo: "음악을 넘어선 문화",
-  },
-  {
-    id: "resistance",
-    chapter: "03 · VOICES OF RESISTANCE",
-    era: "1980s",
-    title: "Voices of Resistance",
-    theme: "red",
-    core: false,
-    refs: ["message"],
-    titleKo: "목소리와 저항",
-  },
-  {
-    id: "industry",
-    chapter: "04 · REBELLION BECOMES AN INDUSTRY",
-    era: "1990s",
-    title: "Rebellion Becomes an Industry",
-    theme: "ink",
-    core: false,
-    refs: ["south", "represent", "queen", "campbell"],
-    titleKo: "저항 문화의 주류화",
-  },
-  {
-    id: "fair-use",
-    chapter: "04 · CASE STUDY",
-    era: "1994",
-    title: "Parody and Fair Use",
-    theme: "paper",
-    core: false,
-    refs: ["campbell"],
-    titleKo: "패러디와 공정 이용",
-  },
-  {
-    id: "dream",
-    chapter: "05 · HIP-HOP & THE AMERICAN DREAM",
-    era: "2000s",
-    title: "From Artist to Entrepreneur",
-    theme: "chrome",
-    core: false,
-    refs: ["adidas", "rocawear", "beats"],
-    titleKo: "아티스트에서 기업가로",
-  },
-  {
-    id: "south",
-    chapter: "05 · A NEW MUSICAL GEOGRAPHY",
-    era: "1990s–2000s",
-    title: "A New Musical Geography",
-    theme: "map",
-    core: false,
-    refs: ["south"],
-    titleKo: "남부로 확장된 음악 지도",
-  },
-  {
-    id: "politics",
-    chapter: "06 · FROM PROTEST TO PARTICIPATION",
-    era: "2004–2015",
-    title: "From Protest to Participation",
-    theme: "politics",
-    core: false,
-    refs: ["vote", "political", "alright-protest"],
-    titleKo: "시민 참여의 언어",
-  },
-  {
-    id: "mainstream",
-    chapter: "07 · HIP-HOP TAKES OVER",
-    era: "2010s",
-    title: "Market Leadership and Artistic Recognition",
-    theme: "signal",
-    core: false,
-    refs: ["nielsen", "pulitzer"],
-    titleKo: "산업의 중심과 예술적 인정",
-  },
-  {
-    id: "internet",
-    chapter: "08 · THE SOUND OF A NEW GENERATION",
-    era: "LATE 2010s",
-    title: "Music from the Bedroom",
-    theme: "digital",
-    core: false,
-    refs: ["soundcloud", "peep"],
-    titleKo: "침실에서 시작된 음악",
-  },
-  {
-    id: "inner-voice",
-    chapter: "08 · THE INNER VOICE",
-    era: "2008–2018",
-    title: "Strength and Vulnerability",
-    theme: "emo",
-    core: false,
-    refs: ["peep", "mental"],
-    titleKo: "강인함과 취약함의 공존",
-  },
-  {
-    id: "mental-health",
-    chapter: "08 · THE EVIDENCE",
-    era: "1998 / 2018",
-    title: "Mental Health in Rap Lyrics",
-    theme: "paper",
-    core: false,
-    refs: ["mental"],
-    titleKo: "가사에서 증가한 정신건강 표현",
-  },
-  {
-    id: "fusion",
-    chapter: "09 · A GENRE WITHOUT BORDERS",
-    era: "2019–2020s",
-    title: "Genre Boundaries and Cultural Identity",
-    theme: "fusion",
-    core: false,
-    refs: ["oldtown", "rage", "sampledrill"],
-    titleKo: "장르의 경계와 문화적 정체성",
-  },
-  {
-    id: "faith",
-    chapter: "10 · FAITH, IDENTITY & HIP-HOP",
-    era: "IDENTITY",
-    title: "Faith, Doubt, and Identity",
-    theme: "faith",
-    core: false,
-    refs: ["faith"],
-    titleKo: "신앙, 의심, 정체성",
-  },
-  {
-    id: "global",
-    chapter: "11 · AMERICAN CULTURE GOES GLOBAL",
-    era: "WORLDWIDE",
-    title: "From Export to Exchange",
-    theme: "global",
-    core: false,
-    refs: ["japan", "drill", "olympics"],
-    titleKo: "수출에서 상호 교류로",
-  },
-  {
-    id: "contradictions",
-    chapter: "12 · THE CONTRADICTIONS OF HIP-HOP",
-    era: "TENSIONS",
-    title: "Greater Influence, Unresolved Tensions",
-    theme: "paper",
-    core: false,
-    refs: ["ab2799", "ab-summary", "mental"],
-    titleKo: "영향력의 확대와 남은 모순",
-  },
-  {
-    id: "timeline",
-    chapter: "APPENDIX · PARALLEL TIMELINE",
-    era: "1970s–2020s",
-    title: "America and Hip-Hop: Parallel Histories",
-    theme: "paper",
-    core: false,
-    refs: [
-      "birth",
-      "message",
-      "south",
-      "nielsen",
-      "mental",
-      "ab2799",
-      "olympics",
-    ],
-    titleKo: "미국 사회와 힙합의 병렬 연표",
-  },
-].flatMap((scene) => [
-  { ...scene, refs: expandedRefs[scene.id] || scene.refs },
-  ...(supplements[scene.id] || []),
-]);
-
 const coreMetadata = {
   "intro": { refs: ["birth"] },
-  "neighborhood-party": { refs: ["campbells", "bronx-jobs", "bronx-housing"], archiveGroup: "bronx" },
-  "making-the-break": { refs: ["birth", "represent", "early-flyers"], archiveGroup: "culture" },
-  "street-narrator": { refs: ["message", "nwa-registry", "nwa-letter"], archiveGroup: "resistance" },
-  "selling-the-west": { refs: ["chronic", "la-context"], archiveGroup: "la-1992" },
-  "listeners": { refs: ["audience-poll", "birth", "nielsen"], archiveGroup: "mainstream" },
-  "wearing-the-music": { refs: ["adidas", "rocawear", "rocawear-close"], archiveGroup: "dream" },
-  "call-and-answer": { refs: ["tribe-sample"], archiveGroup: "industry" },
-  "atlanta-voices": { refs: ["south", "outkast-apology"], archiveGroup: "south" },
-  "bedroom-audience": { refs: ["star-shopping", "soundcloud"], archiveGroup: "internet" },
-  "hurt-in-public": { refs: ["west-808s", "juice", "mental"], archiveGroup: "emo-lineage" },
-  "refrain-in-the-street": { refs: ["alright-protest", "alright-footage", "queen"], archiveGroup: "politics" },
-  "who-gets-believed": { refs: ["ab-text", "mental", "chronic"], archiveGroup: "lyrics-law" },
-  "drill-travels": { refs: ["drill", "soundcloud"], archiveGroup: "global-exchange" },
+  "neighborhood-party": { refs: ["campbells", "bronx-jobs", "bronx-housing"] },
+  "making-the-break": { refs: ["birth", "represent", "early-flyers"] },
+  "street-narrator": { refs: ["message", "nwa-registry", "nwa-letter"] },
+  "selling-the-west": { refs: ["chronic", "la-context"] },
+  "listeners": { refs: ["audience-poll", "birth", "nielsen"] },
+  "wearing-the-music": { refs: ["run-dmc-my-adidas", "adidas", "rocawear", "rocawear-close"] },
+  "call-and-answer": { refs: ["tribe-sample"] },
+  "atlanta-voices": { refs: ["south", "outkast-apology"] },
+  "bedroom-audience": { refs: ["star-shopping", "soundcloud"] },
+  "hurt-in-public": { refs: ["west-808s", "juice", "mental"] },
+  "refrain-in-the-street": { refs: ["alright-protest", "alright-footage", "queen"] },
+  "who-gets-believed": { refs: ["ab-text", "mental", "chronic"] },
+  "drill-travels": { refs: ["drill", "drake-war", "drake-war-credits", "soundcloud"] },
   "korean-drill": { refs: ["drill-faneto", "drill-pop-it", "drill-chicago-criticism", "drill-pop-it-criticism", "drill-korea-interview"] },
-  "behind-the-camera": { refs: ["vinxen", "juice"] },
+  "behind-the-camera": { refs: ["vinxen", "vinxen-yoo-jae-suk", "vinxen-star-credits", "juice"] },
   "conclusion": { refs: ["campbells", "alright-footage", "drill"] },
 };
 
-export const sceneGroups = [
-  ...presentation.map(page => ({ ...page, ...coreMetadata[page.id] })),
-  ...archiveGroups,
-];
-
-export const scenes = sceneGroups.flatMap((group) => {
-  if (group.core) {
-    const archiveBody = slideContent[group.archiveGroup]?.pages?.[0]?.body || "";
-    const exhibit = archiveBody.match(/<template class="exhibit-template">[\s\S]*?<\/template>/)?.[0] || "";
-    return [{ ...group, body: group.body + exhibit, groupId: group.id,
-      groupTitle: group.title, groupTitleKo: group.titleKo, pageIndex: 1, pageCount: 1 }];
-  }
-  const content = slideContent[group.id];
-  if (!content) throw new Error(`Missing scene content: ${group.id}`);
-  const { pages, ...shared } = content;
-  const entries = pages || [{ id: group.id }];
-  if (!entries.length || entries[0].id !== group.id)
-    throw new Error(`The first page must preserve the ${group.id} anchor`);
-  return entries.map((page, index) => ({
-    ...group,
-    ...shared,
-    ...page,
-    groupId: group.id,
-    groupTitle: group.title,
-    groupTitleKo: group.titleKo,
-    pageIndex: index + 1,
-    pageCount: entries.length,
-  }));
-});
+export const scenes = presentation.map(page => ({
+  ...page, ...coreMetadata[page.id], groupId: page.id, pageIndex: 1, pageCount: 1,
+}));

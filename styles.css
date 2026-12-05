@@ -4763,3 +4763,39 @@ h2 ko-text,
 @media (max-width: 760px) {
   #main .paired-tracks { grid-template-columns: 1fr; gap: .5rem; }
 }
+
+#main .compare-recordings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3vw; }
+#main .recording-example { min-width: 0; }
+#main .recording-example .ex-photo img { height: clamp(145px, 24svh, 260px); max-width: 100%; object-fit: contain; }
+#main .recording-example .ex-photo figcaption { text-align: center; padding-top: 4px; }
+#main .recording-example .track { margin: 8px 0 0; width: 100%; }
+#main .recording-example .track-why { display: none; }
+#main .comparison-cue { font-size: clamp(26px, 2.2vw, 34px); line-height: 1.25; }
+#main .comparison-cue ko-text { font-size: 22px; margin-top: 5px; }
+@media (max-width: 600px) {
+  #main .compare-recordings { grid-template-columns: 1fr; gap: 20px; }
+  #main .recording-example .ex-photo img { height: 175px; }
+}
+#main .listening-survey { margin: 0; width: 100%; }
+.listening-survey figcaption { font-weight: 650; margin-bottom: 1.25rem; }
+.listening-survey > div { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: .3rem 1rem; margin-bottom: 1rem; }
+.listening-survey strong { font: 700 clamp(2.5rem, 5vw, 5rem)/1 "Barlow Condensed", sans-serif; }
+.listening-survey meter { grid-column: 1 / -1; width: 100%; height: 18px; }
+.listening-survey meter::-webkit-meter-bar { background: #e2dfd8; border: 0; border-radius: 0; }
+.listening-survey meter::-webkit-meter-optimum-value { background: #bc3424; }
+
+#listening-panel.embed-unavailable #official-track {
+  display: block;
+  width: fit-content;
+  padding: .55rem 1rem;
+  background: #252522;
+  color: white;
+  text-decoration: underline;
+}
+
+#main .recording-example .track b { font-size: 22px; }
+#main .recording-example .track ko-text { font-size: 18px; line-height: 1.3; margin-top: 4px; }
+#main .reference-drawer { border-top: 1px solid currentColor; padding: 1rem 0; }
+#main .reference-drawer summary { cursor: pointer; font-size: clamp(19px, 2vw, 28px); }
+#main .reference-drawer summary bi-text { display: inline-block; vertical-align: top; }
+#main .reference-drawer[open] summary { margin-bottom: 1.2rem; }

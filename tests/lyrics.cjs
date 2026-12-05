@@ -6,23 +6,29 @@ const catalog = { window: {} };
 vm.runInNewContext(fs.readFileSync("music-excerpts.js", "utf8"), catalog);
 const data = catalog.window.PRESENTATION_LYRICS;
 const expected = {
+  myAdidas: ["Qx0huz6TiLo", 40, 70],
+  war: ["lIlMtVGI5Pg", 22, 52],
+  vinxenSong: ["eZExMa_ioAY", 41, 71],
+
   tribe: ["O3pyCGnZzYA", 0, 30],
   migos: ["S-sJp1FfG7Q", 14, 44],
   outkast: ["MYxAiK6VnXw", 29, 59],
-  delight: ["MyMta4RIrlg", 13, 43],
   message: ["PobrSpMwKk4", 62, 92],
   gfunk: ["i4B5VcoaS9s", 64, 94],
   alright: ["Z-48u_uWMHY", 174, 204],
   peep: ["m8QQR-wQA0I", 23, 53],
   lucid: ["mzB1VGEGcSU", 21, 51],
-  jesus: ["1fpkdSfPzio", 17, 47],
   chiefKeefFaneto: ["zwKTB_-5gtE", 46, 76],
   blasePopIt: ["bmoLsbc906w", 6, 36],
 };
-const excerptOnly = new Set(["chiefKeefFaneto", "blasePopIt"]);
-assert.deepEqual(Object.keys(data).sort(), Object.keys(expected).sort());
-for (const [id, item] of Object.entries(data)) {
-  assert.deepEqual([item.video, item.start, item.end], expected[id]);
+const excerptOnly = new Set(["chiefKeefFaneto", "blasePopIt", "myAdidas", "war", "vinxenSong"]);
+const trackIds = [...new Set([...Object.keys(expected), ...excerptOnly])];
+for (const id of trackIds) {
+  const item = data[id];
+  assert(item, `${id}: missing excerpt metadata`);
+  if (expected[id]) assert.deepEqual([item.video, item.start, item.end], expected[id]);
+  assert.match(item.video, /^[\w-]{11}$/);
+  assert(Number.isInteger(item.start) && item.start >= 0 && item.end - item.start === 30);
   assert(excerptOnly.has(id) ? item.cues.length === 0 : item.cues.length > 1);
   item.cues.forEach((c, i) => {
     assert(
@@ -68,7 +74,11 @@ const sdk = `window.players=[];window.YT={Player:class {
     await page.route("https://www.youtube.com/iframe_api", (r) =>
       r.fulfill({ contentType: "text/javascript", body: sdk }),
     );
-    await page.goto("http://127.0.0.1:4173/hip-hop.html");
+    await page.goto(new URL("hip-hop.html", process.env.TEST_URL || "http://127.0.0.1:4173").href);
+    const displayedTracks = await page.locator(".scene [data-track]").evaluateAll(
+      (buttons) => [...new Set(buttons.map((button) => button.dataset.track))],
+    );
+    assert.deepEqual(displayedTracks.sort(), trackIds.sort(), "Exercise each track in the deck");
     const lines = page.locator("#lyrics-lines .lyric-line"),
       active = page.locator(".lyric-line[aria-current]");
     const open = async (id) => {
@@ -109,7 +119,8 @@ const sdk = `window.players=[];window.YT={Player:class {
       );
       await page.waitForFunction(() => window.players.at(-1).sampled);
     };
-    for (const [id, item] of Object.entries(data)) {
+    for (const id of trackIds) {
+      const item = data[id];
       await open(id);
       const src = new URL(
         await page.locator("#player-slot iframe").getAttribute("src"),
@@ -144,7 +155,6 @@ const sdk = `window.players=[];window.YT={Player:class {
         ),
       );
       if (excerptOnly.has(id)) {
-        assert.equal(await page.locator(".scene.active").getAttribute("id"), "korean-drill");
         assert(await page.locator("#lyrics-scroll").isHidden());
       }
       const top = await page.locator("main").evaluate((e) => e.scrollTop);
@@ -370,7 +380,7 @@ const sdk = `window.players=[];window.YT={Player:class {
       ),
     );
     console.log(
-      "12 tracks passed: excerpt-only playback, lyrics, bounds, gaps, seeks, replay, switching, cleanup, masks, manual follow, and bilingual layout (mock API).",
+      `${trackIds.length} tracks passed: excerpt-only playback, lyrics, bounds, gaps, seeks, replay, switching, cleanup, masks, manual follow, and bilingual layout (mock API).`,
     );
   } finally {
     await browser.close();
