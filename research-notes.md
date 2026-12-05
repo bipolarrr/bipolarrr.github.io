@@ -235,3 +235,12 @@
 [SoundCloud의 2024년 추천 투명성 보고서](https://pages.soundcloud.com/en/transparency-reports/resources/Recommendations_on_SoundCloud_Report_2024.06.25_English.pdf)는 청취·상호작용 기록을 활용한 추천과 일부 추천에 대한 상업적 고려를 설명한다. 직접 업로드 기회와 플랫폼 추천 규칙에 대한 의존을 함께 설명하는 후대의 제도 자료로 사용한다. 2010년대의 추천 알고리즘을 재현한 자료로 제시하지 않는다.
 
 정신건강 가사 연구의 [논의·한계 절](https://jamanetwork.com/journals/jamapediatrics/fullarticle/2773312)은 감정을 말할 언어, 낙인 완화와 치료 요청의 가능성 및 유해한 행동의 모방 가능성을 후속 연구 과제로 제시한다. 이번 발표에서도 가능성·우려와 실증된 청취 효과를 구분한다. 특정 하위 장르가 약물 의존이나 자해를 유발한다는 주장은 포함하지 않는다.
+
+## 발표 본문의 청중과 감상 비교
+
+- 2023년 8월 미국 성인 1,500명을 대상으로 한 Economist/YouGov 조사 69C에서 힙합·R&B를 하루 한 번 이상 듣는다는 응답은 18~29세 20%, 65세 이상 3%였다. 흑인 응답자 44%, 히스패닉 17%, 백인 9%였고, 연소득 5만 달러 미만·5만~10만 달러 미만·10만 달러 이상에서 각각 20%, 13%, 12%였다. 분모는 각 하위 집단이다. 이 횡단면 조사로 시기별 팬 구성 변화량을 계산할 수 없다. [조사 원표 69C](https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_TMQ976q.pdf#page=133)
+- 〈Can I Kick It?〉의 반복 베이스는 루 리드의 〈Walk on the Wild Side〉에서 가져왔다. 〈Ms. Jackson〉의 사과와 〈Bad and Boujee〉의 주고받는 짧은 구절을 대조한 본문은 애틀랜타권 그룹 두 팀의 개별 녹음에 대한 감상이다. [파이프 도그의 샘플 설명 보도](https://www.abc.net.au/listen/doublej/music-reads/music-news/lou-reed-got-all-the-money-from-a-tribe-called-quests-can-i-kick/10270744) · [Fresh Air의 동시대 음반 비평](https://freshairarchive.org/segments/ambition-and-accessibility-one-album).
+
+- 빈첸의 〈유재석〉은 방송에 출연한 십 대가 자신에게 익숙했던 진행자의 감정을 묻는 곡이다. 주스 월드와의 비교는 고백의 상대와 청자가 공유하는 문화적 배경에 한정한다. 두 음악가의 영향 관계나 빈첸의 장르를 추정하지 않는다. [SBS의 빈첸 인터뷰](https://news.sbs.co.kr/news/endPage.do?news_id=N1004999837).
+
+- 치프 키프의 〈Faneto〉(0:46~1:16)와 블라세의 〈Pop It〉 원곡(0:06~0:36)은 보컬이 반복 리듬을 채우는 방식을 비교하는 감상 구간이다. 블라세가 영국 음악을 선택한 이유는 본인 인터뷰에서 확인했다. 〈Faneto〉의 직접적 영향을 주장하지 않는다. [〈Faneto〉 음원](https://www.youtube.com/watch?v=zwKTB_-5gtE) · [〈Pop It〉 음원](https://www.youtube.com/watch?v=bmoLsbc906w) · [블라세 인터뷰](https://hypebeast.kr/2023/1/korea-drill-blase-nsw-yoon-deadbois).

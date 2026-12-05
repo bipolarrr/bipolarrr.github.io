@@ -6,7 +6,9 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
 
 (async () => {
   const { scenes: expectedScenes } = await import("../scripts/content.mjs");
+  const { chapters } = await import("../scripts/slides.mjs");
   const core = expectedScenes.filter((scene) => scene.core);
+  const appendix = expectedScenes.filter((scene) => !scene.core);
   fs.mkdirSync("test-results", { recursive: true });
   const browser = await chromium.launch({
     headless: true,
@@ -26,6 +28,7 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
   page.on("request", (r) => requests.push(r.url()));
   await page.goto(new URL("hip-hop.html", base).href);
   await page.evaluate(() => document.fonts.ready);
+  assert.equal(await page.title(), core[0].title);
   const ids = await page
     .locator(".scene")
     .evaluateAll((els) => els.map((e) => e.id));
@@ -51,11 +54,13 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
     assert.deepEqual(unexpected, [], "Every button must belong to YouTube listening");
   }
   await checkButtons();
-  const eraIds = ["bronx", "resistance", "industry", "dream", "mainstream", "fusion"];
-  const eraItems = page.locator(".era-timeline > li[data-era]");
-  const currentEra = page.locator(".era-timeline [aria-current=step]");
-  assert.deepEqual(await eraItems.evaluateAll((items) => items.map((item) => item.dataset.era)), eraIds);
-  assert.equal(await page.locator(".era-timeline :is(a, button, [tabindex], [role=button])").count(), 0);
+  const chapterNumbers = [1, 2, 3, 4, 5, 6, 7, 8];
+  const chapterItems = page.locator(".chapter-progress > li[data-chapter]");
+  const currentChapter = page.locator(".chapter-progress [aria-current=step]");
+  assert.deepEqual(await chapterItems.evaluateAll((items) => items.map((item) => Number(item.dataset.chapter))), chapterNumbers);
+  assert.deepEqual(await chapterItems.locator("en-text").allTextContents(), chapters.slice(1).map(([title]) => title));
+  assert.deepEqual(await chapterItems.locator("ko-text").allTextContents(), chapters.slice(1).map(([, title]) => title));
+  assert.equal(await page.locator(".chapter-progress :is(a, button, [tabindex], [role=button])").count(), 0);
   assert(
     requests.every((u) => u.startsWith(base)),
     "Unexpected remote asset on startup",
@@ -70,11 +75,12 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
   ]) {
     await page.setViewportSize(viewport);
     if (viewport.width === 390) {
-      const textSizes = await eraItems.evaluateAll((items) => items.map((item) => ({
-        en: parseFloat(getComputedStyle(item.querySelector("en-text")).fontSize),
-        ko: parseFloat(getComputedStyle(item.querySelector("ko-text")).fontSize),
-      })));
-      assert(textSizes.every(({ en, ko }) => en >= 14 && ko >= 12), "Mobile timeline label sizes");
+      const labels = chapterItems.locator(".chapter-number:visible");
+      assert.deepEqual(await labels.allTextContents(), chapterNumbers.map((chapter) => `0${chapter}`));
+      assert(await labels.evaluateAll((items) => items.every((item) => parseFloat(getComputedStyle(item).fontSize) >= 14)));
+      await page.locator("#open-contents").click();
+      assert(await page.locator("#contents-dialog").isVisible());
+      await page.keyboard.press("Escape");
     }
     for (const id of ids) {
       await page.evaluate((id) => {
@@ -171,34 +177,37 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
   );
   await page.setViewportSize({ width: 1440, height: 900 });
   const timeline = expectedScenes.filter((scene) => scene.groupId === "timeline");
-  assert.equal(timeline.length, eraIds.length);
-  for (const [i, scene] of timeline.entries()) {
+  assert.equal(timeline.length, 6);
+  for (const scene of timeline) {
     await page.evaluate((id) => { location.hash = id; }, scene.id);
     await page.waitForFunction(
       (id) => document.querySelector(".scene.active")?.id === id,
       scene.id,
     );
-    assert.equal(await currentEra.count(), 1, scene.id);
-    assert.equal(await currentEra.getAttribute("data-era"), eraIds[i], scene.id);
-    assert.equal(await currentEra.locator("en-text").textContent(), scene.title);
+    assert.equal(await currentChapter.count(), 0, scene.id);
+    assert.equal(await page.locator("#page-era").textContent(), "APPENDIX");
   }
-  results.functional.push("Static chronology marks each summary decade and retains mobile label sizes");
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await page.locator(".scene.active").getAttribute("id"), "sources");
+  await page.keyboard.press("ArrowLeft");
+  assert.equal(await page.locator(".scene.active").getAttribute("id"), appendix.at(-1).id);
   await page.keyboard.press("Home");
   assert.equal(await page.locator(".scene.active").getAttribute("id"), "intro");
+  assert.equal(await currentChapter.count(), 0);
   assert.equal(await page.locator("#page-number").textContent(), "01");
   assert.equal(await page.locator("#page-total").textContent(), `/ ${core.length + 1}`);
   await page.keyboard.press("ArrowRight");
   assert.equal(
     await page.locator(".scene.active").getAttribute("id"),
-    "bronx",
+    core[1].id,
   );
   assert.equal(await page.locator("#page-number").textContent(), "02");
   assert.equal(
     await page.locator("#page-era").textContent(),
-    await page.locator("#bronx").getAttribute("data-era"),
+    core[1].era,
   );
-  assert.equal(await currentEra.count(), 1);
-  assert.equal(await currentEra.getAttribute("data-era"), "bronx");
+  assert.equal(await currentChapter.count(), 1);
+  assert.equal(await currentChapter.getAttribute("data-chapter"), "1");
   const progress = await page.locator("#progress-bar").evaluate((bar) => parseFloat(bar.style.width));
   assert(Math.abs(progress - 200 / (core.length + 1)) < 0.01);
   await page.keyboard.press("Space");
@@ -206,7 +215,7 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
   await page.keyboard.press("Shift+Space");
   assert.equal(
     await page.locator(".scene.active").getAttribute("id"),
-    "bronx",
+    core[1].id,
   );
   await page.keyboard.press("n");
   assert(await page.locator("#notes-dialog").isVisible());
@@ -215,24 +224,42 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
   assert(!(await page.locator("#notes-dialog").isVisible()));
   await page.keyboard.press("m");
   assert(await page.locator("#contents-dialog").isVisible());
+  for (const chapter of [0, ...chapterNumbers]) {
+    const group = page.locator(`[data-contents-chapter="${chapter}"]`);
+    const pages = core.filter((s) => s.chapterNumber === chapter);
+    assert.deepEqual(await group.locator("[data-goto]").evaluateAll((links) => links.map((link) => link.dataset.goto)), pages.map((s) => s.id));
+    if (chapter > 0) {
+      assert.equal(await group.locator("h3 en-text").textContent(), `0${chapter} · ${chapters[chapter][0]}`);
+      assert.equal(await group.locator("h3 ko-text").textContent(), chapters[chapter][1]);
+    }
+  }
   assert.deepEqual(
     await page.locator('.contents-list [data-goto]').evaluateAll((links) =>
       links.map((link) => [link.tagName, link.getAttribute("href")]),
     ),
-    ids.map((id) => ["A", `#${id}`]),
+    [...core.map((s) => s.id), "sources", ...appendix.map((s) => s.id)].map((id) => ["A", `#${id}`]),
   );
+  assert(await page.locator('#contents-dialog a[data-goto="sources"]').isVisible());
   await checkButtons();
+  const appendixContents = page.locator("#appendix-contents");
+  assert(!(await appendixContents.evaluate((details) => details.open)));
   await page.keyboard.press("c");
+  assert(await appendixContents.evaluate((details) => details.open));
   assert(await page.locator("#contents-dialog").isVisible());
+  await page.keyboard.press("c");
+  assert(!(await appendixContents.evaluate((details) => details.open)));
+  await appendixContents.locator("summary").click();
   await page.click('.contents-list a[data-goto="fair-use"]');
   assert.equal(
     await page.locator(".scene.active").getAttribute("id"),
     "fair-use",
   );
+  assert.equal(await page.locator("#page-total").textContent(), `/ ${appendix.length + 1}`);
+  await page.keyboard.press("c");
   assert.equal(await page.locator("#page-total").textContent(), `/ ${ids.length}`);
   await page.keyboard.press("c");
-  assert.equal(await page.locator("#page-total").textContent(), "APPENDIX");
-  await page.keyboard.press("m");
+  assert.equal(await page.locator("#page-total").textContent(), `/ ${appendix.length + 1}`);
+  await page.keyboard.press("Home");
   await page.route("https://www.youtube.com/embed/**", (r) =>
     r.fulfill({
       status: 200,
@@ -241,23 +268,21 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
     }),
   );
   await page.route("https://www.youtube.com/iframe_api", (r) => r.abort());
-  const lastIndustry = core.filter((scene) => scene.groupId === "industry").at(-1);
-  assert(lastIndustry.body.includes("data-track"), "The regional record example should retain its listening step");
-  await page.click(`.contents-list a[data-goto="${lastIndustry.id}"]`);
-  assert.equal(await currentEra.getAttribute("data-era"), "industry");
-  await page.keyboard.press("ArrowRight");
-  assert(await page.locator("#listening-panel").isVisible());
-  assert.equal(
-    await page.locator(".scene.active").getAttribute("id"),
-    lastIndustry.id,
-  );
-  await page.keyboard.press("ArrowRight");
-  assert.equal(
-    await page.locator(".scene.active").getAttribute("id"),
-    "dream",
-    "Core route should skip law appendix",
-  );
-  assert.equal(await currentEra.getAttribute("data-era"), "dream");
+  for (const scene of core) {
+    assert.equal(await page.locator(".scene.active").getAttribute("id"), scene.id);
+    if (scene.chapterNumber) assert.equal(await currentChapter.getAttribute("data-chapter"), String(scene.chapterNumber));
+    if (scene.body.includes("data-track")) {
+      await page.keyboard.press("ArrowRight");
+      assert(await page.locator("#listening-panel").isVisible(), scene.id);
+      assert.equal(await page.locator(".scene.active").getAttribute("id"), scene.id);
+    }
+    await page.keyboard.press("ArrowRight");
+  }
+  assert.equal(core.at(-1).id, "conclusion");
+  assert.equal(await page.locator(".scene.active").getAttribute("id"), "sources");
+  assert.equal(await currentChapter.count(), 0);
+  await page.keyboard.press("ArrowLeft");
+  assert.equal(await page.locator(".scene.active").getAttribute("id"), "conclusion");
   await page.evaluate(() => { location.hash = "south"; });
   await page.waitForFunction(() => document.querySelector(".scene.active").id === "south");
   const cityNames = ["New York", "Los Angeles", "Houston", "Memphis", "New Orleans", "Atlanta"];
@@ -266,7 +291,7 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
     cityNames,
   );
   assert.equal(await page.locator("#city-detail, #south .city-label:is(button, a, [tabindex], [role=button])").count(), 0);
-  const southPages = core.filter((scene) => scene.groupId === "south").slice(1);
+  const southPages = appendix.filter((scene) => scene.groupId === "south").slice(1);
   const seenCities = [];
   assert.equal(southPages.at(-1)?.id, "south-atlanta");
   for (const scene of southPages.slice(0, -1)) {
@@ -304,7 +329,7 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
     "Media removed on close",
   );
   results.functional.push(
-    "Navigation, all/core routes, notes, dialogs, city map, lazy embed and media cleanup",
+    "Eight chapters, core and full routes, appendix access, notes, city map, lazy embed and media cleanup",
   );
   await page.keyboard.press("r");
   assert(
@@ -407,13 +432,14 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
   await p.waitForFunction(() => window.__contexts.at(-1).state === "closed");
   assert(!(await lab.isVisible()));
   await p.keyboard.press("ArrowRight");
-  assert.equal(await p.locator(".scene.active").getAttribute("id"), "bronx");
+  assert.equal(await p.locator(".scene.active").getAttribute("id"), core[1].id);
   results.functional.push(
     "file:// offline navigation and all five nonzero Web Audio signals, stop and dialog-close cleanup",
   );
   await offline.close();
 
-  await page.goto(base + "/_site/hip-hop.html#bronx");
+  await page.goto(base + "/_site/index.html#bronx");
+  await page.waitForURL("**/hip-hop.html#bronx");
   await page.evaluate(() => document.fonts.ready);
   assert.equal(await page.locator(".scene.active").getAttribute("id"), "bronx");
   assert(

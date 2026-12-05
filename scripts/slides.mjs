@@ -19,6 +19,8 @@ const record = (artist, title, year, en, ko, url) => `<article class="record-ent
 const document = (date,title,en,ko,url) => `<article class="document-entry exhibit-object"><span class="document-date">${date}</span><h3>${title}</h3><p>${b(en,ko)}</p>${original(url)}</article>`;
 const listen = (id) => {
  const rows = {
+ chiefKeefFaneto:["Faneto","파네토","Chief Keef","2014","Drawn-out syllables","길게 늘인 음절"],
+ blasePopIt:["Pop It","팝 잇","BLASÉ feat. Koonta","2022","A bilingual hook","한국어·영어 후렴"],
  delight:['Rapper’s Delight','래퍼의 기쁨','The Sugarhill Gang','1979','Replay + party rhymes','베이스 재연주와 파티 랩'],
  message:['The Message','메시지','Grandmaster Flash & The Furious Five','1982','Listen to the urban narrative','도시 생활의 서사'],
  gfunk:['Nuthin’ but a ‘G’ Thang','갱스터의 방식','Dr. Dre feat. Snoop Doggy Dogg','1992 / 1993','Bass, high synth, laid-back flow','베이스·고음 신시사이저·느긋한 플로'],
@@ -33,13 +35,13 @@ const listen = (id) => {
 };
 
 const topic = (id, title, titleKo, en, ko, options = {}) => {
-  const { media = "", track: trackId, zoomTo, notes } = options;
+  const { media = "", track: trackId, tracks = [], zoomTo, notes } = options;
   const label = zoomTo
     ? `<h3>${b(esc(title), titleKo)}</h3>`
     : "";
   const layout = `<div class="focus-layout${media ? "" : " focus-text-only"}">
 ${media ? `    <div class="focus-media">${media}</div>` : ""}
-    <div class="focus-copy"><div class="annotation"${zoomTo ? ` data-zoom-to="${zoomTo}"` : ""}>${label}<p>${b(en, ko)}</p></div>${trackId ? listen(trackId) : ""}</div>
+    <div class="focus-copy"><div class="annotation"${zoomTo ? ` data-zoom-to="${zoomTo}"` : ""}>${label}<p>${b(en, ko)}</p></div>${trackId ? listen(trackId) : ""}${tracks.length ? `<div class="paired-tracks">${tracks.map(listen).join("")}</div>` : ""}</div>
   </div>`;
   return { id, title, titleKo, layout, ...(notes ? { notes } : {}) };
 };
@@ -109,16 +111,16 @@ const focusPages = (kicker, kickerKo, pages, archiveTemplate = "") =>
 
 export const slideContent = {
   intro: {
-    title: "From the Streets to the Mainstream",
+    title: "HIP-HOP: A Culture Without Boundaries",
     body: `<div class="cover-copy">${eyebrow("AMERICAN CULTURE & SOCIETY", "미국문화와사회")}
-      <h1><en-text>HIP-HOP</en-text><ko-text lang="ko">힙합</ko-text><span>${b("FROM THE STREETS<br>TO THE MAINSTREAM", "거리에서 주류로")}</span></h1>
-      <div class="cover-bottom"><p class="cover-korean">${b("The evolution of hip-hop<br>and its impact on America", "힙합의 발전과 미국 사회에 미친 영향")}</p><p class="cover-question">${b("How did America shape hip-hop?<br>How did hip-hop reshape America?", "미국 사회는 어떻게 힙합을 탄생시켰으며, 힙합은 어떻게 미국 사회를 변화시켰는가?")}</p></div></div>
+      <h1><en-text>HIP-HOP</en-text><ko-text lang="ko">힙합</ko-text><span>${b("A CULTURE<br>WITHOUT BOUNDARIES", "경계를 넘는 문화")}</span></h1>
+      <div class="cover-bottom"><p class="cover-korean">${b("How America shaped hip-hop, and how hip-hop reshaped the world.", "미국은 힙합을 어떻게 빚었고, 힙합은 세계를 어떻게 바꾸었을까?")}</p><p class="cover-question">${b("How could one neighborhood’s party sound become so many people’s own?", "한 동네의 파티 음악이 어떻게 서로 다른 사람들의 이야기가 되었을까?")}</p></div></div>
       <figure class="cover-image"><img src="assets/images/bronx-street-1973.webp" alt="Children beside a graffiti-covered wall in the Bronx, April 1973" fetchpriority="high"><span class="image-date">${b("THE BRONX", "브롱크스")}<b>1973</b></span><figcaption>${b("Dan McCoy · Bronx, April 1973 · NARA 549865<br>Neighborhood life, not a photograph of a hip-hop party.", "당시 지역의 생활 사진이며 힙합 파티 촬영 자료는 아니다.")}</figcaption></figure>`,
-    notes: `<p>Today, I will look at hip-hop as a relationship between culture and society. We will begin with urban inequality, migration, and community creativity, then move through protest, business, and digital platforms. My central question is how America shaped hip-hop, and how hip-hop reshaped America.</p><p>These periods overlap. Party music, social criticism, personal emotion, and commercial success have existed alongside one another throughout hip-hop’s history.</p>`,
+    notes: "<p>Picture a DJ holding on to the few seconds of a record that keep people dancing. Now picture a Korean rapper repeating a phrase until a room can shout it back. What can travel between those rooms, and what belongs to each place? Keep those two questions in mind as we listen.</p>",
   },
   bronx: {
     title: "Urban Crisis, Community Creation",
-    pages: focusPages("01 · THE BRONX, 1970s", "01 · 1970년대 브롱크스", [
+    pages: focusPages("APPENDIX · THE BRONX, 1970s", "부록 · 1970년대 브롱크스", [
       topic("bronx", "The Sedgwick Avenue Party", "세지윅 애비뉴의 파티",
         "On August 11, 1973, Cindy Campbell organized a back-to-school party at 1520 Sedgwick Avenue. Her brother, DJ Kool Herc, played the records.",
         "1973년 8월 11일, 신디 캠벨은 세지윅 애비뉴 1520번지에서 개학 파티를 열었다. 신디와 남매인 DJ 쿨 허크가 음악을 틀었다.",
@@ -148,7 +150,7 @@ export const slideContent = {
   },
   culture: {
     title: "A Culture Beyond Music",
-    pages: focusPages("02 · FOUR ELEMENTS", "02 · 힙합의 네 가지 요소", [
+    pages: focusPages("APPENDIX · FOUR ELEMENTS", "부록 · 힙합의 네 가지 요소", [
       topic("culture", "DJing", "디제잉",
         "DJs cue records and extend the percussion break, making room for dancers and MCs to perform over the beat.",
         "DJ는 음반의 시작점을 맞추고 타악기 중심의 브레이크를 늘려 댄서와 MC가 비트에 맞춰 공연할 수 있게 한다.",
@@ -182,7 +184,7 @@ export const slideContent = {
   },
   resistance: {
     title: "Voices of Resistance",
-    pages: focusPages("03 · RAP IN PUBLIC, 1980s", "03 · 공적 발언이 된 랩, 1980년대", [
+    pages: focusPages("APPENDIX · RAP IN PUBLIC, 1980s", "부록 · 공적 발언이 된 랩, 1980년대", [
       topic("resistance", "The Message", "〈The Message〉",
         "In 1982, “The Message” brought housing conditions, economic stress and anxiety into a rap narrative. A repeating beat holds the verses together.",
         "1982년 〈The Message〉는 주거 환경과 경제적 압박, 불안을 랩으로 풀어냈다. 반복되는 비트가 이야기의 흐름을 이어 준다.",
@@ -208,7 +210,7 @@ export const slideContent = {
   },
   industry: {
     title: "Rebellion Becomes an Industry",
-    pages: focusPages("04 · REGIONAL SOUNDS, NATIONAL MARKET", "04 · 지역의 사운드와 전국 시장", [
+    pages: focusPages("APPENDIX · REGIONAL SOUNDS, NATIONAL MARKET", "부록 · 지역의 사운드와 전국 시장", [
       topic("industry", "New York Jazz Rap", "뉴욕의 재즈 랩",
         "On A Tribe Called Quest’s 1991 album <i>The Low End Theory</i>, jazz-derived bass lines and crisp drums give the MCs room to trade verses.",
         "어 트라이브 콜드 퀘스트의 1991년작 〈The Low End Theory〉에서는 재즈풍 베이스와 선명한 드럼 위로 MC들이 벌스를 주고받는다.",
@@ -240,7 +242,7 @@ export const slideContent = {
   },
   "fair-use": {
     title: "Parody and Fair Use",
-    pages: focusPages("COURT RECORD · MARCH 7, 1994", "법원 기록 · 1994년 3월 7일", [
+    pages: focusPages("APPENDIX · COURT RECORD · MARCH 7, 1994", "부록 · 법원 기록 · 1994년 3월 7일", [
       topic("fair-use", "Parody and Fair Use", "패러디와 공정 이용",
         "In <i>Campbell v. Acuff-Rose Music</i>, the Supreme Court ruled that commercial parody can qualify as fair use under a case-by-case four-factor review. It reversed and remanded.",
         "캠벨 대 어커프 로즈 뮤직 사건에서 미국 대법원은 상업적 패러디도 사안별로 네 가지 요소를 심사해 공정 이용으로 인정할 수 있다고 판단하였다. 대법원은 원심을 파기·환송하였다.",
@@ -257,7 +259,7 @@ export const slideContent = {
   },
   dream: {
     title: "From Artist to Entrepreneur",
-    pages: focusPages("THE AMERICAN DREAM, REMIXED", "재구성된 아메리칸 드림", [
+    pages: focusPages("APPENDIX · THE AMERICAN DREAM, REMIXED", "부록 · 재구성된 아메리칸 드림", [
       topic("dream", "Run-DMC × adidas", "Run-DMC와 아디다스",
         "Run-DMC’s 1986 adidas endorsement turned the group’s music and streetwear into a brand partnership, an earlier example of hip-hop’s commercial influence.",
         "Run-DMC의 1986년 아디다스 후원 계약은 음악과 거리 패션을 브랜드 협업으로 연결한 초기 사례였다.",
@@ -287,7 +289,7 @@ export const slideContent = {
   },
   south: {
     title: "A New Musical Geography",
-    pages: focusPages("1990s–2000s · A NEW MUSICAL GEOGRAPHY", "1990–2000년대 · 확장된 음악 지도", [
+    pages: focusPages("APPENDIX · 1990s–2000s · A NEW MUSICAL GEOGRAPHY", "부록 · 1990–2000년대 · 확장된 음악 지도", [
       southernMapPage(),
       ...southernCities.map(southernMapPage),
       topic("south-atlanta", "OutKast’s Atlanta Sound", "애틀랜타의 OutKast",
@@ -307,7 +309,7 @@ export const slideContent = {
   },
   politics: {
     title: "From Protest to Participation",
-    pages: focusPages("1989–2015 · PROTEST & PARTICIPATION", "1989–2015년 · 저항과 정치 참여", [
+    pages: focusPages("APPENDIX · 1989–2015 · PROTEST & PARTICIPATION", "부록 · 1989–2015년 · 저항과 정치 참여", [
       topic("politics", "Vote or Die", "Vote or Die 캠페인",
         "The 2004 campaign used celebrities’ public visibility to encourage voter registration and turnout, especially among young people.",
         "2004년 Vote or Die 캠페인은 유명인의 인지도를 활용해 청년층의 유권자 등록과 투표 참여를 독려하였다."),
@@ -338,7 +340,7 @@ export const slideContent = {
   },
   mainstream: {
     title: "Market Leadership and Artistic Recognition",
-    pages: focusPages("2010s · MARKET SHARE & INSTITUTIONAL RECOGNITION", "2010년대 · 시장 점유율과 제도적 인정", [
+    pages: focusPages("APPENDIX · 2010s · MARKET SHARE & INSTITUTIONAL RECOGNITION", "부록 · 2010년대 · 시장 점유율과 제도적 인정", [
       visual("mainstream", "The 2017 U.S. Music Market", "2017년 미국 음악 시장",
         `<figure class="market-chart" aria-label="2017 U.S. total music consumption"><div class="market-row"><b>R&B / HIP-HOP</b><div><i style="--share:81.6667%">24.5%</i></div></div><div class="market-row rock"><b>ROCK</b><div><i style="--share:69.3333%">20.8%</i></div></div><p class="chart-note">${b('Scale: 0–30% · Two categories shown.','축 범위 0–30% · 전체 시장 중 두 범주만 표시.')}</p><figcaption>${b('Album-equivalent consumption · R&B and hip-hop combined.','환산 음반 소비량 · R&B와 힙합의 합산 범주.')}</figcaption></figure>`),
       topic("mainstream-measure", "What the Market Share Measures", "음악 소비량의 집계 기준",
@@ -367,7 +369,7 @@ export const slideContent = {
   },
   internet: {
     title: "Music from the Bedroom",
-    pages: focusPages("08 · INTERNET DISTRIBUTION", "08 · 인터넷 유통", [
+    pages: focusPages("APPENDIX · INTERNET DISTRIBUTION", "부록 · 인터넷 유통", [
       topic("internet", "Music from the Bedroom", "침실에서 시작된 음악",
         "Lil Peep made “Star Shopping” in his bedroom in 2015. The spare guitar and intimate vocal could travel well beyond the room where he worked.",
         "Lil Peep은 2015년 침실에서 〈Star Shopping〉을 만들었다. 간결한 기타와 친밀하게 들리는 보컬은 작업 공간을 넘어 더 넓은 청중에게 전해졌다.",
@@ -394,7 +396,7 @@ export const slideContent = {
   },
   "inner-voice": {
     title: "Strength and Vulnerability",
-    pages: focusPages("08 · THE INNER VOICE", "08 · 내면의 목소리", [
+    pages: focusPages("APPENDIX · THE INNER VOICE", "부록 · 내면의 목소리", [
       topic("inner-voice", "Lil Peep: “Star Shopping”", "Lil Peep의 〈Star Shopping〉",
         "Peep’s quiet delivery leaves space around a repeating guitar figure. The spare production makes insecurity and vulnerability part of what the listener hears.",
         "Peep의 절제된 보컬은 반복되는 기타 사이에 여백을 남긴다. 간결한 편곡 속에서 불안과 취약함이 드러난다.",
@@ -422,7 +424,7 @@ export const slideContent = {
   },
   "mental-health": {
     title: "Mental Health in Rap Lyrics",
-    pages: focusPages("08 · THE EVIDENCE / JAMA PEDIATRICS", "08 · 연구에서 확인한 변화", [
+    pages: focusPages("APPENDIX · THE EVIDENCE / JAMA PEDIATRICS", "부록 · 연구에서 확인한 변화", [
       visual("mental-health", "Mental Health in Rap Lyrics", "랩 가사와 정신건강",
         `<figure class="mental-chart"><div class="chart-legend"><span><i class="before"></i>1998</span><span><i class="after"></i>2018</span><span>${b("Share of each year’s top 25 songs", "각 연도 상위 25곡 중 비율")}</span></div>${[
       ["Depression references", "우울 표현", 16, 32],
@@ -444,7 +446,7 @@ export const slideContent = {
   },
   fusion: {
     title: "Genre Boundaries and Cultural Identity",
-    pages: focusPages("09 · CROSS-GENRE RECORDS", "09 · 장르를 넘나드는 음반", [
+    pages: focusPages("APPENDIX · CROSS-GENRE RECORDS", "부록 · 장르를 넘나드는 음반", [
       topic("fusion", "“Old Town Road” on the Country Chart", "컨트리 차트의 〈Old Town Road〉",
         "Banjo-like plucking and trap drums share the original track. Billboard cited its musical criteria when it removed the song from Hot Country Songs in 2019.",
         "원곡에는 밴조를 닮은 발현음과 트랩 드럼이 공존한다. Billboard는 2019년 음악적 기준을 들어 이 곡을 Hot Country Songs 차트에서 제외하였다.",
@@ -480,7 +482,7 @@ export const slideContent = {
   },
   faith: {
     title: "Faith, Doubt, and Identity",
-    pages: focusPages("10 · FAITH, IDENTITY & HIP-HOP", "10 · 신앙, 정체성과 힙합", [
+    pages: focusPages("APPENDIX · FAITH, IDENTITY & HIP-HOP", "부록 · 신앙, 정체성과 힙합", [
       topic("faith", "Gospel in “Jesus Walks”", "〈Jesus Walks〉에서 들리는 가스펠",
         "The choir-like sound and marching beat in Kanye West’s 2004 single bring questions of faith, sin and salvation into mainstream rap.",
         "카니예 웨스트의 2004년 싱글은 합창을 닮은 음색과 행진 비트를 통해 신앙·죄·구원의 질문을 주류 랩에 담았다.",
@@ -517,7 +519,7 @@ export const slideContent = {
   },
   global: {
     title: "From Export to Exchange",
-    pages: focusPages("11 · GLOBAL HIP-HOP", "11 · 세계의 힙합", [
+    pages: focusPages("APPENDIX · GLOBAL HIP-HOP", "부록 · 세계의 힙합", [
       topic("global", "j-hope and J. Cole", "j-hope와 J. Cole",
         "On “on the street” (2023), South Korea’s j-hope and American rapper J. Cole take turns in Korean and English over a repeating whistle figure.",
         "2023년 〈on the street〉에서 한국의 j-hope와 미국의 J. Cole은 반복되는 휘파람 선율 위로 한국어와 영어 벌스를 주고받는다."),
@@ -547,7 +549,7 @@ export const slideContent = {
   },
   contradictions: {
     title: "Greater Influence, Unresolved Tensions",
-    pages: focusPages("12 · HIP-HOP AND U.S. INSTITUTIONS", "12 · 힙합과 미국의 제도", [
+    pages: focusPages("APPENDIX · HIP-HOP AND U.S. INSTITUTIONS", "부록 · 힙합과 미국의 제도", [
       topic("contradictions", "A Record That Challenges Misogyny", "여성혐오에 맞선 음반",
         "Queen Latifah used a commercial release, 1993’s “U.N.I.T.Y.,” to speak against misogyny and abuse within and beyond hip-hop.",
         "퀸 라티파는 1993년 상업적으로 발매한 〈U.N.I.T.Y.〉에서 힙합 안팎의 여성혐오와 폭력을 비판하였다.",
@@ -575,18 +577,9 @@ export const slideContent = {
       <p>“Old Town Road” reached a broad public while Billboard removed its initial version from Hot Country Songs. The debate concerned genre classification and access for Black artists. Billboard’s criteria and the public criticism document different positions. A change in one chart supplies limited evidence about the reasons people and institutions classify music the way they do.</p>
       <p>Three more cases in the archive locate the tensions elsewhere. Cleveland protesters repurposed “Alright” in 2015, an example of public action rather than a measure of policy change. The 125-song study records changes in mental-health expression within its sample, with effects on listeners outside its design. California’s AB 2799 treats possible bias as an evidentiary issue where creative work is offered in criminal court. These six cases place artists, audiences, companies, chart editors, researchers and courts in view, each with a different role.</p>`,
   },
-  conclusion: {
-    title: "A Record of America, a Force for Change",
-    pages: focusPages("13 · CONCLUSION", "13 · 결론", [
-      topic("conclusion", "A Record of America, a Force for Change", "미국의 기록, 변화의 힘",
-        "Hip-hop records a changing America and helps change it. When a culture becomes mainstream, whose voices grow louder, and whose remain unheard?",
-        "힙합은 변해 온 미국 사회의 기록이자 미국 사회를 바꾸는 문화적 힘이다. 문화가 주류가 되었을 때 누구의 목소리는 더 커지고 누구의 목소리는 여전히 들리지 않는가?"),
-    ]),
-    notes: `<p>Hip-hop brings together central themes in American society: racial diversity and inequality, freedom of expression, individual ambition, entrepreneurship, religious identity, and technological change. Its history is a record of America, but it is also a force that changes how people speak, organize, create, and do business.</p><p>The evidence takes different forms. A party shows cultural formation; Nielsen measures an industry; the Pulitzer Prize shows institutional recognition; legal cases and legislation show institutional change. The mental-health study measures lyrical expression, not effects on listeners. Keeping those distinctions clear lets us explain hip-hop’s influence without exaggerating it.</p><p>The decades offer a shorthand for the presentation: the 1970s, community and creation; the 1980s, protest and voice; the 1990s, commerce and reach; the 2000s, ownership and participation; the 2010s, mainstream and inner life; the 2020s, fusion and exchange. See the timeline for the overlapping social and musical developments.</p><p>I want to end with this question: when a culture becomes mainstream, whose voices grow louder, and whose remain unheard?</p>`,
-  },
   timeline: {
     title: "America and Hip-Hop: Parallel Histories",
-    pages: focusPages("APPENDIX · PARALLEL TIMELINE", "보충 · 병렬 연표", [
+    pages: focusPages("APPENDIX · PARALLEL TIMELINE", "부록 · 병렬 연표", [
       decade("timeline", "1970s", "1970년대",
         "Deindustrialization · segregation · New York City fiscal crisis",
         "탈산업화 · 주거 분리 · 뉴욕 재정 위기",
@@ -622,7 +615,7 @@ export const slideContent = {
   },
   'southern-records': {
     title: "Four Cities, Different Sounds",
-    pages: focusPages("1990s–2000s · THE SOUTHERN RECORD SHELF", "1990–2000년대 · 남부의 음반과 지역 문화", [
+    pages: focusPages("APPENDIX · 1990s–2000s · THE SOUTHERN RECORD SHELF", "부록 · 1990–2000년대 · 남부의 음반과 지역 문화", [
       topic("southern-records", "Atlanta: Funk, Crunk, and Trap", "애틀랜타의 펑크·크렁크·트랩",
         "OutKast layered funk and experimental vocals. Lil Jon used shouted hooks, while T.I., Jeezy and Gucci Mane developed distinct early trap narratives.",
         "OutKast는 펑크와 실험적인 보컬을 겹쳤다. Lil Jon은 외치는 후렴을 활용했고, T.I.·Jeezy·Gucci Mane은 저마다 다른 초기 트랩 서사를 만들었다.",
@@ -654,7 +647,7 @@ export const slideContent = {
   },
   'politics-chain': {
     title: "Different Ways to Enter Politics",
-    pages: focusPages("POLITICS · THREE KINDS OF EVIDENCE", "정치 · 서로 다른 참여의 근거", [
+    pages: focusPages("APPENDIX · POLITICS · THREE KINDS OF EVIDENCE", "부록 · 정치 · 서로 다른 참여의 근거", [
       topic("politics-chain", "Political Rap in Public", "공론장에 들어선 정치적 랩",
         "In 1989, an FBI official objected to N.W.A. while Public Enemy’s “Fight the Power” appeared in Spike Lee’s film.",
         "1989년 FBI 공보 담당자가 N.W.A.의 곡에 항의 서한을 보냈다. 같은 해 퍼블릭 에너미의 〈Fight the Power〉가 스파이크 리의 영화에 쓰였다.",
@@ -673,7 +666,7 @@ export const slideContent = {
   },
   'mainstream-records': {
     title: "Six Albums, Different Digital Sounds",
-    pages: focusPages("2012–2018 · A DIGITAL RECORD COLLECTION", "2012–2018년 · 디지털 시대의 음반 컬렉션", [
+    pages: focusPages("APPENDIX · 2012–2018 · A DIGITAL RECORD COLLECTION", "부록 · 2012–2018년 · 디지털 시대의 음반 컬렉션", [
       topic("mainstream-records", "Chief Keef: Finally Rich", "Chief Keef의 〈Finally Rich〉",
         "On 2012’s <i>Finally Rich</i>, blunt repeated hooks and forceful programmed beats offer one reference point for Chicago drill.",
         "2012년작 〈Finally Rich〉의 직설적인 반복 후렴과 강한 전자 비트는 시카고 드릴의 한 사례이다.",
@@ -711,7 +704,7 @@ export const slideContent = {
   },
   "culture-tools": {
     title: "Turntables, Drum Machines, and Samplers",
-    pages: focusPages("WORKSHOP · PRODUCTION TOOLS", "제작실 · 힙합의 도구", [
+    pages: focusPages("APPENDIX · WORKSHOP · PRODUCTION TOOLS", "부록 · 제작실 · 힙합의 도구", [
       topic("culture-tools", "Two Turntables", "턴테이블 두 대",
         "The DJ plays a break on one deck and cues it on the other. Switching between decks keeps the break going.",
         "DJ는 한 턴테이블에서 브레이크를 재생하는 동안 다른 쪽에서 시작점을 맞춘다. 두 음반을 번갈아 틀며 브레이크를 이어 간다.",
@@ -737,7 +730,7 @@ export const slideContent = {
   },
   "bronx-city": {
     title: "The Bronx Through Public Records",
-    pages: focusPages("CITY ARCHIVE · HOUSING AND TRANSPORT", "도시 기록 · 주거와 교통", [
+    pages: focusPages("APPENDIX · CITY ARCHIVE · HOUSING AND TRANSPORT", "부록 · 도시 기록 · 주거와 교통", [
       topic("bronx-city", "Industrial Jobs Decline", "줄어드는 산업 일자리",
         "By the 1950s, industrial employment was already declining. Housing discrimination and disinvestment restricted choices for many South Bronx residents.",
         "1950년대에 산업 일자리는 이미 줄어들고 있었다. 주거 차별과 투자 감소로 사우스 브롱크스의 많은 주민은 주거 선택에 제약을 받았다.",
@@ -766,7 +759,7 @@ export const slideContent = {
   },
   "break-to-record": {
     title: "From the Break to the Record",
-    pages: focusPages("WORKSHOP · LIVE MIX AND STUDIO REPLAY", "제작실 · 라이브 믹스와 스튜디오 재연주", [
+    pages: focusPages("APPENDIX · WORKSHOP · LIVE MIX AND STUDIO REPLAY", "부록 · 제작실 · 라이브 믹스와 스튜디오 재연주", [
       topic("break-to-record", "Live Break", "라이브 브레이크",
         "Switching between turntables lets a DJ repeat a passage in real time, keeping the same break available for dancers.",
         "DJ는 턴테이블을 번갈아 틀어 공연 중 같은 구절을 반복하고 댄서가 브레이크에 맞춰 계속 춤출 수 있도록 한다.",
@@ -790,7 +783,7 @@ export const slideContent = {
   },
   "eighties-records": {
     title: "Rap on Stage, on Screen, and on Record",
-    pages: focusPages("RECORD ROOM · 1980s TO 1990", "음반실 · 1980년대부터 1990년까지", [
+    pages: focusPages("APPENDIX · RECORD ROOM · 1980s TO 1990", "부록 · 음반실 · 1980년대부터 1990년까지", [
       topic("eighties-records", "Run-DMC from Stage to MTV", "공연 무대에서 MTV로 진출한 Run-DMC",
         "A 1984 Oakland booking shows live rap traveling between cities. In 1986, “Walk This Way” with Aerosmith reached rock audiences through MTV.",
         "1984년 오클랜드 공연은 라이브 랩이 여러 도시를 오갔음을 보여 준다. 1986년 Aerosmith와 협업한 〈Walk This Way〉는 MTV를 통해 록 청중과 만났다.",
@@ -815,7 +808,7 @@ export const slideContent = {
   },
   "la-1992": {
     title: "Los Angeles in 1992",
-    pages: focusPages("CITY ARCHIVE · LOS ANGELES", "도시 기록 · 로스앤젤레스", [
+    pages: focusPages("APPENDIX · CITY ARCHIVE · LOS ANGELES", "부록 · 도시 기록 · 로스앤젤레스", [
       topic("la-1992", "The Rodney King Video", "로드니 킹 구타 영상",
         "In March 1991, a bystander filmed police beating Rodney King. The video brought evidence of police violence to television audiences.",
         "1991년 3월, 한 시민이 경찰이 로드니 킹을 구타하는 장면을 촬영하였다. 방송을 통해 시청자에게 경찰 폭력의 증거가 공개되었다.",
@@ -846,7 +839,7 @@ export const slideContent = {
   },
   women: {
     title: "Women’s Voices in 1990s Hip-Hop",
-    pages: focusPages("RECORD ROOM · VOICE AND PERSPECTIVE", "음반실 · 목소리와 관점", [
+    pages: focusPages("APPENDIX · RECORD ROOM · VOICE AND PERSPECTIVE", "부록 · 음반실 · 목소리와 관점", [
       topic("women", "Queen Latifah: “U.N.I.T.Y.”", "퀸 라티파의 〈U.N.I.T.Y.〉",
         "In 1993’s “U.N.I.T.Y.,” Queen Latifah uses a recurring call for respect to confront harassment, misogyny and violence.",
         "퀸 라티파는 1993년 〈U.N.I.T.Y.〉에서 존중을 요구하는 구절을 반복하며 괴롭힘과 여성혐오, 폭력을 비판하였다.",
@@ -875,7 +868,7 @@ export const slideContent = {
   },
   "emo-lineage": {
     title: "Melodic Precedents and Emo Rap",
-    pages: focusPages("08 · LISTENING ARCHIVE", "08 · 감상 자료", [
+    pages: focusPages("APPENDIX · LISTENING ARCHIVE", "부록 · 감상 자료", [
       topic("emo-lineage", "808s & Heartbreak", "〈808s & Heartbreak〉",
         "Kanye West’s 2008 album uses pitch-processed singing and spare drum-machine rhythms to give loss a stark sound.",
         "카니예 웨스트의 2008년작은 음정을 가공한 보컬과 간결한 드럼 머신 리듬으로 상실감을 표현한다."),
@@ -914,7 +907,7 @@ export const slideContent = {
   },
   "digital-sounds": {
     title: "Digital Sounds and Production Choices",
-    pages: focusPages("09 · LISTENING ARCHIVE", "09 · 감상 자료", [
+    pages: focusPages("APPENDIX · LISTENING ARCHIVE", "부록 · 감상 자료", [
       topic("digital-sounds", "Yung Lean: Cloud Rap", "Yung Lean의 클라우드 랩",
         "Yung Lean’s <i>Unknown Death 2002</i> uses hazy synthesizers and a spacious mix to create an atmosphere around the voice.",
         "Yung Lean의 〈Unknown Death 2002〉는 흐릿한 신시사이저와 넓은 공간감의 믹스로 보컬 주변에 특유의 분위기를 만든다.",
@@ -966,7 +959,7 @@ export const slideContent = {
   },
   "global-exchange": {
     title: "Drill and Breaking across Borders",
-    pages: focusPages("11 · PRODUCTION AND PERFORMANCE", "11 · 제작과 공연", [
+    pages: focusPages("APPENDIX · PRODUCTION AND PERFORMANCE", "부록 · 제작과 공연", [
       topic("global-exchange", "Drill: Chicago, London, Brooklyn", "시카고·런던·브루클린을 잇는 드릴",
         "From a Chicago starting point, drill developed in the U.K. In 2019, U.K. producer 808Melo made the beat for Brooklyn rapper Pop Smoke’s “Dior.”",
         "시카고에서 출발한 드릴은 영국에서도 발전하였다. 2019년 영국 제작자 808Melo는 브루클린 래퍼 Pop Smoke의 〈Dior〉 비트를 만들었다."),
@@ -999,7 +992,7 @@ export const slideContent = {
   },
   "lyrics-law": {
     title: "Lyrics and the Law",
-    pages: focusPages("12 · CREATIVE EXPRESSION IN COURT", "12 · 재판과 창작 표현", [
+    pages: focusPages("APPENDIX · CREATIVE EXPRESSION IN COURT", "부록 · 재판과 창작 표현", [
       topic("lyrics-law", "California’s Rule on Creative Evidence", "캘리포니아의 창작물 증거 규정",
         "Since January 1, 2023, California Evidence Code §352.2 has required case-specific scrutiny of creative evidence in criminal proceedings. Judges may admit or exclude it after review.",
         "2023년 1월 1일부터 캘리포니아 증거법 제352.2조는 형사절차에 제출된 창작물을 사안별로 심사하도록 한다. 법원은 심사 후 증거를 받아들이거나 배제할 수 있다."),
@@ -1024,3 +1017,104 @@ export const slideContent = {
       <p>If relevant and offered, the court considers credible testimony about genre conventions, research about the potential for racial bias, counterevidence and other relevant evidence. The judge hears the question outside the jury’s presence and states the ruling and reasons on the record. <i>People v. Coneal</i> supplies an earlier example of a §352 balancing decision. Read California’s law as a procedure for admitting or excluding evidence in context.</p>`,
   }
 };
+
+// Each stop has a spoken transition and a reason to look or listen.
+export const chapters = [
+  ["Opening question", "발표 질문"],
+  ["Making a space", "우리 동네의 무대"],
+  ["Speaking in public", "마이크와 발언권"],
+  ["Finding a market", "누가 힙합을 소비하는가"],
+  ["Different sounds", "다르게 들리는 힙합"],
+  ["Being vulnerable", "약한 모습도 말할 수 있을까"],
+  ["Who owns the meaning?", "해석을 둘러싼 갈등"],
+  ["Making it local", "다른 언어로 다시 쓰기"],
+  ["Why it keeps changing", "힙합이 계속 변하는 이유"],
+];
+
+const stop = (chapterNumber, id, title, titleKo, en, ko, notes, options = {}) => {
+  const [chapter, chapterKo] = chapters[chapterNumber];
+  const page = topic(id, title, titleKo, en, ko, options);
+  const [entry] = focusPages(`0${chapterNumber} · ${chapter}`, `제${chapterNumber}장 · ${chapterKo}`, [page]);
+  return { ...entry, chapterNumber, chapter, era: chapter, core: true, theme: "paper",
+    notes: `<p>${notes}</p>` };
+};
+
+export const presentation = [
+  { ...slideContent.intro, id: "intro", titleKo: "힙합, 경계를 넘는 문화", chapterNumber: 0,
+    chapter: chapters[0][0], era: "THE BRONX → THE WORLD", core: true, theme: "cover" },
+  stop(1, "neighborhood-party", "Who gets to throw the party?", "우리 동네 파티는 누가 여는가?",
+    "In a Bronx losing jobs and housing, Black and Latino teenagers made places to gather. In 1973 Cindy Campbell booked her building’s recreation room. Her brother Herc brought the records.",
+    "일자리와 주거 기반이 흔들리던 브롱크스에서 흑인과 라틴계 청소년들은 직접 모일 곳을 마련했다. 1973년 신디 캠벨은 자신이 살던 건물의 공동 공간을 빌렸고, 오빠 허크는 음반을 가져왔다.",
+    "Cindy wanted to earn money for back-to-school clothes. A room, admission money and a DJ made sense on their own terms. A community room meant the teenagers could decide who played without booking a nightclub or persuading a record label. Many parties helped the scene grow. The pleasure of getting people together matters as much to this story as the resources the neighborhood lacked. What could the dancers do with a record they already knew?",
+    {media: art("bronx-street-1973.webp","Children at play · Bronx, 1973", "브롱크스에서 노는 아이들 · 1973년")}),
+  stop(1, "making-the-break", "The dancers changed the record", "춤추는 사람들이 음반을 바꾸었다",
+    "DJs stretched the drum break dancers loved. MCs called to the room, breakers answered in movement, and graffiti writers made their names visible across the city.",
+    "DJ는 사람들이 춤추기 좋아하는 드럼 구간을 길게 이었다. MC는 관객의 호응을 이끌고 댄서는 몸으로 답했다. 그래피티 작가들은 도시 곳곳에 자기 이름을 남겼다.",
+    "Imagine the drummer briefly taking over a funk record. A dancer steps forward. By extending that moment, the DJ gives the dancer time to try something and the next dancer time to answer. These practices had distinct histories. What brought them together was an audience that could take a turn making the culture. What else could someone do with the microphone?",
+    {media:art("kool-herc-james-brown-record-1999.webp","Herc holds a James Brown single · 1999","제임스 브라운 음반을 든 허크 · 1999년")}),
+  stop(2, "street-narrator", "A dance beat could carry a witness", "춤추던 비트 위에서 동네를 증언하다",
+    "In “The Message,” a steady beat keeps moving while the narrator describes a neighborhood under pressure. Listen for the moment the voice sounds close to breaking.",
+    "〈The Message〉에서 비트는 일정하게 흐르지만, 동네의 일상을 들려주는 화자의 목소리는 금방이라도 무너질 듯하다. 둘의 온도 차이에 귀를 기울여 보자.",
+    "First imagine hearing only the beat at a party. Play the excerpt, then ask which detail changes the listener’s position from dancer to witness. Housing neglect and fear become somebody’s ordinary day. On the West Coast, N.W.A later put Black residents’ encounters with racist policing at the center of a song. Its confrontational delivery drew an objection from the FBI, making the struggle over who could describe police conduct especially visible. Jokes, boasts and dance records kept flourishing alongside both. Once these voices could travel on records, who else would hear them?",
+    {track:"message", }),
+  stop(3, "selling-the-west", "California came through the speakers", "스피커를 타고 퍼진 캘리포니아",
+    "Dr. Dre and Snoop Doggy Dogg sound at ease over a rolling funk groove. A listener far from Los Angeles could recognize that West Coast style and buy into its image.",
+    "펑크 리듬 위에서 닥터 드레와 스눕 독은 여유롭게 랩을 주고받는다. 로스앤젤레스에서 먼 곳에 사는 청자도 그 소리로 서부를 떠올리고 그 이미지에 돈을 쓸 수 있었다.",
+    "Play the excerpt. How much effort do the two voices seem to spend sounding cool? That ease is a performance. A record could let a teenager elsewhere enjoy the persona without sharing the artists’ relationship to the city or the police. A place gained a national voice, while record buyers and labels gained a say in which version of the place sold.",
+    {track:"gfunk"}),
+  stop(3, "listeners", "Who hears themselves in hip-hop?", "누가 힙합을 자기 음악으로 듣는가?",
+    "From a neighborhood dance floor to listeners across race and income, the audience widened. In a 2023 U.S. poll, 20% of 18–29-year-olds listened to hip-hop/R&B daily, compared with 3% of people 65 and older.",
+    "동네 파티에서 출발한 힙합은 인종과 소득이 다른 청자에게 퍼졌다. 2023년 미국 조사에서 힙합·R&B를 매일 듣는 사람은 18~29세의 20%, 65세 이상의 3%였다.",
+    "The early audience could answer the MC in the same room. A teenager buying a record in another state, or streaming it alone today, joins on different terms. In this poll the daily figure was 44% among Black respondents, 17% among Hispanic respondents and 9% among white respondents. All three income brackets included daily listeners. Those are percentages within groups, and the poll combines hip-hop and R&B. They tell us who reported listening in 2023, not the racial makeup of a concert crowd."),
+  stop(3, "wearing-the-music", "Fans could wear the music", "음악을 입고 다니는 팬들",
+    "Run-DMC celebrated the Adidas shoes their fans wore. A brand deal followed. The crowd helped turn an everyday look into advertising, and artists could now bargain over its value.",
+    "런디엠시는 팬들이 신던 아디다스 운동화를 노래했고 광고 계약도 맺었다. 팬들이 즐기던 차림새가 광고의 소재가 되자, 음악가는 그 가치에 대한 몫을 요구할 수 있었다.",
+    "Ask what changes when a fan’s shoes appear on a billboard. The fan has helped create a style and can now be sold the same style. Later, Rocawear gave artists a stake in selling the clothes themselves. Wealth and self-made success could signal control over a business while making ownership look like something anyone could buy at the checkout. An accent, a catchphrase or a slang term can travel with that image, too.",
+    {media:art("adidas-superstar-2008.webp","Adidas Superstar · photographed in 2008","아디다스 슈퍼스타 · 2008년 촬영")}),
+  stop(4, "call-and-answer", "A borrowed groove leaves room to answer", "빌려 온 베이스 위에 청중의 자리가 생긴다",
+    "Follow the looping bass in A Tribe Called Quest’s “Can I Kick It?” The MC leaves a gap after the question. Even a first-time listener can hear where to answer.",
+    "어 트라이브 콜드 퀘스트의 〈Can I Kick It?〉에서 반복되는 베이스를 따라가 보자. MC가 질문 뒤에 틈을 두면 처음 듣는 사람도 어디서 대답할지 알 수 있다.",
+    "Let the class answer on the next repeat. The group’s jazz rap grew from a wide record collection. The distinctive bass here comes from Lou Reed’s “Walk on the Wild Side.” Sampling lets the same recorded phrase do different social work. Now keep that question-and-answer pattern in your ear as we move to Atlanta.",
+    {track:"tribe"}),
+  stop(4, "atlanta-voices", "Even Atlanta has no single sound", "애틀랜타 한 도시에서도 소리는 갈린다",
+    "OutKast sings a family apology. Migos trades clipped phrases over deep bass and quick hi-hats. Listen to how each group uses repetition to make a different kind of conversation.",
+    "아웃캐스트는 가족에게 건네는 사과를 노래한다. 미고스는 깊은 저음과 빠른 하이햇 위에서 짧은 말을 주고받는다. 반복이 두 곡에서 얼마나 다른 대화를 만드는지 들어 보자.",
+    "Play a little of each excerpt using the track selector. In “Ms. Jackson” the recurring melody holds together two sides of a family dispute. In the trap recording “Bad and Boujee,” the spaces around short phrases give the ad-libs a place to answer. Both come from the Atlanta area. Local networks gave artists a place to be heard, while individual taste and collaborators shaped what they made there. What if the first audience were people online?",
+    {tracks:["outkast","migos"]}),
+  stop(5, "bedroom-audience", "A bedroom could reach strangers", "침실에서 낯선 청자에게 닿기까지",
+    "Lil Peep recorded “Star Shopping” in a bedroom. Over a circling guitar, he seems to address one person. Online, a listener could hear that intimate voice and pass it to a friend.",
+    "릴 핍은 침실에서 〈Star Shopping〉을 녹음했다. 기타 선율이 맴도는 사이 한 사람에게만 말을 거는 듯하다. 온라인에서 이 목소리를 만난 청자는 친구에게 곡을 곧바로 건넬 수 있었다.",
+    "Play Peep after the Migos excerpt. Notice how close the voice feels to the microphone. Direct uploads made it possible to find a first audience before a label signed you. Listeners sharing a track helped make a scene out of scattered bedrooms. An upload still had to be found, and platforms shaped whose songs surfaced. How did that intimacy change what a rapper could say?",
+    {media:art("lil-peep-los-angeles-2017.webp","Lil Peep · Los Angeles, 2017","릴 핍 · 로스앤젤레스, 2017년"),track:"peep"}),
+  stop(5, "hurt-in-public", "What does a strong voice sound like?", "강한 목소리만 무대에 설 수 있을까?",
+    "On 808s & Heartbreak, Kanye West sang through loss. Juice WRLD’s “Lucid Dreams” makes heartbreak easy to sing along with. A young fan can hear a man admit hurt and borrow his tune to say it too.",
+    "카녜 웨스트는 〈808s & Heartbreak〉에서 상실을 노래했다. 주스 월드의 〈Lucid Dreams〉에서는 이별의 고통이 따라 부를 수 있는 멜로디가 된다. 남성 래퍼의 고백은 청자가 자기 마음을 말하는 방식이 될 수도 있다.",
+    "Listen to how the tune keeps returning even as the speaker struggles to move on. Emo rap made this kind of sung confession a recognizable style. Male vulnerability already had a history in rap. New recording styles and online communities made it particularly audible to a generation negotiating what strength should sound like. Recognition can be a comfort. It also raises a harder question when audiences or promoters treat a performer’s distress or drug use as part of the attraction.",
+    {track:"lucid"}),
+  stop(6, "refrain-in-the-street", "The crowd gave a chorus another job", "시위대가 후렴의 쓰임을 바꾸었다",
+    "In Cleveland in 2015, protesters chanted the refrain from Kendrick Lamar’s “Alright.” On the record one voice leads. On the street the people answering become the speakers.",
+    "2015년 클리블랜드의 시위대는 켄드릭 라마의 〈Alright〉 후렴을 함께 외쳤다. 음반에서는 한 목소리가 이끌지만, 거리에서는 따라 부르는 사람들이 발언의 주체가 된다.",
+    "Play the refrain and ask the room to imagine singing it beside someone afraid of police violence. Its meaning shifts with the people, place and risk involved. For a comparison, the archive links the Cleveland footage. The same freedom to speak can also be used to demean someone. Queen Latifah used rap to challenge misogynistic language and harassment, contesting from inside the culture who gets addressed with respect.",
+    {media:art("kendrick-2015.webp","Kendrick Lamar · 2015","켄드릭 라마 · 2015년"),track:"alright"}),
+  stop(6, "who-gets-believed", "Who gets to decide what a lyric proves?", "가사의 뜻은 누가 결정하는가?",
+    "A violent persona can sell records. A prosecutor may hear a confession in the same words. California’s 2022 evidence law asks judges to weigh that leap and the risk of racial bias.",
+    "거친 화자의 이미지는 음반을 파는 데 도움이 될 수 있다. 검사는 같은 가사를 자백으로 읽기도 한다. 캘리포니아주는 2022년 법으로 판사가 그 해석의 근거와 인종 편견의 위험을 따지도록 했다.",
+    "Think back to Dre and Snoop sounding cool. We recognized a crafted performance. What happens when a court treats a first-person character as the author? The California rule covers creative work generally and sets conditions for weighing evidence. In another setting, listeners may also hear a cry for help as a glamorous image of self-destruction. The stakes differ, but in both cases someone besides the artist helps decide what the words mean."),
+  stop(7, "drill-travels", "A beat can travel in both directions", "비트는 미국으로 되돌아오기도 한다",
+    "Chicago drill reached London. British producers reworked its rhythms, and London producer AXL Beats made beats for Brooklyn rappers. A listener abroad could become someone an American artist listened to.",
+    "시카고 드릴을 접한 영국 프로듀서들은 리듬을 새로 짰다. 런던의 AXL Beats는 브루클린 래퍼들에게 비트를 공급했다. 해외의 청자가 미국 음악가의 협업 상대가 된 것이다.",
+    "Online releases let a rapper and a producer hear each other across an ocean. AXL’s own account documents this route. It helps explain why simply tracing a line from America to every other country misses part of the story. In the Korean example, listen for what the rhythm makes possible in a different language. A similarity we can hear and a collaboration someone documents are different kinds of evidence."),
+  stop(7, "korean-drill", "The rhythm travels. The accent changes.", "리듬은 국경을 넘고 말맛은 달라진다",
+    "In “Faneto,” Chief Keef stretches syllables over a dark synth loop. In “Pop It,” BLASÉ fits short Korean and English phrases into the gaps. Tap the pulse through both hooks. Where does each voice put the stress?",
+    "〈Faneto〉에서 치프 키프는 어두운 신시사이저 반복음 위로 음절을 길게 늘인다. 〈Pop It〉에서 블라세는 비트 사이에 짧은 한국어와 영어 구절을 끼워 넣는다. 두 후렴에서 박자를 짚어 보자. 각각 어디에 힘을 주는가?",
+    "Play the two excerpts in order. Keef’s lines trail into ad-libs, while BLASÉ’s clipped repetitions use the space around the beat differently. BLASÉ described choosing drill and other UK sounds that suited his own expression. Compare his phrasing with Keef’s on its own terms. We can hear a family resemblance without claiming these two artists collaborated or one copied this track. The recordings contain explicit language. Next, listen to what changes when a Korean rapper addresses someone almost everyone here recognizes.",
+    {tracks:["chiefKeefFaneto","blasePopIt"]}),
+  stop(7, "behind-the-camera", "A Korean teenager asks who comforts the host", "국민 MC의 안부를 묻는 십 대 래퍼",
+    "Juice WRLD sings to someone he misses. In the song “Yoo Jae Suk,” Korean rapper VINXEN asks a familiar TV host how he feels off camera. Vulnerability sounds different when the listener knows whom you mean.",
+    "주스 월드는 그리운 사람을 향해 노래한다. 빈첸은 〈유재석〉에서 늘 웃음을 주는 국민 MC에게 카메라 뒤에서는 어떤 기분인지 묻는다. 청자와 공유하는 인물이 달라지면 약한 마음을 꺼내는 방식도 달라진다.",
+    "Remember the melody of “Lucid Dreams.” Now imagine addressing someone most of this classroom grew up watching. VINXEN said that appearing on television himself made him think about the weight of the host’s role. One song turns a breakup into a shared refrain, the other turns a familiar public face into a question about private feelings. This comparison rests on the artists’ different choices of address, without assuming they heard each other’s songs."),
+  stop(8, "conclusion", "The next audience can change the music", "다음 청중도 음악을 바꿀 수 있다",
+    "Bronx dancers helped DJs remake a break. Protesters gave a chorus a public purpose. Korean rappers put their own words on a traveling rhythm. Hip-hop keeps changing because the people who hear it can answer in a form of their own.",
+    "브롱크스의 댄서는 DJ가 브레이크를 바꾸게 했고, 시위대는 후렴을 구호로 삼았다. 한국 래퍼는 국경을 넘은 리듬에 자기 말을 얹는다. 힙합이 계속 달라지는 이유는 듣는 사람도 자신만의 방식으로 답할 수 있기 때문이다.",
+    "Return to the opening question. American inequality shaped where people could gather, but it took choices, pleasure and skill to turn that room into a scene. Records, markets and the internet changed who could enter the conversation and who could profit from it. The common thread across the excerpts is permission that artists claimed for themselves: take something familiar, give it a local accent, and let someone else respond. Which excerpt made you want to answer?"),
+];

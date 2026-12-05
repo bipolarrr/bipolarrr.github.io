@@ -14,16 +14,37 @@
     element.replaceChildren(pair);
   }
   const scenes = $$(".scene");
+  const coreScenes = scenes.filter((s) => s.dataset.core === "true");
+  const appendixScenes = scenes.filter((s) => s.dataset.core !== "true" && s.id !== "sources");
+  const reference = $("#sources");
+  const appendixContents = $("#appendix-contents");
   const main = $("#main");
   const exhibitDialog = $("#exhibit-dialog");
   const exhibitContent = $("#exhibit-content");
   let current = 0,
     reading = false,
+    inAppendix = false,
     route = "core",
     observer;
   let returnFocus = null;
   let exhibitScene = null;
   const tracks = {
+    chiefKeefFaneto: {
+      title: "Faneto",
+      titleKo: "파네토",
+      artist: "Chief Keef",
+      year: "2014",
+      yearKo: "치프 키프 · 2014년",
+      video: "zwKTB_-5gtE",
+    },
+    blasePopIt: {
+      title: "Pop It (feat. Koonta)",
+      titleKo: "팝 잇 (쿤타 참여)",
+      artist: "BLASÉ",
+      year: "2022",
+      yearKo: "블라세 · 2022년",
+      video: "bmoLsbc906w",
+    },
     tribe: {
       title: "Can I Kick It?",
       artist: "A Tribe Called Quest",
@@ -158,9 +179,12 @@
     step = 0;
 
   function activeRoute() {
-    return scenes.filter(
-      (s) => route === "all" || s.dataset.core === "true" || s.id === "sources",
-    );
+    if (route === "all") return scenes;
+    return [...(inAppendix ? appendixScenes : coreScenes), reference];
+  }
+  function selectScene(index) {
+    current = index;
+    if (scenes[index] !== reference) inAppendix = appendixScenes.includes(scenes[index]);
   }
   function setHash(id) {
     try {
@@ -169,43 +193,37 @@
       /* file: origins can restrict history */
     }
   }
+  function sceneFromHash() {
+    try {
+      return decodeURIComponent(location.hash.slice(1)) || coreScenes[0].id;
+    } catch {
+      return coreScenes[0].id;
+    }
+  }
   function status(text) {
     $("#live-status").textContent = text;
   }
   function updateNavigation() {
     const s = scenes[current],
       list = activeRoute(),
-      position = list.indexOf(s);
-    $("#page-number").textContent =
-      position < 0 ? "＋" : String(position + 1).padStart(2, "0");
-    $("#page-total").textContent =
-      position < 0 ? "APPENDIX" : `/ ${list.length}`;
-    $("#page-era").textContent = s.dataset.era;
-    $("#progress-bar").style.width =
-      `${position < 0 ? ((current + 1) / scenes.length) * 100 : ((position + 1) / list.length) * 100}%`;
-    $$(".contents-list [data-goto]").forEach((b) =>
-      b.toggleAttribute("aria-current", b.dataset.goto === s.id),
-    );
-    const eraIds = [
-      "bronx",
-      "resistance",
-      "industry",
-      "dream",
-      "mainstream",
-      "fusion",
-    ];
-    const summaryYear = s.dataset.group === "timeline" ? Number(s.dataset.title.slice(0, 4)) : null;
-    const era = summaryYear
-      ? eraIds[(summaryYear - 1970) / 10]
-      : eraIds.filter((id) => scenes.findIndex((el) => el.id === id) <= current).at(-1);
-    $$(".era-timeline [data-era]").forEach((item) => {
-      if (item.dataset.era === (era || "bronx")) item.setAttribute("aria-current", "step");
+      position = list.indexOf(s) + 1;
+    const appendix = appendixScenes.includes(s);
+    $("#page-number").textContent = String(position).padStart(2, "0");
+    $("#page-total").textContent = `/ ${list.length}`;
+    $("#page-era").textContent = appendix ? "APPENDIX" : s.dataset.era;
+    $("#progress-bar").style.width = `${(position / list.length) * 100}%`;
+    $$(".contents-list [data-goto]").forEach((link) => {
+      if (link.dataset.goto === s.id) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+    $$(".chapter-progress [data-chapter]").forEach((item) => {
+      if (item.dataset.chapter === s.dataset.chapter) item.setAttribute("aria-current", "step");
       else item.removeAttribute("aria-current");
     });
     setBilingual($("#route-label"),
-      route === "core" ? "Core presentation" : "All scenes, including appendices",
-      route === "core" ? "핵심 발표" : "보충 자료를 포함한 전체 발표");
-    if (listening) $("#page-era").textContent = `${s.dataset.era} · LISTEN`;
+      route === "all" ? "All scenes, including appendices" : inAppendix ? "Appendix" : "Core presentation",
+      route === "all" ? "보충 자료를 포함한 전체 발표" : inAppendix ? "보충 자료" : "핵심 발표");
+    if (listening) $("#page-era").textContent += " · LISTEN";
   }
   function go(id, focus = true) {
     const index =
@@ -216,23 +234,20 @@
       stopBeat();
       pauseTrack();
       listening = false;
-      current = index;
+      selectScene(index);
       scenes.forEach((s, i) => s.classList.toggle("active", i === current));
     }, clearPlayer, focus);
     if (reading)
       scenes[current].scrollIntoView({ behavior: "instant", block: "start" });
     setHash(scenes[current].id);
     updateNavigation();
-    status(`${current + 1}. ${scenes[current].dataset.title}`);
+    status(`${$("#page-number").textContent}. ${scenes[current].dataset.title}`);
     if (focus && !reading) main.focus({ preventScroll: true });
   }
   function move(direction) {
-    const candidates = activeRoute().map((s) => scenes.indexOf(s));
-    const target =
-      direction > 0
-        ? candidates.find((i) => i > current)
-        : candidates.filter((i) => i < current).at(-1);
-    if (target !== undefined) go(target);
+    const list = activeRoute();
+    const target = list[list.indexOf(scenes[current]) + direction];
+    if (target) go(target.id);
   }
   function cancelScroll() {
     cancelAnimationFrame(scrollFrame);
@@ -446,7 +461,7 @@
               )
                 exhibitDialog.close();
             }
-            current = index;
+            selectScene(index);
             updateNavigation();
             setHash(scenes[current].id);
           }
@@ -483,7 +498,9 @@
     if (t.yearKo)
       setBilingual($("#track-meta"), `${t.artist} · ${t.year}`, t.yearKo);
     else $("#track-meta").textContent = `${t.artist} · ${t.year}`;
-    $("#official-track").href = `https://www.youtube.com/watch?v=${t.video}`;
+    const official = $("#official-track");
+    setBilingual(official, "Open excerpt on YouTube ↗", "YouTube에서 이 구간 열기 ↗");
+    official.href = `https://www.youtube.com/watch?v=${t.video}&t=${selectedExcerpt.start}s`;
     const trackIds = [
       ...new Set(
         scenes.filter((scene) => scene.dataset.group === scenes[current].dataset.group)
@@ -607,6 +624,11 @@
               sync();
               clearInterval(lyricTimer);
               lyricTimer = setInterval(sync, 120);
+            },
+            onError: () => {
+              if (generation !== playerGeneration) return;
+              setBilingual($("#official-track"), "Play this excerpt on YouTube ↗", "YouTube에서 이 구간 재생 ↗");
+              status("Embedded playback unavailable. Open the excerpt on YouTube.");
             },
             onStateChange: sync,
             onPlaybackRateChange: sync,
@@ -801,6 +823,11 @@
   }
 
   document.addEventListener("click", (e) => {
+    if (e.target.closest("#open-contents")) {
+      e.preventDefault();
+      openContents();
+      return;
+    }
     const link = e.target.closest(".contents-list a[data-goto]");
     if (link) {
       e.preventDefault();
@@ -836,7 +863,7 @@
     if (b.dataset.track) {
       if (transitioning) return;
       const scene = b.closest(".scene");
-      if (scene) current = scenes.indexOf(scene);
+      if (scene) selectScene(scenes.indexOf(scene));
       openTrack(b.dataset.track);
       return;
     }
@@ -881,7 +908,12 @@
   });
   function toggleRoute() {
     route = route === "core" ? "all" : "core";
+    appendixContents.open = route === "all" || inAppendix;
     updateNavigation();
+  }
+  function openContents() {
+    appendixContents.open = route === "all" || inAppendix;
+    openDialog("#contents-dialog");
   }
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
@@ -921,7 +953,7 @@
     }
     if (key === "m") {
       e.preventDefault();
-      openDialog("#contents-dialog");
+      openContents();
       return;
     }
     if (key === "a") {
@@ -978,8 +1010,8 @@
       (e.key === " " && e.shiftKey)
     )
       retreat();
-    else if (e.key === "Home") go(0);
-    else if (e.key === "End") go(scenes.length - 1);
+    else if (e.key === "Home") go(coreScenes[0].id);
+    else if (e.key === "End") go(reference.id);
   });
   let touchStart;
   main.addEventListener(
@@ -1008,9 +1040,7 @@
     },
     { passive: true },
   );
-  window.addEventListener("hashchange", () =>
-    go(decodeURIComponent(location.hash.slice(1)) || "intro"),
-  );
+  window.addEventListener("hashchange", () => go(sceneFromHash()));
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       stopBeat();
@@ -1028,6 +1058,6 @@
   window.addEventListener("beforeunload", stopMedia);
   document.body.classList.add("is-deck");
   updateBeat();
-  go(decodeURIComponent(location.hash.slice(1)) || "intro", false);
-  if (!$(".scene.active")) go(0, false);
+  go(sceneFromHash(), false);
+  if (!$(".scene.active")) go(coreScenes[0].id, false);
 })();

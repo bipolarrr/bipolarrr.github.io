@@ -31,9 +31,9 @@ const fs = require("node:fs");
   const trackScene = (id) => page.locator(`.scene [data-track="${id}"]`).first()
     .evaluate((button) => button.closest(".scene").id);
   const delightScene = await trackScene("delight");
-  const gfunkScene = await trackScene("gfunk");
-  const coreIds = await page.locator('.scene[data-core="true"], #sources').evaluateAll((scenes) => scenes.map((scene) => scene.id));
-  const afterDelight = coreIds[coreIds.indexOf(delightScene) + 1];
+  const gfunkScene = "industry-west-coast";
+  const appendixIds = await page.locator('.scene[data-core="false"]').evaluateAll((scenes) => scenes.map((scene) => scene.id));
+  const afterDelight = appendixIds[appendixIds.indexOf(delightScene) + 1];
   async function go(id) {
     await page.evaluate((id) => { location.hash = id; }, id);
     await page.waitForFunction((id) => document.querySelector(".scene.active").id === id, id);

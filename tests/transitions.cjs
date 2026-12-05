@@ -4,9 +4,10 @@ const fs = require("node:fs");
 
 (async () => {
   const { scenes: expectedScenes } = await import("../scripts/content.mjs");
-  const coreIds = expectedScenes.filter((scene) => scene.core).map((scene) => scene.id);
-  const delightScene = expectedScenes.find((scene) => scene.core && scene.body.includes('data-track="delight"')).id;
-  const afterDelight = coreIds[coreIds.indexOf(delightScene) + 1];
+  const core = expectedScenes.filter((scene) => scene.core);
+  const appendix = expectedScenes.filter((scene) => !scene.core);
+  const delightScene = appendix.find((scene) => scene.body.includes('data-track="delight"')).id;
+  const afterDelight = appendix[appendix.findIndex((scene) => scene.id === delightScene) + 1].id;
   const beforeResistanceAll = expectedScenes[expectedScenes.findIndex((scene) => scene.id === "resistance") - 1].id;
   const afterMCingAll = expectedScenes[expectedScenes.findIndex((scene) => scene.id === "culture-mcing") + 1].id;
   fs.mkdirSync("test-results", { recursive: true });
@@ -29,9 +30,12 @@ const fs = require("node:fs");
     const waitForTurn = () => page.waitForFunction(
       () => !document.querySelector("main").classList.contains("is-page-turning"),
     );
-    async function go(id) {
+    async function jump(id) {
       await page.evaluate((id) => { location.hash = id; }, id);
       await page.waitForFunction((id) => document.querySelector(".scene.active").id === id, id);
+    }
+    async function go(id) {
+      await jump(id);
       await waitForTurn();
     }
     const touch = (type, x) => page.evaluate(({ type, x }) => {
@@ -228,7 +232,7 @@ const fs = require("node:fs");
     await waitForTurn();
     assert.equal(await page.locator(".page-outgoing, main > [inert]").count(), 0);
     await go("culture-mcing");
-    await page.keyboard.press("ArrowRight");
+    await jump("resistance");
     await sampleZoom();
     await page.emulateMedia({ reducedMotion: "reduce" });
     await waitForTurn();
@@ -258,7 +262,7 @@ const fs = require("node:fs");
       await page.keyboard.press("Escape");
     }
     await page.keyboard.press("ArrowRight");
-    await checkNewRhythm("intro", "bronx");
+    await checkNewRhythm("intro", core[1].id);
     await go(delightScene);
     await page.keyboard.press("ArrowRight");
     await waitForTurn();
@@ -269,30 +273,25 @@ const fs = require("node:fs");
     await page.keyboard.press("ArrowRight");
     await checkNewRhythm("listening-panel", afterDelight);
 
-    // Every forward control uses the MCing focus; reverse returns by the normal page turn.
-    async function openCulture() {
-      await page.evaluate(() => { location.hash = "culture-mcing"; });
-      await page.waitForFunction(() => document.querySelector(".scene.active").id === "culture-mcing");
-      await waitForTurn();
-    }
+    // Selecting the original destination in Contents still uses the MCing focus.
+    const openCulture = () => go("culture-mcing");
     const focusHeading = page.locator('#culture-mcing [data-zoom-to="resistance"] h3');
     assert.equal(await focusHeading.count(), 1);
     assert.equal(await focusHeading.locator("button, a, [role=button], [tabindex]").count(), 0);
     assert.equal(await focusHeading.locator("en-text").textContent(), "MCing");
-    for (const action of nextActions) {
-      await openCulture();
-      await action();
-      await sampleZoom();
-      await page.keyboard.press("ArrowRight");
-      await page.mouse.click(8, 8);
-      assert.equal(await page.locator(".scene.active").getAttribute("id"), "resistance");
-      assert.equal(await page.locator("iframe").count(), 0);
-      await finishTurn("resistance", action === nextActions[0] ? "mcing-zoom" : null);
-      assert.equal(await page.locator("main").evaluate((el) => el.getAnimations({ subtree: true }).length), 0);
-      await page.keyboard.press("ArrowLeft");
-      await sampleTurn("resistance", "culture-mcing", -1);
-      await finishTurn("culture-mcing");
-    }
+    await openCulture();
+    await page.keyboard.press("m");
+    await page.locator('#appendix-contents a[data-goto="resistance"]').click();
+    await sampleZoom();
+    await page.keyboard.press("ArrowRight");
+    await page.mouse.click(8, 8);
+    assert.equal(await page.locator(".scene.active").getAttribute("id"), "resistance");
+    assert.equal(await page.locator("iframe").count(), 0);
+    await finishTurn("resistance", "mcing-zoom");
+    assert.equal(await page.locator("main").evaluate((el) => el.getAnimations({ subtree: true }).length), 0);
+    await jump("culture-mcing");
+    await sampleTurn("resistance", "culture-mcing", -1);
+    await finishTurn("culture-mcing");
     // The full route follows the cultural supplements between MCing and resistance.
     await page.keyboard.press("c");
     assert.match(afterMCingAll, /^culture-tools(?:-|$)/);
@@ -314,33 +313,32 @@ const fs = require("node:fs");
         else main.scrollTop = 0;
         return main.scrollTop;
       }, scrolled);
-      await touch("touchstart", 340);
-      await touch("touchend", 30);
+      await jump("resistance");
       await sampleZoom(offset);
       await finishTurn("resistance", scrolled ? "mcing-mobile-scrolled" : "mcing-mobile");
     }
     // Motion preferences, resize, read mode and hash jumps all settle a zoom cleanly.
     await page.emulateMedia({ reducedMotion: "reduce" });
     await openCulture();
-    await page.keyboard.press("ArrowRight");
+    await jump("resistance");
     assert.equal(await page.locator(".scene.active").getAttribute("id"), "resistance");
     assert.equal(await page.locator("main").evaluate((el) => el.getAnimations({ subtree: true }).length), 0);
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await openCulture();
-    await page.keyboard.press("ArrowRight");
+    await jump("resistance");
     await sampleZoom();
     await page.setViewportSize({ width: 1440, height: 900 });
     await waitForTurn();
     assert.equal(await page.locator(".page-outgoing, .page-zoom-outgoing, main > [inert]").count(), 0);
     await openCulture();
-    await page.keyboard.press("ArrowRight");
+    await jump("resistance");
     await sampleZoom();
     await page.keyboard.press("r");
     assert(await page.locator("body").evaluate((el) => el.classList.contains("is-reading")));
     assert.equal(await page.locator(".page-outgoing, .page-zoom-outgoing, main > [inert]").count(), 0);
     await page.keyboard.press("r");
     await openCulture();
-    await page.keyboard.press("ArrowRight");
+    await jump("resistance");
     await sampleZoom();
     await page.evaluate(() => { location.hash = "bronx"; });
     await page.waitForFunction(() => document.querySelector(".scene.active").id === "bronx");

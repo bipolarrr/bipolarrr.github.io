@@ -4754,3 +4754,12 @@ h2 ko-text,
 
 #presentation-tools .hub-link {display:block;padding:.65rem .85rem;text-decoration:none;color:inherit;}
 #presentation-tools .hub-link:hover {text-decoration:underline;}
+
+#main .paired-tracks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+@media (max-width: 760px) {
+  #main .paired-tracks { grid-template-columns: 1fr; gap: .5rem; }
+}

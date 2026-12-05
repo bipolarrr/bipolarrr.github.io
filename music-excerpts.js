@@ -2,6 +2,20 @@
 // caption = cached captions, asr = automatic word timing, estimate = unverified alignment.
 // No cue is audio-verified. See README.md for per-track timing limits.
 window.PRESENTATION_LYRICS = {
+  chiefKeefFaneto: {
+    video: "zwKTB_-5gtE",
+    start: 46,
+    end: 76,
+    source: "https://www.youtube.com/watch?v=zwKTB_-5gtE",
+    cues: [],
+  },
+  blasePopIt: {
+    video: "bmoLsbc906w",
+    start: 6,
+    end: 36,
+    source: "https://www.youtube.com/watch?v=bmoLsbc906w",
+    cues: [],
+  },
   tribe: {
     video: "O3pyCGnZzYA",
     start: 0,

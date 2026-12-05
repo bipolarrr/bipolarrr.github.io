@@ -1,7 +1,76 @@
-import { slideContent } from "./slides.mjs";
+import { slideContent, presentation } from "./slides.mjs";
 
 // Source fields: id, publisher, title, date, URL, English summary, Korean summary, Korean title, Korean date.
 export const sources = [
+  [
+    "drill-faneto",
+    "Chief Keef – Topic",
+    "Chief Keef — “Faneto” official audio",
+    "2014 · original mixtape",
+    "https://www.youtube.com/watch?v=zwKTB_-5gtE",
+    "The official audio of Chief Keef’s track from Back from the Dead 2.",
+    "Chief Keef의 〈Back from the Dead 2〉 수록곡 공식 음원.",
+    "Chief Keef — 〈Faneto〉 공식 음원",
+    "2014년 믹스테이프 수록"
+  ],
+  [
+    "drill-pop-it",
+    "BLASÉ · YG PLUS",
+    "BLASÉ — “Pop It (feat. Koonta)” official audio",
+    "2022-06-19",
+    "https://www.youtube.com/watch?v=bmoLsbc906w",
+    "The original MultrillVerse recording and credits for Koonta and CODEC.",
+    "〈MultrillVerse〉 수록 음원과 쿤타·CODEC 참여 크레디트.",
+    "블라세 — 〈Pop It (feat. Koonta)〉 공식 음원",
+    ""
+  ],
+  [
+    "drill-chicago-criticism",
+    "Pitchfork · Alphonse Pierre",
+    "11 Songs That Define Chicago Drill",
+    "2019-10-15",
+    "https://pitchfork.com/features/article/2010s-drill-rap-songs/",
+    "Places the self-produced “Faneto” in Chicago drill and discusses Keef’s delivery.",
+    "Chief Keef가 직접 제작한 〈Faneto〉를 시카고 드릴의 사례로 다루며 랩의 특징을 설명한다.",
+    "시카고 드릴을 보여 주는 11곡",
+    ""
+  ],
+  [
+    "drill-pop-it-criticism",
+    "LiFTED · Marcus Aurelius",
+    "Blase is joined by Coogie, Hash Swan & Woo for ‘Pop It’ remix on a boat",
+    "2022-10-25",
+    "https://liftedasia.com/id/article/blase",
+    "Discusses the sparse production and identifies Koonta’s appearance on the original version.",
+    "간결한 편곡과 원곡에 참여한 쿤타를 언급한다.",
+    "블라세의 〈Pop It〉 원곡과 리믹스",
+    ""
+  ],
+  [
+    "drill-korea-interview",
+    "Hypebeast Korea",
+    "Can drill music stay popular in Korea?",
+    "2023-01-31",
+    "https://hypebeast.kr/2023/1/korea-drill-blase-nsw-yoon-deadbois",
+    "Interviews with BLASÉ, NSW yoon and Deadbois on drill in Korea.",
+    "한국의 드릴 음악에 관한 블라세·NSW 윤·데드보이즈 인터뷰.",
+    "드릴 뮤직은 한국에서 앞으로도 유행할 수 있을까?",
+    ""
+  ],
+  ["vinxen", "SBS Entertainment News", "Teenage rapper VINXEN on writing Yoo Jae Suk", "2018",
+    "https://news.sbs.co.kr/news/endPage.do?news_id=N1004999837",
+    "VINXEN explains how his experience on television led him to address the host in a song.",
+    "빈첸이 방송 출연 경험과 곡에서 유재석에게 말을 건넨 이유를 설명한다.", "빈첸이 〈유재석〉을 쓴 이유"],
+  ["audience-poll", "The Economist / YouGov", "Frequency of listening · question 69C", "2023",
+    "https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_TMQ976q.pdf#page=133",
+    "August 26–29 U.S. adult survey. Within-group listening frequency for the combined hip-hop/R&B category.",
+    "미국 성인 대상 8월 26~29일 조사. 힙합·R&B 통합 범주에서 각 집단의 청취 빈도를 제시한다.", "힙합·R&B 청취 빈도"],
+  ["tribe-sample", "ABC Double J", "Phife Dawg on the Lou Reed sample", "2015",
+    "https://www.abc.net.au/listen/doublej/music-reads/music-news/lou-reed-got-all-the-money-from-a-tribe-called-quests-can-i-kick/10270744",
+    "The group used the bass from Walk on the Wild Side.", "〈Walk on the Wild Side〉의 베이스 샘플에 관한 멤버의 설명.", "베이스 샘플의 출처"],
+  ["outkast-apology", "Fresh Air", "Ambition and Accessibility in One Album", "2000",
+    "https://freshairarchive.org/segments/ambition-and-accessibility-one-album",
+    "A contemporary reading of Ms. Jackson as a sung and spoken family apology.", "〈Ms. Jackson〉의 노래와 랩에 담긴 가족 간의 사과를 다룬 당시 비평.", "아웃캐스트의 가족 서사"],
   [
     "represent",
     "Smithsonian NMAAHC",
@@ -883,24 +952,14 @@ const expandedRefs = {
   contradictions: ["queen", "rocawear-close", "mental", "soundcloud", "ab2799"],
 };
 
-export const sceneGroups = [
-  {
-    id: "intro",
-    chapter: "INTRODUCTION",
-    era: "1973 — TODAY",
-    title: "From the Streets to the Mainstream",
-    theme: "cover",
-    core: true,
-    refs: ["birth"],
-    titleKo: "거리에서 주류로",
-  },
+const archiveGroups = [
   {
     id: "bronx",
     chapter: "01 · BORN IN THE BRONX",
     era: "1970s",
     title: "Urban Crisis, Community Creation",
     theme: "archive",
-    core: true,
+    core: false,
     refs: ["birth", "howard", "delight"],
     titleKo: "도시의 위기, 공동체의 창조",
   },
@@ -910,7 +969,7 @@ export const sceneGroups = [
     era: "CULTURE",
     title: "A Culture Beyond Music",
     theme: "paper",
-    core: true,
+    core: false,
     refs: ["howard", "delight"],
     titleKo: "음악을 넘어선 문화",
   },
@@ -920,7 +979,7 @@ export const sceneGroups = [
     era: "1980s",
     title: "Voices of Resistance",
     theme: "red",
-    core: true,
+    core: false,
     refs: ["message"],
     titleKo: "목소리와 저항",
   },
@@ -930,7 +989,7 @@ export const sceneGroups = [
     era: "1990s",
     title: "Rebellion Becomes an Industry",
     theme: "ink",
-    core: true,
+    core: false,
     refs: ["south", "represent", "queen", "campbell"],
     titleKo: "저항 문화의 주류화",
   },
@@ -950,7 +1009,7 @@ export const sceneGroups = [
     era: "2000s",
     title: "From Artist to Entrepreneur",
     theme: "chrome",
-    core: true,
+    core: false,
     refs: ["adidas", "rocawear", "beats"],
     titleKo: "아티스트에서 기업가로",
   },
@@ -960,7 +1019,7 @@ export const sceneGroups = [
     era: "1990s–2000s",
     title: "A New Musical Geography",
     theme: "map",
-    core: true,
+    core: false,
     refs: ["south"],
     titleKo: "남부로 확장된 음악 지도",
   },
@@ -970,7 +1029,7 @@ export const sceneGroups = [
     era: "2004–2015",
     title: "From Protest to Participation",
     theme: "politics",
-    core: true,
+    core: false,
     refs: ["vote", "political", "alright-protest"],
     titleKo: "시민 참여의 언어",
   },
@@ -980,7 +1039,7 @@ export const sceneGroups = [
     era: "2010s",
     title: "Market Leadership and Artistic Recognition",
     theme: "signal",
-    core: true,
+    core: false,
     refs: ["nielsen", "pulitzer"],
     titleKo: "산업의 중심과 예술적 인정",
   },
@@ -990,7 +1049,7 @@ export const sceneGroups = [
     era: "LATE 2010s",
     title: "Music from the Bedroom",
     theme: "digital",
-    core: true,
+    core: false,
     refs: ["soundcloud", "peep"],
     titleKo: "침실에서 시작된 음악",
   },
@@ -1000,7 +1059,7 @@ export const sceneGroups = [
     era: "2008–2018",
     title: "Strength and Vulnerability",
     theme: "emo",
-    core: true,
+    core: false,
     refs: ["peep", "mental"],
     titleKo: "강인함과 취약함의 공존",
   },
@@ -1010,7 +1069,7 @@ export const sceneGroups = [
     era: "1998 / 2018",
     title: "Mental Health in Rap Lyrics",
     theme: "paper",
-    core: true,
+    core: false,
     refs: ["mental"],
     titleKo: "가사에서 증가한 정신건강 표현",
   },
@@ -1020,7 +1079,7 @@ export const sceneGroups = [
     era: "2019–2020s",
     title: "Genre Boundaries and Cultural Identity",
     theme: "fusion",
-    core: true,
+    core: false,
     refs: ["oldtown", "rage", "sampledrill"],
     titleKo: "장르의 경계와 문화적 정체성",
   },
@@ -1030,7 +1089,7 @@ export const sceneGroups = [
     era: "IDENTITY",
     title: "Faith, Doubt, and Identity",
     theme: "faith",
-    core: true,
+    core: false,
     refs: ["faith"],
     titleKo: "신앙, 의심, 정체성",
   },
@@ -1040,7 +1099,7 @@ export const sceneGroups = [
     era: "WORLDWIDE",
     title: "From Export to Exchange",
     theme: "global",
-    core: true,
+    core: false,
     refs: ["japan", "drill", "olympics"],
     titleKo: "수출에서 상호 교류로",
   },
@@ -1050,19 +1109,9 @@ export const sceneGroups = [
     era: "TENSIONS",
     title: "Greater Influence, Unresolved Tensions",
     theme: "paper",
-    core: true,
+    core: false,
     refs: ["ab2799", "ab-summary", "mental"],
     titleKo: "영향력의 확대와 남은 모순",
-  },
-  {
-    id: "conclusion",
-    chapter: "13 · CONCLUSION",
-    era: "THE RECORD OF AMERICA",
-    title: "A Record of America, a Force for Change",
-    theme: "closing",
-    core: true,
-    refs: [],
-    titleKo: "미국의 기록, 변화의 힘",
   },
   {
     id: "timeline",
@@ -1087,7 +1136,38 @@ export const sceneGroups = [
   ...(supplements[scene.id] || []),
 ]);
 
+const coreMetadata = {
+  "intro": { refs: ["birth"] },
+  "neighborhood-party": { refs: ["campbells", "bronx-jobs", "bronx-housing"], archiveGroup: "bronx" },
+  "making-the-break": { refs: ["birth", "represent", "early-flyers"], archiveGroup: "culture" },
+  "street-narrator": { refs: ["message", "nwa-registry", "nwa-letter"], archiveGroup: "resistance" },
+  "selling-the-west": { refs: ["chronic", "la-context"], archiveGroup: "la-1992" },
+  "listeners": { refs: ["audience-poll", "birth", "nielsen"], archiveGroup: "mainstream" },
+  "wearing-the-music": { refs: ["adidas", "rocawear", "rocawear-close"], archiveGroup: "dream" },
+  "call-and-answer": { refs: ["tribe-sample"], archiveGroup: "industry" },
+  "atlanta-voices": { refs: ["south", "outkast-apology"], archiveGroup: "south" },
+  "bedroom-audience": { refs: ["star-shopping", "soundcloud"], archiveGroup: "internet" },
+  "hurt-in-public": { refs: ["west-808s", "juice", "mental"], archiveGroup: "emo-lineage" },
+  "refrain-in-the-street": { refs: ["alright-protest", "alright-footage", "queen"], archiveGroup: "politics" },
+  "who-gets-believed": { refs: ["ab-text", "mental", "chronic"], archiveGroup: "lyrics-law" },
+  "drill-travels": { refs: ["drill", "soundcloud"], archiveGroup: "global-exchange" },
+  "korean-drill": { refs: ["drill-faneto", "drill-pop-it", "drill-chicago-criticism", "drill-pop-it-criticism", "drill-korea-interview"] },
+  "behind-the-camera": { refs: ["vinxen", "juice"] },
+  "conclusion": { refs: ["campbells", "alright-footage", "drill"] },
+};
+
+export const sceneGroups = [
+  ...presentation.map(page => ({ ...page, ...coreMetadata[page.id] })),
+  ...archiveGroups,
+];
+
 export const scenes = sceneGroups.flatMap((group) => {
+  if (group.core) {
+    const archiveBody = slideContent[group.archiveGroup]?.pages?.[0]?.body || "";
+    const exhibit = archiveBody.match(/<template class="exhibit-template">[\s\S]*?<\/template>/)?.[0] || "";
+    return [{ ...group, body: group.body + exhibit, groupId: group.id,
+      groupTitle: group.title, groupTitleKo: group.titleKo, pageIndex: 1, pageCount: 1 }];
+  }
   const content = slideContent[group.id];
   if (!content) throw new Error(`Missing scene content: ${group.id}`);
   const { pages, ...shared } = content;

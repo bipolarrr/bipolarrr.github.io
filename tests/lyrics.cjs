@@ -16,11 +16,14 @@ const expected = {
   peep: ["m8QQR-wQA0I", 23, 53],
   lucid: ["mzB1VGEGcSU", 21, 51],
   jesus: ["1fpkdSfPzio", 17, 47],
+  chiefKeefFaneto: ["zwKTB_-5gtE", 46, 76],
+  blasePopIt: ["bmoLsbc906w", 6, 36],
 };
-assert.equal(Object.keys(data).length, 10);
+const excerptOnly = new Set(["chiefKeefFaneto", "blasePopIt"]);
+assert.deepEqual(Object.keys(data).sort(), Object.keys(expected).sort());
 for (const [id, item] of Object.entries(data)) {
   assert.deepEqual([item.video, item.start, item.end], expected[id]);
-  assert(item.cues.length > 1);
+  assert(excerptOnly.has(id) ? item.cues.length === 0 : item.cues.length > 1);
   item.cues.forEach((c, i) => {
     assert(
       c.start < item.end &&
@@ -140,6 +143,10 @@ const sdk = `window.players=[];window.YT={Player:class {
           window.players.slice(0, -1).every((p) => p.destroyed),
         ),
       );
+      if (excerptOnly.has(id)) {
+        assert.equal(await page.locator(".scene.active").getAttribute("id"), "korean-drill");
+        assert(await page.locator("#lyrics-scroll").isHidden());
+      }
       const top = await page.locator("main").evaluate((e) => e.scrollTop);
       for (const [i, cue] of item.cues.entries()) {
         await setTime(Math.max(item.start, cue.start) + 0.01);
@@ -160,36 +167,24 @@ const sdk = `window.players=[];window.YT={Player:class {
         if (id === "alright" && cue.en.startsWith("-,"))
           assert(en.startsWith("-,"));
       }
-      let end = item.start;
-      for (const cue of [...item.cues, { start: item.end, end: item.end }]) {
-        if (cue.start > end) {
-          await setTime((end + cue.start) / 2, 2);
-          assert.equal(await active.count(), 0);
-          assert.equal(
-            await lines.first().isVisible(),
-            false,
-            `${id}: blank gap`,
-          );
+      if (item.cues.length) {
+        let end = item.start;
+        for (const cue of [...item.cues, { start: item.end, end: item.end }]) {
+          if (cue.start > end) {
+            await setTime((end + cue.start) / 2, 2);
+            assert.equal(await active.count(), 0);
+            assert.equal(await lines.first().isVisible(), false, `${id}: blank gap`);
+          }
+          end = cue.end;
         }
-        end = cue.end;
+        const firstStart = Math.max(item.start, item.cues[0].start);
+        await setTime(firstStart + 0.01, 2);
+        assert.equal(await active.getAttribute("data-cue"), "0", `${id}: paused backward seek`);
+        await lines.first().click();
+        assert.equal(await page.evaluate(() => window.players.at(-1).seek), firstStart);
+        await page.keyboard.press("ArrowDown");
+        assert.equal(await page.locator("main").evaluate((e) => e.scrollTop), top, "lyrics must not scroll scene");
       }
-      await setTime(Math.max(item.start, item.cues[0].start) + 0.01, 2);
-      assert.equal(
-        await active.getAttribute("data-cue"),
-        "0",
-        `${id}: paused backward seek`,
-      );
-      await lines.first().click();
-      assert.equal(
-        await page.evaluate(() => window.players.at(-1).seek),
-        Math.max(item.start, item.cues[0].start),
-      );
-      await page.keyboard.press("ArrowDown");
-      assert.equal(
-        await page.locator("main").evaluate((e) => e.scrollTop),
-        top,
-        "lyrics must not scroll scene",
-      );
       await setTime(item.end + 0.1);
       assert.equal(
         await page.evaluate(() => window.players.at(-1).state),
@@ -375,7 +370,7 @@ const sdk = `window.players=[];window.YT={Player:class {
       ),
     );
     console.log(
-      "10 tracks passed: every cue, bounds, gaps, seeks, replay, switching, cleanup, masks, manual follow, responsive bilingual layout (mock API).",
+      "12 tracks passed: excerpt-only playback, lyrics, bounds, gaps, seeks, replay, switching, cleanup, masks, manual follow, and bilingual layout (mock API).",
     );
   } finally {
     await browser.close();
