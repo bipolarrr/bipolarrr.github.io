@@ -96,28 +96,28 @@ const fs = require("node:fs");
     );
     assert(lyricPairs.length > 0);
     assert(lyricPairs.every(({ en, ko }) => en && ko && !/[가-힣]/.test(en)));
-    await page.click("#next");
+    await page.keyboard.press("ArrowRight");
     await page.evaluate(() => (location.hash = "south"));
-    await page.click('[data-city="houston"]');
+    await page.waitForFunction(() => document.querySelector(".scene.active")?.id === "south");
     assert.equal(
-      await page.locator("#city-detail h3 en-text").textContent(),
+      await page.locator('#south .city-label[data-city="south-houston"] en-text').textContent(),
       "Houston",
     );
     assert.equal(
-      await page.locator("#city-detail h3 ko-text").textContent(),
+      await page.locator('#south .city-label[data-city="south-houston"] ko-text').textContent(),
       "휴스턴",
     );
-    await page.locator("#presentation-tools summary").click();
-    await page.click("#notes-button");
+    await page.keyboard.press("n");
+    assert(await page.locator("#notes-dialog").isVisible());
     const notes = await page.locator("#notes-content > p").allTextContents();
     assert(
       notes.length > 0 && notes.every((p) => !/[가-힣]/.test(p)),
       "Spoken notes must be English",
     );
     await page.keyboard.press("Escape");
-    await page.locator("#presentation-tools summary").click();
-    await page.click("#lab-button");
-    await page.click('[data-beat="trap"]');
+    await page.keyboard.press("l");
+    assert(await page.locator("#lab-dialog").isVisible());
+    await page.keyboard.press("4");
     assert(
       (await page.locator("#beat-description en-text").textContent()).includes(
         "140 BPM",

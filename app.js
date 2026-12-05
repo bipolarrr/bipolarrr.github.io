@@ -22,7 +22,7 @@
     route = "core",
     observer;
   let returnFocus = null;
-  let exhibitTrigger = null;
+  let exhibitScene = null;
   const tracks = {
     tribe: {
       title: "Can I Kick It?",
@@ -183,8 +183,6 @@
     $("#page-era").textContent = s.dataset.era;
     $("#progress-bar").style.width =
       `${position < 0 ? ((current + 1) / scenes.length) * 100 : ((position + 1) / list.length) * 100}%`;
-    $("#previous").disabled = current === 0;
-    $("#next").disabled = current === scenes.length - 1;
     $$(".contents-list [data-goto]").forEach((b) =>
       b.toggleAttribute("aria-current", b.dataset.goto === s.id),
     );
@@ -196,19 +194,17 @@
       "mainstream",
       "fusion",
     ];
-    const era = eraIds
-      .filter((id) => scenes.findIndex((el) => el.id === id) <= current)
-      .at(-1);
-    $$(".era-nav button").forEach((b) =>
-      b.toggleAttribute("aria-current", b.dataset.goto === era),
-    );
-    $("#notes-button").disabled = !$(".reading-notes", s);
-    const hasTrack = Boolean($("[data-track]", s));
-    setBilingual(
-      $("#next"),
-      !reading && !listening && hasTrack ? "Listen" : "Next",
-      !reading && !listening && hasTrack ? "음악 감상" : "다음",
-    );
+    const summaryYear = s.dataset.group === "timeline" ? Number(s.dataset.title.slice(0, 4)) : null;
+    const era = summaryYear
+      ? eraIds[(summaryYear - 1970) / 10]
+      : eraIds.filter((id) => scenes.findIndex((el) => el.id === id) <= current).at(-1);
+    $$(".era-timeline [data-era]").forEach((item) => {
+      if (item.dataset.era === (era || "bronx")) item.setAttribute("aria-current", "step");
+      else item.removeAttribute("aria-current");
+    });
+    setBilingual($("#route-label"),
+      route === "core" ? "Core presentation" : "All scenes, including appendices",
+      route === "core" ? "핵심 발표" : "보충 자료를 포함한 전체 발표");
     if (listening) $("#page-era").textContent = `${s.dataset.era} · LISTEN`;
   }
   function go(id, focus = true) {
@@ -216,7 +212,6 @@
       typeof id === "number" ? id : scenes.findIndex((s) => s.id === id);
     if (index < 0 || index >= scenes.length) return;
     if (exhibitDialog.open) exhibitDialog.close();
-    closeSlideAlbums();
     turnPage(scenes[index], index > current ? 1 : -1, () => {
       stopBeat();
       pauseTrack();
@@ -278,7 +273,36 @@
     main.classList.add("is-page-turning");
     const options = { duration: 720, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "both" };
     // Keep a scrolled page at its visible position while it leaves the viewport.
-    const animations = zoomCard ? [
+    const previousCamera = outgoing.querySelector(".atlas-camera");
+    const camera = target.querySelector(".atlas-camera");
+    let animations;
+    if (previousCamera && camera) {
+      // Pull back between stops so the audience can follow the move across states.
+      const from = previousCamera.style.transform;
+      const to = camera.style.transform;
+      const frames = [{ transform: from }];
+      if (outgoing.id !== "south" && target.id !== "south") {
+        const start = previousCamera.querySelector(".selected").transform.baseVal.getItem(0).matrix;
+        const end = camera.querySelector(".selected").transform.baseVal.getItem(0).matrix;
+        const view = camera.ownerSVGElement.viewBox.baseVal;
+        const cityScale = new DOMMatrix(to).a;
+        const distance = Math.hypot(end.e - start.e, end.f - start.f);
+        const visibleWidth = view.width / cityScale;
+        const midScale = Math.max(1, cityScale / Math.hypot(1, distance / visibleWidth));
+        const x = view.width / 2 - (start.e + end.e) / 2 * midScale;
+        const y = view.height / 2 - (start.f + end.f) / 2 * midScale;
+        frames.push({ transform: `translate(${x}px, ${y}px) scale(${midScale})`, offset: 0.5 });
+      }
+      frames.push({ transform: to });
+      const travel = { ...options, duration: 1050 };
+      animations = [
+        outgoing.animate([{ opacity: 0 }, { opacity: 0 }], travel),
+        camera.animate(frames, travel),
+        target.querySelector(".atlas-layout > :last-child").animate([
+          { opacity: 0 }, { opacity: 0, offset: 0.48 }, { opacity: 1 },
+        ], travel),
+      ];
+    } else animations = zoomCard ? [
       outgoing.animate([
         { transform: `translate3d(0, ${-offset}px, 0) scale(1)`, transformOrigin: "0 0", opacity: 1 },
         { transform: zoomTransform, transformOrigin: "0 0", opacity: 1, offset: 0.62 },
@@ -369,8 +393,9 @@
     stopBeat();
     pauseTrack();
     $$("dialog[open]").forEach((d) => d.close());
-    returnFocus = document.activeElement?.closest("#presentation-tools") ? $("#presentation-tools summary") : document.activeElement;
+    returnFocus = document.activeElement;
     $(id).showModal();
+    $(id).focus({ preventScroll: true });
   }
   function closeDialogs() {
     $$("dialog[open]").forEach((d) => d.close());
@@ -382,52 +407,17 @@
     $("#notes-content").innerHTML = notes.innerHTML;
     openDialog("#notes-dialog");
   }
-  function openExhibit(button) {
-    const scene = button.closest(".scene");
+  function openExhibit(scene = scenes[current]) {
     const template = scene?.querySelector(".exhibit-template");
     if (!(template instanceof HTMLTemplateElement)) return;
-    exhibitTrigger = button;
+    exhibitScene = scene;
     setBilingual($("#exhibit-title"), scene.dataset.title, scene.dataset.titleKo);
     exhibitContent.replaceChildren(template.content.cloneNode(true));
     openDialog("#exhibit-dialog");
     exhibitDialog.scrollTop = 0;
   }
-  function closeAlbum(button, player) {
-    player.replaceChildren();
-    button.setAttribute("aria-expanded", "false");
-    setBilingual(button, "View album", "음반 열람");
-  }
-  function closeSlideAlbums(keepScene) {
-    for (const button of $$('[data-album][aria-expanded="true"]', main)) {
-      if (button.closest(".scene") === keepScene) continue;
-      const record = button.closest(".record-entry");
-      const player = record?.querySelector(".album-player");
-      if (player) closeAlbum(button, player);
-    }
-  }
-  function toggleAlbum(button) {
-    const record = button.closest(".record-entry");
-    const player = record?.querySelector(".album-player");
-    const { album, albumTitle } = button.dataset;
-    if (!player || !album.startsWith("https://embed.music.apple.com/")) return;
-    if (player.querySelector("iframe")) {
-      closeAlbum(button, player);
-      return;
-    }
-    const frame = document.createElement("iframe");
-    frame.title = albumTitle || "Apple Music album";
-    frame.loading = "lazy";
-    frame.width = "100%";
-    frame.height = "450";
-    frame.allow = "encrypted-media; clipboard-write; autoplay";
-    frame.src = album;
-    player.append(frame);
-    button.setAttribute("aria-expanded", "true");
-    setBilingual(button, "Hide album", "음반 닫기");
-  }
   function setMode(value) {
     if (exhibitDialog.open) exhibitDialog.close();
-    closeSlideAlbums();
     finishPageTurn?.();
     cancelScroll();
     stopMedia();
@@ -437,12 +427,6 @@
     reading = value;
     document.body.classList.toggle("is-reading", reading);
     document.body.classList.toggle("is-deck", !reading);
-    setBilingual(
-      $("#mode-button"),
-      reading ? "Present" : "Read",
-      reading ? "발표" : "열람",
-    );
-    $("#mode-button").setAttribute("aria-pressed", String(reading));
     observer?.disconnect();
     if (reading) {
       observer = new IntersectionObserver(
@@ -456,10 +440,9 @@
             const scene = visible[0].target;
             const index = scenes.indexOf(scene);
             if (index !== current) {
-              closeSlideAlbums(scene);
               if (
                 exhibitDialog.open &&
-                scene !== exhibitTrigger?.closest(".scene")
+                scene !== exhibitScene
               )
                 exhibitDialog.close();
             }
@@ -489,7 +472,6 @@
     const t = tracks[id];
     if (!t || transitioning) return;
     closeDialogs();
-    closeSlideAlbums();
     stopBeat();
     selectedTrack = t;
     selectedExcerpt = window.PRESENTATION_LYRICS[id];
@@ -647,9 +629,10 @@
     clearPlayer();
   }
   function updateBeat() {
-    $$(".lab-tabs button").forEach((b) =>
-      b.setAttribute("aria-pressed", String(b.dataset.beat === selectedBeat)),
-    );
+    $$(".rhythm-sequence [data-beat]").forEach((item) => {
+      if (item.dataset.beat === selectedBeat) item.setAttribute("aria-current", "true");
+      else item.removeAttribute("aria-current");
+    });
     setBilingual(
       $("#beat-description"),
       beats[selectedBeat].description,
@@ -762,13 +745,13 @@
       if (!Audio) throw Error("unsupported");
       audioContext = new Audio();
       master = audioContext.createGain();
-      master.gain.value = Number($("#volume").value);
+      master.gain.value = 0.2;
       master.connect(audioContext.destination);
       await audioContext.resume();
       playing = true;
       step = 0;
       beatEpoch = audioContext.currentTime + 0.06;
-      setBilingual($("#play-beat"), "Stop", "정지");
+      setBilingual($("#beat-status"), "Playing", "재생 중");
       const duration = 60 / beats[selectedBeat].bpm / 4;
       const schedule = () => {
         while (
@@ -814,34 +797,19 @@
       old.close().catch(() => {});
     }
     $$(".sequencer i").forEach((el) => el.classList.remove("on"));
-    setBilingual($("#play-beat"), "Play rhythm", "리듬 재생");
+    setBilingual($("#beat-status"), "Stopped", "정지");
   }
 
   document.addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    if (b.hasAttribute("data-close")) {
-      b.closest("dialog")?.close();
-      return;
-    }
-    if (b.hasAttribute("data-album")) {
-      if (!exhibitDialog.open || exhibitDialog.contains(b)) toggleAlbum(b);
-      return;
-    }
-    if (exhibitDialog.open) return;
-    if (b.hasAttribute("data-exhibit")) {
-      openExhibit(b);
-      return;
-    }
-    if (b.dataset.goto) {
+    const link = e.target.closest(".contents-list a[data-goto]");
+    if (link) {
+      e.preventDefault();
       closeDialogs();
-      go(b.dataset.goto);
+      go(link.dataset.goto);
       return;
     }
-    if (b.hasAttribute("data-next")) {
-      advance();
-      return;
-    }
+    const b = e.target.closest("button");
+    if (!b || exhibitDialog.open) return;
     if (b.hasAttribute("data-next-scene")) {
       if (!transitioning) move(1);
       return;
@@ -872,77 +840,9 @@
       openTrack(b.dataset.track);
       return;
     }
-    if (b.hasAttribute("data-lab")) {
-      if (b.textContent.includes("Trap")) selectedBeat = "trap";
-      updateBeat();
-      openDialog("#lab-dialog");
-      return;
-    }
-    if (b.dataset.beat) {
-      const wasPlaying = playing;
-      stopBeat();
-      selectedBeat = b.dataset.beat;
-      updateBeat();
-      if (wasPlaying) playBeat();
-      return;
-    }
-    if (b.dataset.city) {
-      const cities = {
-        ny: [
-          "New York",
-          "뉴욕",
-          "Early experiments in breaks, samples, and rhyme.\nA major center for boom bap and jazz rap.",
-          "브레이크, 샘플과 라임의 초기 실험. 붐뱁과 재즈 랩의 중요한 중심.",
-        ],
-        la: [
-          "Los Angeles",
-          "로스앤젤레스",
-          "Gangsta rap and G-funk.\nFunk bass and synthesizer grooves.",
-          "갱스터 랩과 지펑크. 펑크 베이스와 신시사이저의 그루브.",
-        ],
-        houston: [
-          "Houston",
-          "휴스턴",
-          "DJ Screw’s chopped and screwed style.\nSlowed playback and repeated passages.",
-          "DJ Screw의 촙드 앤 스크루드. 재생 속도를 낮추고 구간을 반복하는 제작.",
-        ],
-        memphis: [
-          "Memphis",
-          "멤피스",
-          "Dark electronic textures and repeating patterns.\nThree 6 Mafia and connections to later trap.",
-          "Three 6 Mafia 등 지역의 어두운 전자음과 반복적 패턴. 이후의 트랩과도 연결.",
-        ],
-        orleans: [
-          "New Orleans",
-          "뉴올리언스",
-          "Bounce rhythms and audience response.\nLocal labels: No Limit and Cash Money.",
-          "바운스의 빠른 리듬과 관객의 응답. No Limit·Cash Money의 지역 레이블.",
-        ],
-        atlanta: [
-          "Atlanta",
-          "애틀랜타",
-          "OutKast’s genre blending · Lil Jon’s Crunk\nEarly Trap: T.I., Jeezy, Gucci Mane",
-          "OutKast의 장르 혼합 · Lil Jon의 크렁크 · T.I., Jeezy, Gucci Mane의 초기 트랩.",
-        ],
-      };
-      const [name, nameKo, desc, descKo] = cities[b.dataset.city];
-      setBilingual($("#city-detail h3"), name, nameKo);
-      setBilingual($("#city-detail p"), desc, descKo);
-      $$(".map-cities button").forEach((el) => {
-        el.classList.toggle("active", el === b);
-        el.setAttribute("aria-pressed", String(el === b));
-      });
-    }
   });
-  const presentationTools = $("#presentation-tools");
-  document.addEventListener("click", (event) => {
-    if (!event.target.closest("#presentation-tools") || event.target.closest("#presentation-tools button"))
-      presentationTools.open = false;
-  });
-  $("#previous").addEventListener("click", retreat);
-  $("#next").addEventListener("click", advance);
   main.addEventListener("click", (e) => {
-    if (reading || transitioning || e.detail > 1 || $("dialog[open]") || presentationTools.open) return;
+    if (reading || transitioning || e.detail > 1 || $("dialog[open]")) return;
     if (
       e.target.closest(
         "button,a,input,select,textarea,summary,iframe,details,[data-keep-scene]",
@@ -952,36 +852,13 @@
     if (window.getSelection()?.toString()) return;
     advance();
   });
-  $("#contents-button").addEventListener("click", () =>
-    openDialog("#contents-dialog"),
-  );
-  $("#notes-button").addEventListener("click", openNotes);
-  $("#mode-button").addEventListener("click", () => setMode(!reading));
-  $("#fullscreen-button").addEventListener("click", fullscreen);
-  $("#lab-button").addEventListener("click", () => {
-    updateBeat();
-    openDialog("#lab-dialog");
-  });
-  $("#play-beat").addEventListener("click", playBeat);
-  $("#volume").addEventListener("input", (e) => {
-    if (master && audioContext)
-      master.gain.setTargetAtTime(
-        Number(e.target.value),
-        audioContext.currentTime,
-        0.03,
-      );
-  });
-  $("#route-select").addEventListener("change", (e) => {
-    route = e.target.value;
-    updateNavigation();
-  });
   $$("dialog").forEach((d) => {
     d.addEventListener("close", () => {
       if (d === exhibitDialog) {
         if (d.open) return;
         exhibitContent.replaceChildren();
-        exhibitTrigger?.focus({ preventScroll: true });
-        exhibitTrigger = null;
+        main.focus({ preventScroll: true });
+        exhibitScene = null;
         return;
       }
       stopBeat();
@@ -1002,24 +879,33 @@
       }
     });
   });
-  document.addEventListener("fullscreenchange", () => {
-    setBilingual(
-      $("#fullscreen-button"),
-      document.fullscreenElement ? "Exit fullscreen" : "Fullscreen",
-      document.fullscreenElement ? "전체화면 해제" : "전체화면",
-    );
-  });
+  function toggleRoute() {
+    route = route === "core" ? "all" : "core";
+    updateNavigation();
+  }
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
-    if (presentationTools.open && !$("dialog[open]")) {
-      if (e.key === "Escape") {
+    const dialog = $("dialog[open]");
+    if (dialog) {
+      if (dialog.id === "contents-dialog" && e.key.toLowerCase() === "c") {
         e.preventDefault();
-        presentationTools.open = false;
-        $("summary", presentationTools).focus();
+        toggleRoute();
+      }
+      if (dialog.id === "lab-dialog") {
+        if (/^[1-5]$/.test(e.key)) {
+          e.preventDefault();
+          const wasPlaying = playing;
+          stopBeat();
+          selectedBeat = Object.keys(beats)[Number(e.key) - 1];
+          updateBeat();
+          if (wasPlaying) playBeat();
+        } else if (e.key === " ") {
+          e.preventDefault();
+          playBeat();
+        }
       }
       return;
     }
-    if ($("dialog[open]")) return;
     if (e.target.closest('input,textarea,select,[contenteditable="true"]'))
       return;
     const key = e.key.toLowerCase();
@@ -1036,6 +922,22 @@
     if (key === "m") {
       e.preventDefault();
       openDialog("#contents-dialog");
+      return;
+    }
+    if (key === "a") {
+      e.preventDefault();
+      openExhibit();
+      return;
+    }
+    if (key === "l") {
+      e.preventDefault();
+      updateBeat();
+      openDialog("#lab-dialog");
+      return;
+    }
+    if (key === "c") {
+      e.preventDefault();
+      toggleRoute();
       return;
     }
     if (key === "r") {
@@ -1125,9 +1027,6 @@
   });
   window.addEventListener("beforeunload", stopMedia);
   document.body.classList.add("is-deck");
-  $$(".map-cities button").forEach((b) =>
-    b.setAttribute("aria-pressed", String(b.classList.contains("active"))),
-  );
   updateBeat();
   go(decodeURIComponent(location.hash.slice(1)) || "intro", false);
   if (!$(".scene.active")) go(0, false);

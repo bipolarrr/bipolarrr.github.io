@@ -4,6 +4,12 @@ import assert from "node:assert/strict";
 const html = await readFile("hip-hop.html", "utf8");
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
 assert.equal(ids.length, new Set(ids).size, "Duplicate HTML ids");
+for (const [button] of html.matchAll(/<button\b[^>]*>/g))
+  assert(/\bdata-track=|\bdata-back-to-scene\b|\bdata-next-scene\b|\bid="replay-excerpt"/.test(button),
+    `Only YouTube-related buttons belong in the presentation: ${button}`);
+const timeline = html.match(/<ol class="era-timeline"[\s\S]*?<\/ol>/)?.[0];
+assert(timeline && !/<(?:a|button|input|select)\b|tabindex=|role="button"/.test(timeline),
+  "The footer timeline must show chronology without navigation controls");
 assert.equal(sceneGroups.length, 32, "Preserve the existing 32 content topics");
 assert(scenes.length >= 60, "Dense topics must expand into separate readable pages");
 assert.equal(new Set(scenes.map((s) => s.id)).size, scenes.length, "Duplicate scene ids");

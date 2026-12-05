@@ -41,7 +41,7 @@ const fs = require("node:fs");
   }
   await go(delightScene);
   assert.equal(await page.locator("iframe").count(), 0);
-  await page.click(`#${delightScene} h2`);
+  await page.mouse.click(8, 8);
   await page.waitForTimeout(160);
   const mid = await page.evaluate(() => ({
     y: document.querySelector("main").scrollTop,
@@ -67,7 +67,7 @@ const fs = require("node:fs");
     delightScene,
     "Player controls must not navigate",
   );
-  await page.click("#track-title");
+  await page.mouse.click(8, 8);
   await waitForTurn();
   assert.equal(
     await page.locator(".scene.active").getAttribute("id"),
@@ -88,6 +88,13 @@ const fs = require("node:fs");
   await page.waitForTimeout(800);
   assert.equal(await page.locator("iframe").count(), 0);
   assert(await page.locator("#listening-panel").isHidden());
+  await page.click(`#${gfunkScene} [data-track="gfunk"]`);
+  await waitForTurn();
+  await page.click("#listening-panel [data-back-to-scene]");
+  await waitForTurn();
+  assert.equal(await page.locator(".scene.active").getAttribute("id"), gfunkScene);
+  assert(await page.locator(`#${gfunkScene}`).isVisible());
+  assert.equal(await page.locator("iframe").count(), 0);
   const layouts = [];
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const viewport of [
@@ -121,14 +128,13 @@ const fs = require("node:fs");
       await page.screenshot({
         path: `test-results/listening-${viewport.width}.png`,
       });
-    await page.click("#next");
+    await page.click("#listening-panel [data-next-scene]");
     assert.equal(
       await page.locator(".scene.active").getAttribute("id"),
       afterDelight,
     );
   }
-  await page.locator("#presentation-tools summary").click();
-  await page.click("#mode-button");
+  await page.keyboard.press("r");
   await page.locator(`#${delightScene} [data-track="delight"]`).click();
   assert.equal(
     await page
@@ -136,8 +142,7 @@ const fs = require("node:fs");
       .evaluate((p) => p.previousElementSibling.id),
     delightScene,
   );
-  await page.locator("#presentation-tools summary").click();
-  await page.click("#mode-button");
+  await page.keyboard.press("r");
   assert(await page.locator("#listening-panel").isHidden());
   assert.equal(await page.locator("iframe").count(), 0);
   assert.deepEqual(errors, []);

@@ -85,14 +85,8 @@ const sdk = `window.players=[];window.YT={Player:class {
         await page.locator(`#track-choices [data-track="${id}"]`).isVisible()
       ) {
         await page.click(`#track-choices [data-track="${id}"]`);
-      } else if (
-        await page.locator(`#${scene} [data-track="${id}"]`).isVisible()
-      ) {
-        await page.click(`#${scene} [data-track="${id}"]`);
       } else {
-        await page.click("#presentation-tools summary");
-        await page.click("#notes-button");
-        await page.click(`#notes-content [data-track="${id}"]`);
+        await page.click(`#${scene} .track[data-track="${id}"]`);
       }
       await page.waitForFunction(
         (before) =>
@@ -330,7 +324,7 @@ const sdk = `window.players=[];window.YT={Player:class {
     assert.equal(await active.getAttribute("data-cue"), "2");
     await setTime(137.1);
     assert.equal(await active.count(), 0);
-    await page.click("#next");
+    await page.click("#listening-panel [data-next-scene]");
     assert.equal(await page.locator("#player-slot iframe").count(), 0);
     assert.equal(await lines.count(), 0);
     assert(await page.evaluate(() => window.players.every((p) => p.destroyed)));

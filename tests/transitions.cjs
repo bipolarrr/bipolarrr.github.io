@@ -8,6 +8,7 @@ const fs = require("node:fs");
   const delightScene = expectedScenes.find((scene) => scene.core && scene.body.includes('data-track="delight"')).id;
   const afterDelight = coreIds[coreIds.indexOf(delightScene) + 1];
   const beforeResistanceAll = expectedScenes[expectedScenes.findIndex((scene) => scene.id === "resistance") - 1].id;
+  const afterMCingAll = expectedScenes[expectedScenes.findIndex((scene) => scene.id === "culture-mcing") + 1].id;
   fs.mkdirSync("test-results", { recursive: true });
   const browser = await chromium.launch({
     headless: true,
@@ -75,6 +76,31 @@ const fs = require("node:fs");
     }
     async function sampleTurn(from, to, direction = 1, scroll = 0) {
       if (from === "culture-mcing" && to === "resistance" && direction === 1) return sampleZoom(scroll);
+      if (await page.locator(`#${from} .atlas-camera`).count() && await page.locator(`#${to} .atlas-camera`).count()) {
+        const sample = await page.locator(`#${to} .atlas-camera`).evaluate((camera, from) => {
+          const previous = document.getElementById(from).querySelector(".atlas-camera");
+          const animation = camera.getAnimations()[0];
+          animation.pause();
+          animation.currentTime = 0;
+          const start = getComputedStyle(camera).transform;
+          animation.currentTime = animation.effect.getTiming().duration / 2;
+          const middle = getComputedStyle(camera).transform;
+          animation.finish();
+          const end = getComputedStyle(camera).transform;
+          return { start, middle, end, expectedStart: getComputedStyle(previous).transform };
+        }, from);
+        assert.equal(sample.start, sample.expectedStart);
+        assert.notEqual(sample.middle, sample.start);
+        assert.notEqual(sample.middle, sample.end);
+        if (from === "south-houston" && to === "south-memphis") {
+          assert(Number(sample.middle.match(/matrix\(([^,]+)/)[1]) > 2.4, "Nearby cities should stay in regional view");
+        }
+        if (from === "south-new-york" && to === "south-los-angeles") {
+          assert(Number(sample.middle.match(/matrix\(([^,]+)/)[1]) < 1.4, "A coast-to-coast move should show national context");
+        }
+        turns.push({ from, to, kind: "map", ...sample });
+        return sample;
+      }
       // Inspect actual rendered geometry halfway through the live animations.
       const sample = await page.evaluate(({ from, to }) => {
         const main = document.querySelector("main");
@@ -98,7 +124,8 @@ const fs = require("node:fs");
       assert(sample.inert, "Outgoing content must not receive input");
       assert(Math.abs(sample.outgoing.x + direction * sample.width / 2) < 2);
       assert(Math.abs(sample.incoming.x - direction * sample.width / 2) < 2);
-      assert(Math.abs(sample.outgoing.y + scroll) < 2, "Outgoing scroll position must be preserved");
+      assert(Math.abs(sample.outgoing.y + scroll) < 2,
+        `${from} → ${to}: expected outgoing y ${-scroll}, got ${sample.outgoing.y}`);
       assert.equal(sample.incoming.y, 0, "Incoming page must start at the top");
       assert.equal(sample.y, 0, "Page turns must not use vertical scrolling");
       assert.equal(sample.outgoing.width, sample.incoming.width);
@@ -117,7 +144,7 @@ const fs = require("node:fs");
       if (to !== "listening-panel") assert.equal(await page.locator("#player-slot iframe").count(), 0);
     }
     const nextActions = [
-      () => page.click("#next"),
+      () => page.keyboard.press("ArrowDown"),
       () => page.keyboard.press("ArrowRight"),
       () => page.keyboard.press("PageDown"),
       () => page.mouse.click(8, 8),
@@ -129,9 +156,7 @@ const fs = require("node:fs");
     for (const route of ["core", "all"]) {
       await page.keyboard.press("Home");
       await waitForTurn();
-      await page.click("#contents-button");
-      await page.selectOption("#route-select", route);
-      await page.keyboard.press("Escape");
+      if (route === "all") await page.keyboard.press("c");
       const scenes = await page.locator(".scene").evaluateAll((elements, route) =>
         elements.filter((el) => route === "all" || el.dataset.core === "true" || el.id === "sources")
           .map((el) => ({ id: el.id, track: Boolean(el.querySelector("[data-track]")) })), route);
@@ -145,11 +170,11 @@ const fs = require("node:fs");
         if (scene.track) {
           await nextActions[i % nextActions.length]();
           await sampleTurn(from, "listening-panel");
-          // Repeated keys, footer clicks and wheel/touch events must not skip a page.
+          // Repeated keys, main clicks and wheel/touch events must not skip a page.
           await page.locator("main").dispatchEvent("wheel", { deltaY: 20 });
           await touch("touchstart", 200);
           await page.keyboard.press("ArrowRight");
-          await page.click("#next");
+          await page.mouse.click(8, 8);
           assert.equal(await page.locator(".scene.active").getAttribute("id"), scene.id);
           await finishTurn("listening-panel", i === 1 && route === "core" ? "to-music" : null);
           assert(await page.locator(`#${scene.id}`).isHidden());
@@ -157,7 +182,6 @@ const fs = require("node:fs");
         }
         if (i + 1 < scenes.length) {
           if (from === "listening-panel") await page.click("[data-next-scene]");
-          else if (scene.id === "intro") await page.click("[data-next]");
           else await nextActions[i % nextActions.length]();
           await sampleTurn(from, scenes[i + 1].id);
           await finishTurn(scenes[i + 1].id,
@@ -170,9 +194,11 @@ const fs = require("node:fs");
     }
 
     // Backward turns, including the music-to-explanation return.
-    await page.click("#contents-button");
-    await page.selectOption("#route-select", "core");
-    await page.keyboard.press("Escape");
+    await page.keyboard.press("c");
+    await go("south-houston");
+    await page.keyboard.press("ArrowLeft");
+    await sampleTurn("south-houston", "south-los-angeles", -1);
+    await finishTurn("south-los-angeles");
     await go(delightScene);
     await page.click(`#${delightScene} [data-track="delight"]`);
     await waitForTurn();
@@ -180,7 +206,7 @@ const fs = require("node:fs");
     await sampleTurn("listening-panel", delightScene, -1);
     await finishTurn(delightScene);
     await go(afterDelight);
-    await page.click("#previous");
+    await page.keyboard.press("ArrowLeft");
     await sampleTurn(afterDelight, delightScene, -1);
     await finishTurn(delightScene);
 
@@ -196,22 +222,22 @@ const fs = require("node:fs");
     await finishTurn("listening-panel", "mobile");
 
     // Resizing and changing motion preferences settle an in-progress turn cleanly.
-    await page.click("#next");
+    await page.keyboard.press("ArrowRight");
     await sampleTurn("listening-panel", afterDelight);
     await page.setViewportSize({ width: 400, height: 844 });
     await waitForTurn();
     assert.equal(await page.locator(".page-outgoing, main > [inert]").count(), 0);
     await go("culture-mcing");
-    await page.click("#next");
+    await page.keyboard.press("ArrowRight");
     await sampleZoom();
     await page.emulateMedia({ reducedMotion: "reduce" });
     await waitForTurn();
     assert.equal(await page.locator("#player-slot iframe").count(), 0);
-    await page.click("#next");
+    await page.keyboard.press("ArrowRight");
     assert(await page.locator("#listening-panel").isVisible());
     assert.equal(await page.locator(".page-outgoing").count(), 0);
 
-    // Completing an old transition must not stop a rhythm started in Tools meanwhile.
+    // Completing an old transition must not stop a rhythm started meanwhile.
     await page.keyboard.press("Home");
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -222,25 +248,25 @@ const fs = require("node:fs");
     assert.equal(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches), false);
     async function checkNewRhythm(from, to, direction = 1) {
       await sampleTurn(from, to, direction);
-      await page.click("#presentation-tools summary");
-      await page.click("#lab-button");
-      await page.click("#play-beat");
-      assert.equal(await page.locator("#play-beat en-text").textContent(), "Stop");
+      await page.keyboard.press("l");
+      assert(await page.locator("#lab-dialog").isVisible());
+      await page.keyboard.press("Space");
+      await page.waitForFunction(() => document.querySelector("#beat-status en-text")?.textContent === "Playing");
       await finishTurn(to);
-      assert.equal(await page.locator("#play-beat en-text").textContent(), "Stop",
+      assert.equal(await page.locator("#beat-status en-text").textContent(), "Playing",
         "A completed page turn must not stop a newly started rhythm");
       await page.keyboard.press("Escape");
     }
     await page.keyboard.press("ArrowRight");
     await checkNewRhythm("intro", "bronx");
     await go(delightScene);
-    await page.click("#next");
+    await page.keyboard.press("ArrowRight");
     await waitForTurn();
     await page.keyboard.press("Escape");
     await checkNewRhythm("listening-panel", delightScene, -1);
-    await page.click("#next");
+    await page.keyboard.press("ArrowRight");
     await waitForTurn();
-    await page.click("#next");
+    await page.keyboard.press("ArrowRight");
     await checkNewRhythm("listening-panel", afterDelight);
 
     // Every forward control uses the MCing focus; reverse returns by the normal page turn.
@@ -249,40 +275,42 @@ const fs = require("node:fs");
       await page.waitForFunction(() => document.querySelector(".scene.active").id === "culture-mcing");
       await waitForTurn();
     }
-    for (const action of [...nextActions, () => page.click("#culture-mcing .element-focus")]) {
+    const focusHeading = page.locator('#culture-mcing [data-zoom-to="resistance"] h3');
+    assert.equal(await focusHeading.count(), 1);
+    assert.equal(await focusHeading.locator("button, a, [role=button], [tabindex]").count(), 0);
+    assert.equal(await focusHeading.locator("en-text").textContent(), "MCing");
+    for (const action of nextActions) {
       await openCulture();
       await action();
       await sampleZoom();
       await page.keyboard.press("ArrowRight");
-      await page.click("#next");
+      await page.mouse.click(8, 8);
       assert.equal(await page.locator(".scene.active").getAttribute("id"), "resistance");
       assert.equal(await page.locator("iframe").count(), 0);
-      await finishTurn("resistance");
+      await finishTurn("resistance", action === nextActions[0] ? "mcing-zoom" : null);
       assert.equal(await page.locator("main").evaluate((el) => el.getAnimations({ subtree: true }).length), 0);
       await page.keyboard.press("ArrowLeft");
       await sampleTurn("resistance", "culture-mcing", -1);
       await finishTurn("culture-mcing");
     }
-    // The title button also zooms directly from the full route without removing its supplements.
-    await page.click("#contents-button");
-    await page.selectOption("#route-select", "all");
-    await page.keyboard.press("Escape");
-    await page.click("#culture-mcing .element-focus");
-    await sampleZoom();
-    await finishTurn("resistance", "mcing-zoom");
+    // The full route follows the cultural supplements between MCing and resistance.
+    await page.keyboard.press("c");
+    assert.match(afterMCingAll, /^culture-tools(?:-|$)/);
+    await page.keyboard.press("ArrowRight");
+    await sampleTurn("culture-mcing", afterMCingAll);
+    await finishTurn(afterMCingAll);
+    await go("resistance");
     await page.keyboard.press("ArrowLeft");
     await sampleTurn("resistance", beforeResistanceAll, -1);
     await finishTurn(beforeResistanceAll);
-    await page.click("#contents-button");
-    await page.selectOption("#route-select", "core");
-    await page.keyboard.press("Escape");
+    await page.keyboard.press("c");
 
     // A mobile camera can find MCing both below the fold and after scrolling to it.
     await page.setViewportSize({ width: 390, height: 844 });
     for (const scrolled of [false, true]) {
       await openCulture();
       const offset = await page.locator("main").evaluate((main, scrolled) => {
-        if (scrolled) document.querySelector("#culture-mcing .element-focus").scrollIntoView({ block: "center" });
+        if (scrolled) document.querySelector('#culture-mcing [data-zoom-to="resistance"] h3').scrollIntoView({ block: "center" });
         else main.scrollTop = 0;
         return main.scrollTop;
       }, scrolled);
@@ -294,25 +322,25 @@ const fs = require("node:fs");
     // Motion preferences, resize, read mode and hash jumps all settle a zoom cleanly.
     await page.emulateMedia({ reducedMotion: "reduce" });
     await openCulture();
-    await page.click("#next");
+    await page.keyboard.press("ArrowRight");
     assert.equal(await page.locator(".scene.active").getAttribute("id"), "resistance");
     assert.equal(await page.locator("main").evaluate((el) => el.getAnimations({ subtree: true }).length), 0);
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await openCulture();
-    await page.click("#next");
+    await page.keyboard.press("ArrowRight");
     await sampleZoom();
     await page.setViewportSize({ width: 1440, height: 900 });
     await waitForTurn();
     assert.equal(await page.locator(".page-outgoing, .page-zoom-outgoing, main > [inert]").count(), 0);
     await openCulture();
-    await page.click("#next");
+    await page.keyboard.press("ArrowRight");
     await sampleZoom();
     await page.keyboard.press("r");
     assert(await page.locator("body").evaluate((el) => el.classList.contains("is-reading")));
     assert.equal(await page.locator(".page-outgoing, .page-zoom-outgoing, main > [inert]").count(), 0);
     await page.keyboard.press("r");
     await openCulture();
-    await page.click("#next");
+    await page.keyboard.press("ArrowRight");
     await sampleZoom();
     await page.evaluate(() => { location.hash = "bronx"; });
     await page.waitForFunction(() => document.querySelector(".scene.active").id === "bronx");
@@ -341,7 +369,7 @@ const fs = require("node:fs");
     await finishTurn("sources");
     assert.deepEqual(errors, []);
     fs.writeFileSync("test-results/transition-report.json", JSON.stringify({ turns, errors }, null, 2));
-    console.log(`Passed ${turns.length} horizontal and MCing zoom samples: both routes, all scenes, listening, reverse, buttons, keys, clicks, swipe, repeated input, resize, reduced motion, read mode, hash jumps and rhythm cleanup.`);
+    console.log(`Passed ${turns.length} slide, MCing zoom and city map transition samples: both routes, all scenes, listening controls, reverse, keys, clicks, swipe, repeated input, resize, reduced motion, read mode, hash jumps and rhythm cleanup.`);
   } finally {
     await browser.close();
   }

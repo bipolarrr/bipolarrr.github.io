@@ -45,43 +45,22 @@ scenes.push({
 const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#efefeb"><meta name="description" content="From community creativity in the Bronx to global influence: hip-hop and American society. An English presentation with Korean translations."><title>Hip-Hop: From the Streets to the Mainstream</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="preload" href="assets/fonts/BarlowCondensed-ExtraBold.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="archive.css"><script src="music-excerpts.js" defer></script><script src="lyrics.js" defer></script><script src="app.js" defer></script></head>
 <body><a class="skip-link" href="#main">Skip to content</a>
-<main id="main" tabindex="-1">${scenes.map((s) => `<section class="scene theme-${s.theme}${s.body.includes("focus-exhibition") ? " focus-scene" : ""}" id="${s.id}" data-group="${s.groupId || s.id}" data-page-index="${s.pageIndex || 1}" data-page-count="${s.pageCount || 1}" data-title="${esc(s.title)}" data-title-ko="${esc(s.titleKo)}" data-era="${esc(s.era)}" data-core="${s.core}" aria-labelledby="scene-label-${s.id}"><span class="sr-only" id="scene-label-${s.id}">${esc(s.title)}</span><div class="scene-body">${s.body}</div><footer class="scene-source">${s.refs.length ? `<span>${b("Sources", "근거")}</span> ${sourceList(s.refs)}` : `<span>${s.id === "conclusion" ? b("Synthesis · Sources cited throughout", "종합 해석 · 각 장의 출처 참조") : b("HIP-HOP / CULTURE & AMERICA", "힙합 / 문화와 미국")}</span>`}</footer>${s.notes ? `<details class="reading-notes"><summary>${b("Speaker notes", "발표자 해설")}</summary><div class="notes-copy" lang="en">${s.notes}${s.refs.length ? `<p class="notes-refs">References: ${sourceList(s.refs)}</p>` : ""}</div></details>` : ""}</section>`).join("")}
+<main id="main" tabindex="-1">${scenes.map((s) => `<section class="scene theme-${s.theme}${s.body.includes("focus-exhibition") ? " focus-scene" : ""}" id="${s.id}" data-group="${s.groupId || s.id}" data-page-index="${s.pageIndex || 1}" data-page-count="${s.pageCount || 1}" data-title="${esc(s.title)}" data-title-ko="${esc(s.titleKo)}" data-era="${esc(s.era)}" data-core="${s.core}" aria-labelledby="scene-label-${s.id}"><span class="sr-only" id="scene-label-${s.id}">${esc(s.title)}</span><div class="scene-body">${s.body}</div><footer class="scene-source">${s.refs.length ? `<span>${b("Sources", "근거")}</span> ${sourceList(s.refs)}` : `<span>${s.id === "conclusion" ? b("Synthesis · Sources cited throughout", "종합 해석 · 각 장의 출처 참조") : b("HIP-HOP / CULTURE & AMERICA", "힙합 / 문화와 미국")}</span>`}</footer>${s.notes ? `<section class="reading-notes" aria-label="Speaker notes"><h3>${b("Speaker notes", "발표자 해설")}</h3><div class="notes-copy" lang="en">${s.notes}${s.refs.length ? `<p class="notes-refs">References: ${sourceList(s.refs)}</p>` : ""}</div></section>` : ""}</section>`).join("")}
 <section id="listening-panel" class="listening-panel" aria-labelledby="track-title" tabindex="-1" hidden>
 <div class="listening-top"><p class="eyebrow">${b("LISTENING ROOM", "음악 감상")}</p><button data-back-to-scene>${b("Back", "본문으로")}</button></div>
 <div class="listening-layout"><div class="listening-column"><div class="listening-heading"><h2 id="track-title"></h2><p id="track-meta"></p><p id="excerpt-range"></p></div><div class="listening-copy" id="lyrics-pane" data-keep-scene><div id="lyrics-scroll" class="lyrics-scroll" tabindex="0" role="region" aria-label="English lyrics and Korean translation" hidden><ol id="lyrics-lines"></ol></div></div></div><div class="listening-video"><div id="player-slot"></div><div id="track-choices" class="track-choices" role="group" aria-label="Track selection"></div><a id="official-track" target="_blank" rel="noopener">YouTube ↗</a></div></div>
 <div class="listening-bottom"><button id="replay-excerpt">${b("Replay excerpt", "구간 다시 듣기")}</button><button class="solid" data-next-scene>${b("Next scene", "다음 장면")}</button></div></section></main>
-<footer class="deck-footer"><div class="progress-track"><div id="progress-bar"></div></div><div class="page-position"><b id="page-number">01</b><span id="page-total">/ ${scenes.filter((s) => s.core).length}</span><span id="page-era">1973 — TODAY</span></div><nav class="era-nav" aria-label="Jump to a period">${[
-  ["bronx", "1970"],
-  ["resistance", "1980"],
-  ["industry", "1990"],
-  ["dream", "2000"],
-  ["mainstream", "2010"],
-  ["fusion", "2020"],
-]
-  .map(
-    ([id, year]) =>
-      `<button data-goto="${id}">${b(year + "s", year + "년대")}</button>`,
-  )
-  .join(
-    "",
-  )}</nav><div class="footer-controls"><details id="presentation-tools"><summary>${b("Tools", "도구")}</summary><nav aria-label="Presentation tools"><a href="index.html" class="hub-link">${b("Presentations", "발표 자료")}</a><button id="lab-button">${b("Rhythm Lab", "리듬 비교")}</button><button id="notes-button">${b("Notes", "해설")}</button><button id="mode-button" aria-pressed="false">${b("Read", "열람")}</button><button id="fullscreen-button">${b("Fullscreen", "전체화면")}</button></nav></details><button id="contents-button" aria-haspopup="dialog">${b("Contents ☰", "목차")}</button><div class="paging"><button id="previous">${b("Previous", "이전")}</button><button id="next">${b("Next", "다음")}</button></div></div></footer>
-<dialog id="contents-dialog" aria-labelledby="contents-title" class="contents-dialog"><div class="dialog-top"><p class="eyebrow">${b("CONTENTS", "목차")}</p><button data-close>${b("Close ×", "닫기")}</button></div><h2 id="contents-title">${b("Contents", "목차")}</h2><div class="route-control"><label for="route-select">${b("Route", "발표 경로")}</label><select id="route-select"><option value="core">Core presentation</option><option value="all">All scenes, including appendices</option></select></div><div class="contents-list">${scenes.map((s, i) => `<button data-goto="${s.id}"><span>${String(i + 1).padStart(2, "0")}</span><b>${b(esc(s.title), s.titleKo)}</b><small>${s.core ? s.era : "APPENDIX · " + s.era}</small></button>`).join("")}</div></dialog>
-<dialog id="notes-dialog" aria-labelledby="notes-title"><div class="dialog-top"><p class="eyebrow">${b("SPEAKER NOTES", "발표자 해설")}</p><button data-close>${b("Close ×", "닫기")}</button></div><h2 id="notes-title">Speaker notes</h2><div id="notes-content" class="notes-copy" lang="en"></div></dialog>
-<dialog id="exhibit-dialog" aria-labelledby="exhibit-title"><div class="dialog-top exhibit-header"><p class="eyebrow">${b("ARCHIVE", "아카이브")}</p><button type="button" data-close autofocus>${b("Close ×", "닫기")}</button></div><h2 id="exhibit-title"></h2><div id="exhibit-content"></div></dialog>
-<dialog id="lab-dialog" aria-labelledby="lab-title"><div class="dialog-top"><p class="eyebrow">${b("THE RHYTHM LAB", "리듬 비교실")}</p><button data-close>${b("Close ×", "닫기")}</button></div><h2 id="lab-title">${b("Rhythms across genres", "장르별 리듬 비교")}</h2><p>${b("Original synthesized examples of different rhythmic styles.", "장르별 리듬의 특징을 담은 자체 제작 합성음.")}</p><div class="lab-tabs" role="group" aria-label="Rhythm selection">${[
-  ["oldschool", "Old School", "올드 스쿨"],
-  ["boombap", "Boom Bap", "붐뱁"],
-  ["gfunk", "G-Funk", "지펑크"],
-  ["trap", "Trap", "트랩"],
-  ["emo", "Emo Rap", "이모 랩"],
-]
-  .map(
-    ([id, en, ko]) =>
-      `<button data-beat="${id}" aria-pressed="${id === "oldschool"}">${b(en, ko)}</button>`,
-  )
-  .join(
-    "",
-  )}</div><p id="beat-description"></p><div class="sequencer" aria-hidden="true">${Array.from({ length: 16 }, (_, i) => `<i data-step="${i}"></i>`).join("")}</div><div class="lab-controls"><button id="play-beat" class="solid">${b("Play rhythm", "리듬 재생")}</button><label>${b("Volume", "음량")} <input id="volume" type="range" min="0" max="0.6" step="0.01" value="0.2"></label><span id="beat-bpm"></span></div></dialog>
+<footer class="deck-footer"><div class="progress-track"><div id="progress-bar"></div></div><div class="page-position"><b id="page-number">01</b><span id="page-total">/ ${scenes.filter((s) => s.core).length + 1}</span><span id="page-era">1973 — TODAY</span></div><ol class="era-timeline" aria-label="Presentation chronology">${[
+  ["bronx", "1970"], ["resistance", "1980"], ["industry", "1990"],
+  ["dream", "2000"], ["mainstream", "2010"], ["fusion", "2020"],
+].map(([id, year]) => `<li data-era="${id}">${b(year + "s", year + "년대")}</li>`).join("")}</ol></footer>
+<dialog id="contents-dialog" aria-labelledby="contents-title" class="contents-dialog" tabindex="-1"><p class="eyebrow">${b("CONTENTS", "목차")}</p><h2 id="contents-title">${b("Contents", "목차")}</h2><a href="index.html" class="hub-link">${b("Presentations", "발표 자료")}</a><p id="route-label"></p><div class="contents-list">${scenes.map((s, i) => `<a href="#${s.id}" data-goto="${s.id}"><span>${String(i + 1).padStart(2, "0")}</span><b>${b(esc(s.title), s.titleKo)}</b><small>${s.core ? s.era : "APPENDIX · " + s.era}</small></a>`).join("")}</div></dialog>
+<dialog id="notes-dialog" aria-labelledby="notes-title" tabindex="-1"><p class="eyebrow">${b("SPEAKER NOTES", "발표자 해설")}</p><h2 id="notes-title">Speaker notes</h2><div id="notes-content" class="notes-copy" lang="en"></div></dialog>
+<dialog id="exhibit-dialog" aria-labelledby="exhibit-title" tabindex="-1"><p class="eyebrow">${b("ARCHIVE", "아카이브")}</p><h2 id="exhibit-title"></h2><div id="exhibit-content"></div></dialog>
+<dialog id="lab-dialog" aria-labelledby="lab-title" tabindex="-1"><p class="eyebrow">${b("THE RHYTHM LAB", "리듬 비교실")}</p><h2 id="lab-title">${b("Rhythms across genres", "장르별 리듬 비교")}</h2><p>${b("Original synthesized examples of different rhythmic styles.", "장르별 리듬의 특징을 담은 자체 제작 합성음.")}</p><div class="rhythm-sequence">${[
+  ["oldschool", "Old School", "올드 스쿨"], ["boombap", "Boom Bap", "붐뱁"],
+  ["gfunk", "G-Funk", "지펑크"], ["trap", "Trap", "트랩"], ["emo", "Emo Rap", "이모 랩"],
+].map(([id, en, ko]) => `<span data-beat="${id}">${b(en, ko)}</span>`).join("")}</div><p id="beat-description"></p><div class="sequencer" aria-hidden="true">${Array.from({ length: 16 }, (_, i) => `<i data-step="${i}"></i>`).join("")}</div><p id="beat-status" role="status"></p><p id="beat-bpm"></p></dialog>
 <div id="live-status" class="sr-only" role="status" aria-live="polite"></div></body></html>`;
 await writeFile(new URL("../hip-hop.html", import.meta.url), html);
 const home = await readFile(new URL("./home.html", import.meta.url), "utf8");

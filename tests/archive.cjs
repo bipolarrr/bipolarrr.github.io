@@ -1,7 +1,9 @@
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
+const credits = require("../assets/images/credits.json");
 
 (async () => {
+  const { scenes: expectedScenes } = await import("../scripts/content.mjs");
   const base = new URL(process.env.TEST_URL || "http://127.0.0.1:4173");
   const browser = await chromium.launch({
     headless: true,
@@ -16,49 +18,39 @@ const assert = require("node:assert/strict");
     });
     const errors = [];
     const externalRequests = [];
-    const albumRequests = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("request", (request) => {
       const url = new URL(request.url());
       if (/^https?:$/.test(url.protocol) && url.origin !== base.origin)
         externalRequests.push(url.href);
     });
-    await page.route("https://embed.music.apple.com/**", (route) => {
-      albumRequests.push(route.request().url());
-      return route.fulfill({
-        contentType: "text/html",
-        body: "<button>Play preview</button>",
-      });
-    });
+    await page.route("https://embed.music.apple.com/**", (route) => route.abort());
     await page.goto(new URL("hip-hop.html", base).href);
 
     const dialog = page.locator("#exhibit-dialog");
     const dialogTitle = dialog.locator("#exhibit-title");
     const content = dialog.locator("#exhibit-content");
-    const closeButton = dialog.locator("[data-close]");
     await dialog.waitFor({ state: "hidden" });
     assert.equal(await content.innerHTML(), "", "Archive contents start inert");
     assert.equal(await page.locator("iframe").count(), 0);
 
     const scenes = await page.locator(".scene").evaluateAll((nodes) =>
       nodes
-        .filter((scene) => scene.querySelector("button[data-exhibit]"))
+        .filter((scene) => scene.querySelector("template.exhibit-template"))
         .map((scene) => ({
           id: scene.id,
           title: scene.dataset.title,
           titleKo: scene.dataset.titleKo,
           hasTrack: Boolean(scene.querySelector("[data-track]")),
-          hasAlbum: Boolean(
-            scene
-              .querySelector("template.exhibit-template")
-              ?.content.querySelector("button[data-album]"),
-          ),
         })),
     );
     assert(scenes.length >= 2, "Expected archives in multiple scenes");
+    assert.deepEqual(
+      scenes.map((scene) => scene.id),
+      expectedScenes.filter((scene) => scene.body.includes('class="exhibit-template"')).map((scene) => scene.id),
+    );
 
     const sceneLocator = (scene) => page.locator(`#${scene.id}`);
-    const opener = (scene) => sceneLocator(scene).locator("button[data-exhibit]");
     const activeScene = () => page.locator(".scene.active").getAttribute("id");
     async function go(scene) {
       await page.evaluate((id) => (location.hash = id), scene.id);
@@ -71,7 +63,8 @@ const assert = require("node:assert/strict");
       const template = sceneLocator(scene).locator("template.exhibit-template");
       const html = (await template.innerHTML()).trim();
       assert(html, `${scene.id}: expected archive content`);
-      await opener(scene).click();
+      assert.equal(await activeScene(), scene.id, "Archive keyboard shortcut uses the active scene");
+      await page.keyboard.press("a");
       await dialog.waitFor({ state: "visible" });
       assert.equal(
         await dialogTitle.locator("en-text").textContent(),
@@ -83,19 +76,57 @@ const assert = require("node:assert/strict");
       );
       assert.equal((await content.innerHTML()).trim(), html, scene.id);
       assert.equal(await page.locator("iframe").count(), 0, scene.id);
+      assert.equal(await dialog.locator("button, [role=button], input, select, [data-album], .album-player").count(), 0, scene.id);
+      assert(await dialog.evaluate((node) => node.contains(document.activeElement)));
     }
-    async function verifyClosed(scene) {
+    async function verifyClosed() {
       await dialog.waitFor({ state: "hidden" });
-      await page.waitForFunction(
-        (id) =>
-          document.activeElement.matches("button[data-exhibit]") &&
-          document.activeElement.closest(".scene")?.id === id,
-        scene.id,
+      await page.waitForFunction(() =>
+        document.activeElement.matches("main") &&
+        !document.querySelector("#exhibit-content").hasChildNodes(),
+      );
+    }
+    const albumLinks = new Set();
+    async function verifyLinks(root) {
+      const links = await root.locator(".record-link").evaluateAll((nodes) =>
+        nodes.map((node) => ({
+          tag: node.tagName,
+          href: node.getAttribute("href"),
+          target: node.target,
+          rel: node.rel.split(/\s+/),
+          en: node.querySelector("en-text")?.textContent,
+          ko: node.querySelector("ko-text")?.textContent,
+          record: Boolean(node.closest(".record-entry")),
+        })),
+      );
+      for (const link of links) {
+        assert.equal(link.tag, "A");
+        assert.match(link.href, /^https:\/\//);
+        assert.equal(link.target, "_blank");
+        assert(link.rel.includes("noopener"));
+        assert(link.en?.trim() && /[가-힣]/.test(link.ko));
+        const url = new URL(link.href);
+        assert.notEqual(url.hostname, "embed.music.apple.com");
+        if (url.hostname === "music.apple.com") {
+          assert(link.record, link.href);
+          assert.match(url.pathname, /^\/[^/]+\/album\/.+\/\d+$/);
+          albumLinks.add(link.href);
+        }
+      }
+      assert.equal(
+        await root.locator(".record-entry:not(:has(a.record-link[href]))").count(),
+        0,
+        "Every record entry must retain its official link",
       );
     }
 
     const first = scenes.find((scene) => scene.hasTrack) || scenes[0];
     const second = scenes.find((scene) => scene !== first);
+    const noArchive = expectedScenes.find((scene) => !scene.body.includes('class="exhibit-template"'));
+    await go(noArchive);
+    await page.keyboard.press("a");
+    assert(await dialog.isHidden());
+    assert.equal(await activeScene(), noArchive.id);
     await go(first);
     await open(first);
     await dialogTitle.click();
@@ -105,25 +136,27 @@ const assert = require("node:assert/strict");
     assert(await dialog.isVisible());
     assert.equal(await page.locator("iframe").count(), 0);
     await page.keyboard.press("Escape");
-    await verifyClosed(first);
+    await verifyClosed();
 
     await open(first);
     await page.mouse.click(1, 1);
-    await verifyClosed(first);
+    await verifyClosed();
     assert.equal(await activeScene(), first.id, "Backdrop click stays on scene");
 
     await open(first);
     await go(second);
     await dialog.waitFor({ state: "hidden" });
     await open(second);
-    await closeButton.click();
-    await verifyClosed(second);
+    await page.keyboard.press("Escape");
+    await verifyClosed();
 
     await page.setViewportSize({ width: 390, height: 844 });
     let imageCount = 0;
     for (const scene of scenes) {
       await go(scene);
       await open(scene);
+      await verifyLinks(content);
+      assert(await content.locator("a.record-link").count(), scene.id);
       const layout = await dialog.evaluate((node) => ({
         dialogOverflow: node.scrollWidth - node.clientWidth,
         documentOverflow: document.documentElement.scrollWidth - innerWidth,
@@ -149,12 +182,17 @@ const assert = require("node:assert/strict");
         await image.scrollIntoViewIfNeeded();
         await page.waitForFunction((img) => img.complete && img.currentSrc, await image.elementHandle());
         const asset = await image.evaluate(async (img) => {
-          try {
-            await img.decode();
-            return { url: img.currentSrc, width: img.naturalWidth };
-          } catch {
-            return { url: img.currentSrc || img.src, width: 0 };
-          }
+          await img.decode();
+          const object = img.closest(".exhibit-object");
+          return {
+            file: img.getAttribute("src"),
+            url: img.currentSrc,
+            width: img.naturalWidth,
+            credit: object.querySelector(".object-credit")?.textContent,
+            source: object.querySelector("a.record-link")?.getAttribute("href"),
+            en: object.querySelector("figcaption en-text")?.textContent,
+            ko: object.querySelector("figcaption ko-text")?.textContent,
+          };
         });
         assert(asset.width > 0, `${scene.id}: failed image ${asset.url}`);
         assert.equal(
@@ -162,124 +200,44 @@ const assert = require("node:assert/strict");
           base.origin,
           `${scene.id}: ${asset.url}`,
         );
+        const credit = credits.find((item) => item.file === asset.file);
+        assert(credit, `${scene.id}: missing credit for ${asset.file}`);
+        assert.equal(asset.credit, `${credit.author} · ${credit.date} · ${credit.license}`);
+        assert.equal(asset.source, credit.source);
+        assert(asset.en?.trim() && /[가-힣]/.test(asset.ko));
         imageCount++;
       }
-      await closeButton.click();
-      await verifyClosed(scene);
+      await page.keyboard.press("Escape");
+      await verifyClosed();
     }
     assert(imageCount > 0, "Expected images in the rendered archives");
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await go(second);
-    await page.locator("#presentation-tools summary").click();
-    await page.locator("#mode-button").click();
+    await page.keyboard.press("r");
     assert(await page.locator("body.is-reading").count());
     await open(second);
     await page.keyboard.press("Escape");
-    await verifyClosed(second);
+    await verifyClosed();
     assert(await page.locator("body.is-reading").count());
-    assert.deepEqual(externalRequests, [], "Albums and links must start inert");
-    assert.deepEqual(albumRequests, []);
-
-    const albumFrame = ".album-player iframe";
-    async function showAlbum(record) {
-      const button = record.locator("button[data-album]");
-      const frame = record.locator(albumFrame);
-      assert.equal(await frame.count(), 0);
-      assert.equal(await button.locator("en-text").textContent(), "View album");
-      assert.equal(await button.locator("ko-text").textContent(), "음반 열람");
-      const url = await button.getAttribute("data-album");
-      const request = page.waitForRequest((req) => req.url() === url);
-      await button.click();
-      await frame.scrollIntoViewIfNeeded();
-      await request;
-      const attributes = await frame.evaluate((node) => ({
-        src: node.src,
-        title: node.title,
-        allow: node.allow,
-        loading: node.loading,
-        width: node.width,
-        height: node.height,
-      }));
-      assert.equal(attributes.src, url);
-      assert.equal(
-        attributes.title,
-        await button.getAttribute("data-album-title"),
-      );
-      assert.equal(
-        attributes.allow,
-        "encrypted-media; clipboard-write; autoplay",
-      );
-      assert.equal(attributes.loading, "lazy");
-      assert.equal(attributes.width, "100%");
-      assert.equal(attributes.height, "450");
-      assert(!new URL(attributes.src).searchParams.has("autoplay"));
-      assert.equal(await button.getAttribute("aria-expanded"), "true");
-      assert.equal(await button.locator("en-text").textContent(), "Hide album");
-      assert.equal(await button.locator("ko-text").textContent(), "음반 닫기");
-      await record
-        .frameLocator(albumFrame)
-        .getByRole("button", { name: "Play preview" })
-        .click();
-    }
-
-    await page.locator("#presentation-tools summary").click();
-    await page.locator("#mode-button").click();
-    const albumScene = scenes.find((scene) => scene.hasAlbum);
-    assert(albumScene, "Expected an album button in a scene archive");
-    const recordSelector = ".record-entry:has(button[data-album])";
-    const archivedAlbum = content.locator(recordSelector).first();
-    await go(albumScene);
-    await open(albumScene);
-    await showAlbum(archivedAlbum);
+    await verifyLinks(page.locator("main"));
     assert.equal(
-      await activeScene(),
-      albumScene.id,
-      "Album stays on its scene",
+      await page.locator("[data-album], .album-player, iframe").count(),
+      0,
+      "Official album links do not create players",
     );
-    await archivedAlbum.locator("button[data-album]").click();
-    assert.equal(await archivedAlbum.locator(albumFrame).count(), 0);
-    assert.equal(
-      await archivedAlbum
-        .locator("button[data-album]")
-        .getAttribute("aria-expanded"),
-      "false",
-    );
-    await showAlbum(archivedAlbum);
-    await closeButton.click();
-    await verifyClosed(albumScene);
-    await dialog.locator(albumFrame).waitFor({ state: "detached" });
-    await open(albumScene);
-    await page.keyboard.press("Escape");
-    await verifyClosed(albumScene);
-
-    const inlineAlbum = page.locator(`.scene ${recordSelector}`).first();
-    if (await inlineAlbum.count()) {
-      const id = await inlineAlbum.evaluate(
-        (record) => record.closest(".scene").id,
-      );
-      await go({ id });
-      await showAlbum(inlineAlbum);
-      assert.equal(await activeScene(), id, "Inline album stays on its scene");
-      const destination = id === "sources" ? "intro" : "sources";
-      await go({ id: destination });
-      assert.equal(await inlineAlbum.locator(albumFrame).count(), 0);
-
-      await go({ id });
-      await page.locator("#presentation-tools summary").click();
-      await page.locator("#mode-button").click();
-      await showAlbum(inlineAlbum);
-      await page.locator(`#${destination}`).evaluate((scene) =>
-        scene.scrollIntoView({ behavior: "instant", block: "start" }),
-      );
-      await page.waitForFunction((id) => location.hash === `#${id}`, destination);
-      assert.equal(await inlineAlbum.locator(albumFrame).count(), 0);
-    }
-    assert(albumRequests.length > 0);
-    assert.deepEqual(externalRequests, albumRequests, "Only opted-in embeds load");
+    for (const url of [
+      "https://music.apple.com/us/album/the-chronic/1668460963",
+      "https://music.apple.com/us/album/stankonia/255836651",
+      "https://music.apple.com/vc/album/trap-house/577629542",
+      "https://music.apple.com/us/album/to-pimp-a-butterfly/1440871877",
+      "https://music.apple.com/us/album/goodbye-good-riddance/1445927022",
+    ]) assert(albumLinks.has(url), `Missing official album link: ${url}`);
+    assert(albumLinks.size >= 24, "Expected the official album collection");
+    assert.deepEqual(externalRequests, [], "Startup and keyboard-opened archives must not request external assets");
     assert.deepEqual(errors, []);
     console.log(
-      `Archive checks passed for ${scenes.length} scenes and ${imageCount} local images, including mobile layout, focus, navigation, reading mode and opt-in album embeds.`,
+      `Archive checks passed for ${scenes.length} scenes, ${imageCount} local images and ${albumLinks.size} official album links, including mobile layout, credits, focus, navigation and reading mode.`,
     );
   } finally {
     await browser.close();
