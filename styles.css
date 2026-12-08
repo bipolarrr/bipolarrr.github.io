@@ -303,9 +303,6 @@ kbd {
 .is-deck .reading-notes {
   display: none;
 }
-.is-deck main.is-listening > .scene.active {
-  display: none;
-}
 .is-deck main.is-page-turning {
   overflow: clip;
   pointer-events: none;
@@ -471,19 +468,11 @@ kbd {
 }
 .cover-copy h1 {
   font-family: Barlow, "Arial Narrow", sans-serif;
-  font-size: clamp(6rem, 14vw, 16rem);
+  font-size: clamp(2.85rem, 6vw, 7rem);
   letter-spacing: -0.025em;
-  line-height: 0.88;
-  font-weight: 800;
-  white-space: nowrap;
-}
-.cover-copy h1 span {
-  display: block;
-  font-size: clamp(1.8rem, 3.65vw, 4.5rem);
   line-height: 0.95;
-  letter-spacing: -0.015em;
-  padding-top: 20px;
-  color: var(--red);
+  font-weight: 800;
+  text-wrap: balance;
 }
 .cover-bottom {
   margin-top: 30px;
@@ -1757,13 +1746,6 @@ dialog p + p {
     padding-top: 25px;
     padding-bottom: 23px;
   }
-  .cover-copy h1 {
-    font-size: 12.5vw;
-  }
-  .cover-copy h1 span {
-    font-size: 3.25vw;
-    padding-top: 14px;
-  }
   .cover-bottom {
     margin-top: 22px;
   }
@@ -1973,13 +1955,6 @@ dialog p + p {
   .cover-copy .eyebrow {
     font-size: 0.75rem;
     margin-bottom: 20px;
-  }
-  .cover-copy h1 {
-    font-size: clamp(6rem, 25vw, 10rem);
-  }
-  .cover-copy h1 span {
-    font-size: clamp(2rem, 6.6vw, 3rem);
-    padding-top: 15px;
   }
   .cover-korean {
     font-size: 1.45rem;
@@ -2561,12 +2536,6 @@ dialog p + p {
     height: 350px;
     margin-top: 25px;
   }
-  .cover-copy h1 {
-    font-size: 80px;
-  }
-  .cover-copy h1 span {
-    font-size: 30px;
-  }
   .cover-image img {
     position: static;
   }
@@ -2820,29 +2789,11 @@ dialog p + p {
 }
 
 .listening-panel {
-  min-height: calc(100svh - var(--header) - var(--footer));
-  padding: 30px 5.4vw 25px;
-  background: #202321;
-  color: #efefeb;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 26px;
   outline: none;
-}
-.listening-top,
-.listening-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-.listening-top .eyebrow {
-  margin: 0;
-  color: #d9e9a0;
-}
-.listening-top button {
-  font-size: 0.9375rem;
 }
 .listening-layout {
   display: grid;
@@ -2873,33 +2824,6 @@ dialog p + p {
   min-height: 200px;
   height: auto;
 }
-.listening-bottom {
-  justify-content: flex-end;
-  border-top: 1px solid #727a6a;
-  padding-top: 20px;
-}
-.listening-bottom .solid {
-  background: #d9e9a0;
-  color: #202321;
-  border-color: #d9e9a0;
-}
-.track-choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 0 0 25px;
-}
-.track-choices button {
-  border: 1px solid #929a86;
-  padding: 10px 12px;
-  font-size: 0.875rem;
-  text-align: left;
-}
-.track-choices button[aria-pressed="true"] {
-  background: #d9e9a0;
-  border-color: #d9e9a0;
-  color: #202321;
-}
 .is-reading .listening-panel {
   scroll-margin-top: var(--header);
 }
@@ -2908,9 +2832,6 @@ dialog p + p {
     padding-top: 22px;
     padding-bottom: 18px;
     gap: 20px;
-  }
-  .listening-bottom {
-    padding-top: 16px;
   }
 }
 @media (max-width: 760px) {
@@ -2928,14 +2849,6 @@ dialog p + p {
   #track-meta {
     font-size: 1rem;
     margin-top: 12px;
-  }
-  .listening-bottom {
-    align-items: flex-start;
-  }
-  .listening-bottom .solid {
-    white-space: nowrap;
-    font-size: 0.875rem;
-    padding: 12px 17px;
   }
 }
 @media print {
@@ -2980,7 +2893,7 @@ html[lang="en"] p {
 .site-header nav button {
   text-align: center;
 }
-.cover-copy h1 > ko-text {
+.cover-copy h1 ko-text {
   line-height: 1.15;
 }
 .scene-source {
@@ -3037,13 +2950,6 @@ bi-text {
   .cover-copy {
     padding-top: 25px;
     padding-bottom: 22px;
-  }
-  .cover-copy h1 {
-    font-size: clamp(6rem, 11.5vw, 14rem);
-  }
-  .cover-copy h1 span {
-    padding-top: 14px;
-    font-size: 3.2vw;
   }
   .cover-bottom {
     margin-top: 18px;
@@ -3236,13 +3142,6 @@ bi-text {
   .is-deck .theme-emo h2 {
     font-size: 7rem;
   }
-  .cover-copy h1 {
-    font-size: 10vw;
-  }
-  .cover-copy h1 span {
-    font-size: 2.8vw;
-    padding-top: 10px;
-  }
   .cover-korean {
     font-size: 1.8rem;
   }
@@ -3344,9 +3243,6 @@ h2 ko-text,
 .listening-panel {
   gap: 20px;
 }
-.listening-top {
-  align-items: flex-start;
-}
 .listening-heading {
   min-width: 0;
   margin-top: clamp(64px, 11svh, 120px);
@@ -3387,16 +3283,6 @@ h2 ko-text,
 .listening-video > a {
   display: inline-block;
   margin-top: 14px;
-  font-size: 14px;
-}
-.listening-video .track-choices {
-  margin: 14px 0 0;
-  gap: 8px;
-}
-.listening-video .track-choices button {
-  padding: 8px 10px;
-}
-.listening-video .track-choices ko-text {
   font-size: 14px;
 }
 .lyrics-scroll {
@@ -3458,15 +3344,6 @@ h2 ko-text,
   .listening-heading h2 {
     font-size: clamp(48px, 4.4vw, 64px);
   }
-  .listening-top .eyebrow {
-    font-size: 11px;
-  }
-  .listening-bottom {
-    padding-top: 12px;
-  }
-  .listening-bottom .solid {
-    padding: 9px 16px;
-  }
 }
 @media (max-width: 760px) {
   .listening-layout {
@@ -3475,9 +3352,6 @@ h2 ko-text,
   }
   .listening-heading h2 {
     font-size: clamp(40px, 9vw, 52px);
-  }
-  .listening-top button {
-    flex-shrink: 0;
   }
   .listening-video {
     grid-row: 1;
@@ -3680,9 +3554,6 @@ h2 ko-text,
     min-height: 0;
     padding: 8px;
   }
-  .cover-copy h1 {
-    font-size: 9.5vw;
-  }
   .cover-question {
     font-size: 1rem;
   }
@@ -3765,9 +3636,6 @@ h2 ko-text,
   background: #2b3229;
   border-radius: 6px;
 }
-#replay-excerpt {
-  font-size: 14px;
-}
 @media (min-width: 1000px) and (max-height: 800px) {
   .fusion-grid {
     grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -3788,12 +3656,6 @@ h2 ko-text,
   .lyrics-scroll {
     height: 230px;
   }
-  .listening-bottom {
-    gap: 18px;
-  }
-  .listening-bottom .solid {
-    font-size: 14px;
-  }
 }
 @media (min-width: 1000px) and (max-height: 740px) {
   .parallel-timeline > div {
@@ -3805,9 +3667,6 @@ h2 ko-text,
   }
 }
 @media (max-width: 760px) {
-  .listening-bottom {
-    flex-wrap: wrap;
-  }
   .lyrics-scroll {
     height: 340px;
   }
@@ -3838,14 +3697,6 @@ h2 ko-text,
   }
   .lyrics-scroll {
     height: clamp(220px, calc(100svh - 580px), 360px);
-  }
-  .listening-top .eyebrow bi-text {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-  }
-  .listening-top .eyebrow ko-text {
-    margin: 0;
   }
 }
 @media (min-width: 1000px) and (max-height: 800px) {
@@ -4799,3 +4650,156 @@ h2 ko-text,
 #main .reference-drawer summary { cursor: pointer; font-size: clamp(19px, 2vw, 28px); }
 #main .reference-drawer summary bi-text { display: inline-block; vertical-align: top; }
 #main .reference-drawer[open] summary { margin-bottom: 1.2rem; }
+
+/* Archival plates, circulation diagrams and period markers in the core route. */
+#main .focus-exhibition .ex-heading {position:relative;}
+#main .focus-exhibition .eyebrow {padding-right:30%;}
+.era-stamp {position:absolute;right:0;top:0;font:600 clamp(16px,1.4vw,22px)/1.15 Barlow,sans-serif;color:#526443;text-transform:uppercase;}
+#main .wide-evidence {min-width:0;}
+.evidence-photos,.wide-evidence .history-sequence {display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:clamp(10px,1.6vw,28px);}
+#main .evidence-photos .ex-photo {margin:0;justify-content:flex-end;}
+#main .evidence-photos .ex-photo img {max-height:26vh;}
+#main .evidence-photos figcaption {font-size:20px;line-height:1.2;border-top:1px solid #9aa28d;margin-top:8px;padding-top:8px;}
+#main .evidence-photos figcaption ko-text,.history-sequence ko-text {font-size:16px;margin-top:4px;}
+#main .campaign-photos .ex-photo {
+  display: grid;
+  grid-template-rows: min(28svh, 320px) auto;
+  justify-content: stretch;
+  justify-items: center;
+  align-items: center;
+}
+#main .campaign-photos .ex-photo img {max-height: 100%;}
+#main .campaign-photos figcaption {
+  align-self: start;
+  justify-self: stretch;
+  line-height: 1.17;
+  padding: 8px 10px 0;
+}
+#main .campaign-photos figcaption > bi-text {font-size: clamp(22px, 2.1vw, 32px); font-weight: 700;}
+#main .campaign-photos figcaption p {line-height: 1.22; margin: 5px 0;}
+#main .campaign-photos figcaption small {display: block; color: #526443;}
+@media (min-width: 851px) and (max-height: 950px) {
+  #main .campaign-photos .ex-photo {grid-template-rows: clamp(150px, calc(50svh - 210px), 275px) auto;}
+}
+@media (max-width: 600px) {
+  #main .campaign-photos.evidence-photos {grid-template-columns: 1fr; gap: 20px;}
+}
+#main .comparison-cue {margin:0;max-width:58em;}
+#main .personal-closing {width: min(100%, 980px); gap: clamp(24px, 5svh, 56px);}
+#main .personal-closing .ex-heading h2 {font-size: clamp(30px, 4vw, 52px);}
+#why-i-like-hip-hop .scene-source {display: none;}
+.closing-keywords {
+  display: grid;
+  gap: clamp(16px, 3svh, 36px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.closing-keywords en-text {
+  font: 800 clamp(64px, min(13vw, 16svh), 180px)/.86 "Barlow Condensed", sans-serif;
+  text-transform: uppercase;
+}
+.closing-keywords ko-text {
+  font-size: clamp(20px, 2vw, 28px);
+  margin: 8px 0 0;
+}
+.closing-keywords li:last-child {color: var(--red);}
+.history-sequence {display:grid;gap:12px;list-style:none;padding:0;margin:0;}
+.history-sequence li {border-left:5px solid #72875f;background:#e5e9de;padding:12px 20px;}
+.history-sequence li strong,.history-sequence li span {display:block;}
+.history-sequence strong {font:700 clamp(22px,2.1vw,34px)/1.05 Barlow,sans-serif;}
+.history-sequence li span {font-size:clamp(18px,1.5vw,24px);margin-top:8px;}
+#main .focus-exhibition .record-link {display:inline-block;margin-top:12px;}
+#main .focus-exhibition .record-link ko-text {font-size:16px;}
+@media(min-width:851px) {
+  #faith-on-radio .focus-media,#bedroom-audience .focus-media,#selling-the-west .focus-media,#behind-the-camera .focus-media {order:2;}
+}
+@media(max-width:850px) {
+  #main .evidence-photos,.wide-evidence .history-sequence {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .era-stamp {position:static;display:block;margin-bottom:8px;}
+}
+#main #age-survey .listening-survey strong {font-size:clamp(30px,3.5vw,50px);}
+#main .focus-exhibition .atlas-key {grid-template-columns:1fr;}
+#main .focus-exhibition .atlas-key li {display:block;position:relative;padding-left:30px;}
+#main .focus-exhibition .atlas-key li::before {position:absolute;left:0;}
+#main #hurt-in-public .recording-example img {max-height:21svh;}
+.break-groove {display:flex;align-items:center;justify-content:center;gap:8%;height:8vh;color:#515c49;font-size:30px;margin-bottom:10px;}
+.break-groove i {display:block;height:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#202320 0 3%,#be4939 4% 25%,transparent 26%),repeating-radial-gradient(circle,#393e36 0 3px,#272b26 4px 6px);}
+.supporting-links,.language-setting {display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;}
+.language-setting {padding:12px 0;}
+.language-setting select {font:inherit;padding:.4rem;}
+html[data-display-language="en"] ko-text,html[data-display-language="ko"] en-text {display:none!important;}
+html[data-display-language="ko"] ko-text {margin-top:0;}
+#party-on-vinyl .history-sequence {gap:6px;}
+#party-on-vinyl .history-sequence li {padding-block:6px;}
+#party-on-vinyl .history-sequence li span {margin-top:4px;}
+#distribution .history-sequence li {background:#29382d;color:#faf8ef;border-color:#9ba983;}
+#distribution .history-sequence li ko-text {color:#d6dfce;}
+.music-cue {color:#5e7056;font-size:.9em;}
+#main #korean-drill .focus-media .ex-photo img {width:auto;height:min(280px,32svh);max-height:none;}
+@media(min-width:1000px) {
+  .era-timeline {max-width:none;}
+  .page-position > #page-era {max-width:14em;white-space:normal;}
+}
+@media(min-width:1000px) {
+  .chapter-progress en-text {font-family:Barlow,sans-serif;}
+}
+
+/* Keep all four practices legible while the focus moves to the two musical roles. */
+/* The numbered recording slide uses the same paper and type as the chapter. */
+#main .theme-recording { background: var(--paper); color: var(--ink); }
+.recording-slot:has(> .listening-panel:not([hidden])) > .recording-intro { display: none; }
+.scene .listening-panel {
+  min-height: 0;
+  padding: 0;
+  gap: 14px;
+  background: transparent;
+  color: inherit;
+}
+.listening-panel :is(#track-meta, #excerpt-range, #official-track) { color: var(--muted); }
+.listening-panel .listening-layout { align-items: start; }
+.listening-panel .listening-column { display: contents; }
+.listening-panel .listening-heading {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.listening-panel .listening-heading h2 { font-size: clamp(34px, 4vw, 62px); }
+.listening-panel .lyrics-scroll {
+  height: clamp(140px, 29svh, 315px);
+  border-color: var(--line);
+}
+.listening-panel #lyrics-lines { padding: 0; }
+.listening-panel .lyric-line { color: var(--ink); }
+.listening-panel .lyric-line ko-text { color: var(--muted); }
+.listening-panel .lyric-line:is(:hover, :focus-visible, [aria-current="true"]) {
+  color: var(--ink); background: #e1e6d9;
+}
+@media (min-width: 1000px) {
+  .listening-panel .listening-layout { row-gap: 16px; }
+  .listening-panel .listening-video { align-self: start; }
+}
+@media (max-width: 999px) {
+  #main .theme-recording { padding: 14px 4vw; }
+  .listening-panel .listening-layout { gap: 10px; }
+  .listening-panel .listening-video iframe {
+    height: min(44vw, 28svh); min-height: 0;
+  }
+  .listening-panel .listening-video > a { margin-top: 4px; }
+  .listening-panel .lyrics-scroll { height: clamp(100px, 19svh, 175px); }
+}
+.is-deck #main .theme-recording { padding: 12px 4vw; }
+.is-deck .theme-recording .scene-source { display: none; }
+@media (min-width: 1000px) {
+  .listening-panel .listening-video { max-width: min(100%, 74svh); justify-self: end; }
+}
+@media (max-width: 760px) {
+  .scene .listening-panel { gap: 6px; }
+  .listening-panel .lyric-line { padding: 6px 4px; font-size: 22px; }
+  .listening-panel .lyric-line ko-text { margin-top: 3px; font-size: 19px; }
+}
+
+.scene > .listening-panel {
+  width: 100%;
+  margin-block: 24px;
+  scroll-margin-top: var(--header);
+}

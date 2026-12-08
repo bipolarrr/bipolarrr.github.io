@@ -26,6 +26,14 @@ const fs = require("node:fs");
     const ids = await page
       .locator(".scene")
       .evaluateAll((nodes) => nodes.map((n) => n.id));
+    const cover = page.locator("#intro h1");
+    for (const language of ["ko", "en", "both"]) {
+      await page.keyboard.press("m");
+      await page.selectOption("#display-language", language);
+      await page.keyboard.press("Escape");
+      assert.equal(await cover.locator("en-text").first().isVisible(), language !== "ko");
+      assert.equal(await cover.locator("ko-text").first().isVisible(), language !== "en");
+    }
     const report = [];
     for (const id of ids) {
       await page.evaluate((id) => (location.hash = id), id);
@@ -45,6 +53,11 @@ const fs = require("node:fs");
               !n.parentElement.closest("ko-text")
             )
               untranslated.push(n.textContent);
+          }
+          if (root.querySelector(".recording-slot")) {
+            const title = root.querySelector("#track-title ko-text");
+            return {pairs: root.querySelectorAll("ko-text").length, untranslated,
+              bad: title?.textContent === root.closest(".scene").dataset.titleKo ? [] : ["missing recording title"]};
           }
           const pairs = [...root.querySelectorAll("ko-text")];
           const bad = pairs
@@ -81,14 +94,16 @@ const fs = require("node:fs");
       assert.deepEqual(result.bad, [], `${id}: translation size or placement`);
       report.push({ id, ...result });
     }
-    await page.evaluate(() => (location.hash = "street-narrator"));
-    await page.click('#street-narrator [data-track="message"]');
+    await page.evaluate(() => (location.hash = "party-on-vinyl"));
+    await page.waitForFunction(() => document.querySelector(".scene.active").id === "party-on-vinyl");
+    await page.keyboard.press("ArrowRight");
     assert.equal(
       await page.locator("#track-title en-text").textContent(),
-      "The Message",
+      "Rapper’s Delight",
     );
-    assert(await page.locator("#track-title ko-text").textContent());
-    assert.equal(await page.locator("#track-reason").count(), 0);
+    const translatedTitle = page.locator("#track-title ko-text");
+    assert(await translatedTitle.isVisible());
+    assert.match(await translatedTitle.textContent(), /[가-힣]/);
     const lyricPairs = await page.locator(".lyric-line").evaluateAll((rows) =>
       rows.map((row) => ({
         en: row.querySelector("en-text")?.textContent,

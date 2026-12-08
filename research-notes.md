@@ -1,18 +1,27 @@
 # 힙합과 미국 사회 — 검증 자료
 
-검증일: 2026-12-01. 아래 내용은 발표에 사용할 수 있는 주장과 그 범위를 정리한 기록이다. 작품의 주제, 청중의 실제 활용, 제도적 변화는 구분한다.
+자료 확인일 2026-12-01, 추가 검토일 2026-12-05. 아래 내용은 발표에 사용할 수 있는 주장과 그 범위를 정리한 기록이다. 작품의 주제, 청중의 실제 활용, 제도적 변화는 구분한다.
 
 ## 개편본의 자료 구성
 
-핵심 발표 17개 장면을 유지하고 주제별 보충 장면·자료실을 추가하였다. 본문의 사진은 촬영 연도·장소를 명시하며, 원자료와 저작자·라이선스는 자료실 및 출처 화면에서 확인할 수 있다. 1977년 브롱크스 사진, 2009년 Sedgwick 건물 사진, 2016년 Carti 공연, 2023년 Queen Latifah 사진 등은 각각 실제 촬영 시점의 기록으로 사용한다. 2020년 산호세 시위는 2015년 클리블랜드의 〈Alright〉 합창과 구분한다. 파리 사진은 2024년 경기 전의 장소 기록이며 경기 장면이 아니다.
-
-음반 재킷은 별도 복제하지 않고 공식 카탈로그·권리자 영상으로 연결한다. Apple Music 음반은 선택 시 공식 임베드에서 열람할 수 있다. [Apple의 임베드 안내](https://support.apple.com/en-gb/guide/music-web/apdm0783785d/web). 외부 플레이어의 제공 범위와 접속 가능 여부는 서비스·지역·계정 조건에 따른다.
+발표는 브롱크스의 도시사에서 출발해 사회 비판, 상업화, 인터넷 유통으로 이어진다. 부록에는 제작 과정에서 확인한 지역별 음악과 해외 사례의 조사 기록도 보관하였다. 사진의 촬영 시점과 설명 대상 사건의 시점을 구분한다. 촬영자와 라이선스는 발표의 마지막 화면에서 확인할 수 있다.
 
 음색·리듬·보컬·편곡에 관한 문장은 연결된 작품을 비교하기 위한 감상 해설이다. 개별 작품의 특징을 해당 장르 전체의 필수 조건으로 제시하지 않는다. 2010년대 비교 작품의 원래 발매연도와 카탈로그는 [Finally Rich, 2012](https://music.apple.com/us/album/finally-rich/1444005836), [good kid, m.A.A.d city, 2012](https://music.apple.com/us/album/good-kid-m-a-a-d-city/1471263898), [To Pimp a Butterfly, 2015](https://music.apple.com/us/album/to-pimp-a-butterfly/1440871877), [DS2, 2015](https://music.apple.com/us/album/ds2/1017069216), [Culture, 2017](https://music.apple.com/us/album/t-shirt/1615495955), [ASTROWORLD, 2018](https://music.apple.com/us/album/astroworld/1421658111)에서 확인하였다. 후대의 디지털판과 최초 발매연도는 구분한다.
 
 인터넷 세대의 음반 비교에는 [Lil Peep 유족의 제작진 기록](https://lilpeep.com/pages/come-over-when-youre-sober-pt-1-credits), [공식 발매 연표](https://lilpeep.com/pages/music), [17, 2017](https://music.apple.com/us/album/17/1274653476), [Goodbye & Good Riddance, 2018](https://music.apple.com/us/album/goodbye-good-riddance/1445927022)를 추가하였다. 기타 연주·샘플링·보컬 가공은 작품별 제작 방식으로 설명하며, 모든 곡을 동일한 제작 과정으로 묶지 않는다.
 
 ## 1980년대 — 도시 현실과 사회적 발언
+
+레이건 정부는 1981년 출범 후 감세와 규제 완화로 민간 경제 성장을 추진하였다. 같은 시기 일부 저소득층 지원을 줄였다. 1980년대 소득 불평등에는 정책과 경제 구조의 변화가 함께 작용하였다. 뉴욕의 제조업 일자리 감소는 1970년대에도 진행 중이었다. 크랙 코카인의 확산과 일부 도시의 폭력 증가는 1980년대 중반 이후의 맥락으로 설명한다. [밀러 센터 대통령사](https://millercenter.org/president/reagan/domestic-affairs), [Plotnick의 소득 불평등 분석](https://pubmed.ncbi.nlm.nih.gov/8500951/), [Fryer 외의 크랙 코카인 연구](https://www.nber.org/papers/w11318)
+
+범죄와 마약이 주요 뉴스에 등장하던 시기에 랩은 흑인 공동체의 경험과 관점을 직접 전하는 통로가 되었다. 〈The Message〉는 동네의 일상과 압박을 이야기하고, 〈Fight the Power〉의 후렴은 여럿이 함께 외치는 항의 구호처럼 들린다. [Mark Anthony Neal의 힙합 연구](https://bpb-us-e1.wpmucdn.com/sites.psu.edu/dist/f/5180/files/2014/10/FormanNeal-Thats_the_Joint_The_Hip-Hop_Studies_Readerbook.pdf#page=389), [〈The Message〉 해설](https://www.loc.gov/static/programs/national-recording-preservation-board/documents/TheMessage.pdf), [〈Fear of a Black Planet〉 해설](https://www.loc.gov/static/programs/national-recording-preservation-board/documents/FearOfABlackPlanet.pdf)
+
+| 곡 | 영상과 구간 | 시점 근거 |
+| --- | --- | --- |
+| The Message (1982) | [공식 뮤직비디오, 1:02–1:17](https://www.youtube.com/watch?v=PobrSpMwKk4&t=62s) | 보관된 자동 자막에서 첫 후렴은 62.64–76.84초이다. |
+| Fight the Power (1989) | [공식 뮤직비디오, 0:44–1:04](https://www.youtube.com/watch?v=mmo3HFa2vjg&t=44s) | 영상의 자동 음성 인식 결과를 [사운드트랙 음원](https://www.youtube.com/watch?v=EYUH2g3bshA&t=49s)의 파형 및 [시간 자막](https://lrclib.net/api/get/40770601)과 대조하였다. 영상의 첫 후렴은 약 44.7–63.3초이다. |
+
+〈Fight the Power〉 가사 화면은 반복 구호와 후렴의 마지막 구절을 각각 한 줄로 표시한다. 가사 강조 시점은 사운드트랙 시간 자막과 공식 영상의 약 4.6초 차이를 반영한 추정값이다.
 
 ### The Message
 
@@ -160,6 +169,13 @@
 - 제도적 사건: Campbell 판결, AB 2799, Pulitzer 수상, 파리 올림픽 채택.
 - 해석: 이러한 사건을 미국의 인종·계급·개인주의·기업가 정신과 연결하는 설명. 해석은 단일 원인의 입증과 구분한다.
 
+## 힙합 음악가의 미국 대선 참여
+
+- 에미넴은 2024년 10월 22일 디트로이트에서 열린 민주당 카멀라 해리스의 대선 유세에서 투표를 독려하고 버락 오바마를 소개하였다. 카디 비는 11월 1일 위스콘신주 웨스트앨리스의 해리스 유세에서 지지 연설을 하였다. [AP 디트로이트 현장 영상](https://www.youtube.com/watch?v=oPnZSAva4Kg) · [WFAA 카디 비 연설 영상](https://www.youtube.com/watch?v=daQbyCLJZIo)
+- 칸예 웨스트는 2018년 10월 11일 MAGA 모자를 쓴 채 백악관 집무실에서 공화당 소속 도널드 트럼프 대통령을 만나 공개적으로 지지를 드러냈다. 릴 펌은 2020년 11월 2일 밤 시작된 미시간주 그랜드래피즈 대선 유세에서 트럼프의 소개를 받아 3일 새벽 지지 발언을 하였다. 셰프 지는 2024년 5월 23일 뉴욕 브롱크스의 트럼프 대선 유세에 슬리피 할로와 함께 올라 트럼프를 치켜세웠다. [백악관 면담 속기록](https://trumpwhitehouse.archives.gov/briefings-statements/remarks-president-trump-meeting-kanye-west-jim-brown/) · [그랜드래피즈 취재단 기록](https://www.presidency.ucsb.edu/documents/pool-reports-november-2-2020) · [그랜드래피즈 유세 발언 기록](https://rollcall.com/factbase/trump/transcript/donald-trump-speech-campaign-rally-grand-rapids-mi-november-2-2020/) · [AP 브롱크스 유세 보도](https://apnews.com/article/4a8788eb6b07b9d561ce553b81d0347a)
+
+발표에서는 이 사례를 음악가가 각자의 관심사와 이해관계에 따라 정치에 참여할 수 있다는 해석에 사용한다. 확인 범위는 공개 발언과 행사 참여까지다. 개인의 실제 동기와 유권자의 선택에 미친 영향은 별도 근거가 필요한 주장이다.
+
 ## 추가 검증 — 브랜드, 선거, 최근 장르
 
 | 주제 | 확인한 사실 | 출처 | 편집 기준 |
@@ -189,6 +205,9 @@
 - 여성 음악가 사례는 서로 다른 작품의 표현과 유통을 비교한다. Queen Latifah의 〈U.N.I.T.Y.〉(1993)는 여성혐오와 폭력을 비판한다. Salt-N-Pepa의 〈Shoop〉(1993)은 욕망과 유머를 여성 화자의 관점에서 들을 수 있는 사례이다. Lauryn Hill의 1998년 솔로 음반은 랩과 보컬을 함께 사용하며 1999년 Grammy 올해의 앨범을 수상하였다. 해석은 창작물의 주제와 발화 방식에 한정하며, 태도·정책이 변화하였다는 인과 주장은 별도 근거가 필요하다. [Queen Latifah](https://rockhall.com/inductees/queen-latifah/), [〈Shoop〉 공식 영상](https://www.youtube.com/watch?v=4vaN01VLYSQ), [Recording Academy 수상 기록](https://www.grammy.com/albums/the-miseducation-of-lauryn-hill/)
 
 ## 사업 자산과 남부 지역별 발매 기록
+
+- 5장의 사업 사례는 계약 유형에 따라 구분한다. Run-D.M.C.는 1986년 아디다스 후원 계약, Jay-Z는 1999년 Rocawear 공동 창업, Kanye West는 2016년 아디다스와 확대 발표한 Yeezy 제품 협업의 사례이다. 50 Cent는 자신의 래퍼 활동을 바탕으로 각색한 2005년 극영화 〈Get Rich or Die Tryin’〉의 주연을 맡았고, 2010년대에는 EFFEN Vodka 홍보에 참여하였다. [아디다스 후원 계약 연혁](https://company.adidas.com/en/magazine/innovation/the-history-of-adidas-a-background-of-collaboration-and-innovation), [Rocawear 연혁](https://iconixbrand.com/rocawear/), [아디다스의 이지 협업 확대 발표](https://company.adidas.com/en/media/press-releases/yeezy-adidas-and-kanye-west-make-history-with-transformative-new-partnership-adidas-kanye-west), [Paramount 영화 정보](https://www.paramount.com/movies/get-rich-or-die-tryin), [EFFEN 홍보 발표](https://www.suntoryglobalspirits.com/news/effenr-vodka-launches-limited-edition-football-bottle)
+- 아메리칸 드림은 출생 조건에 좌우되지 않는 기회의 이상으로 설명한다. 일부 래퍼가 가난에서 벗어나 부와 영향력을 얻은 이야기는 주류 랩에서 반복되는 자수성가 서사의 사례이다. 그 성공을 가능하게 한 시장과 음악에서 드러난 인종·계층별 기회 격차는 각각 사업 사례와 사회적 맥락에 근거하여 다룬다. [미국 의회도서관의 아메리칸 드림 정의](https://www.loc.gov/classroom-materials/american-dream/students/), [힙합 자전 서사 연구](https://www.tandfonline.com/doi/abs/10.1080/03007766.2014.994318), [미국의 세대 간 소득 이동 연구](https://opportunityinsights.org/paper/race/)
 
 - Rocawear는 Jay-Z와 동업자가 1999년에 설립하였다. Iconix의 인수 완료 공시에는 2007년 3월 30일 Rocawear Licensing LLC에 현금 2억 400만 달러를 지급한 것으로 기재된다. 인수 대상은 상표·기타 지식재산권과 관련된 전 세계 브랜드 관리·라이선스의 특정 자산과 권리이며, 별도로 실적에 따라 최대 3,500만 달러의 주식 대가를 받을 수 있는 조건이 있었다. Apple은 2014-05-28 Beats Electronics와 Beats Music을 총 30억 달러에 인수하기로 합의하였다고 발표하였다. 약 26억 달러의 매입가와 일정 기간에 걸쳐 권리가 확정되는 약 4억 달러의 대가를 포함한다. Beats Electronics의 정식 설립 시점은 Apple 발표의 2008년 표기를 따른다. 두 금액은 거래 당사자 간 자산 또는 기업 인수 규모이다. [Iconix 인수 완료 공시](https://www.sec.gov/Archives/edgar/data/857737/000114420407017507/v070788_8k.htm), [Iconix 연차 공시](https://www.sec.gov/Archives/edgar/data/857737/000156459016015686/icon-10k_20151231.htm), [Apple 인수 발표](https://www.apple.com/newsroom/2014/05/28Apple-to-Acquire-Beats-Music-Beats-Electronics/)
 - Sean Combs의 Sean John은 1998년 출범하였으며 2010년 Macy’s와 미국 백화점 스포츠웨어 독점 유통 계획을 발표하였다. Run-DMC는 후원 계약, Rocawear는 상표와 라이선스 자산, Sean John은 의류 브랜드와 소매 유통, Beats는 전자제품·음악 서비스의 사례에 해당한다. 사례별 권리 구조와 개인 재산 추정치를 분리한다. [Macy’s·Sean John 공동 발표](https://www.macysinc.com/newsroom/news/news-details/2010/Sean-John-Sportswear-to-be-Sold-Exclusively-at-Macys-05-05-2010/default.aspx)
@@ -220,7 +239,9 @@
 
 ## 인터넷 창작과 2020년대 장르 사례
 
-- Kanye West의 〈808s & Heartbreak〉(2008)과 Kid Cudi의 〈Man on the Moon: The End of Day〉(2009)는 후대 이모 랩과 비교 가능한 멜로디 중심의 2000년대 작품이다. Peep 유족의 제품 기록은 〈Star Shopping〉을 2015년 여름에 침실에서 만든 곡으로 설명한다. 〈Jocelyn Flores〉는 XXXTentacion의 〈17〉(2017) 수록곡이고, 〈Lucid Dreams〉는 공식 영상과 음반 자료로 확인 가능한 2018년 사례이다. 2017년 온라인 공개의 상세 일자는 별도 원본 기록이 확보될 때까지 생략한다. 스웨덴의 Yung Lean은 〈Unknown Death 2002〉(2013, 2016년 재발매)의 사운드와 온라인 유통으로 클라우드 랩 사례에 포함할 수 있다. 이모 랩은 정서·음악적 영향, 클라우드 랩은 음향 질감과 공간감에 관한 비평 용어이며 한 곡에 함께 적용할 수 있다. [West 음반](https://music.apple.com/us/album/808s-heartbreak/1440895024), [Kid Cudi 영상](https://www.youtube.com/watch?v=7xzU9Qqdqww), [Peep 유족 기록](https://uk.lilpeep.com/products/star-shopping-7-lp), [EMPIRE 음원](https://www.youtube.com/watch?v=C1D3G2VGQ_8), [Juice WRLD 공식 영상](https://www.youtube.com/watch?v=mzB1VGEGcSU), [YEAR0001 발매 기록](https://index.year0001.com/article/discography)
+- 미국음반산업협회(RIAA)에 따르면 2019년 미국의 전체 녹음 음악 매출에서 스트리밍은 79.5%를 차지하였다. 이 비율은 전체 장르의 매출 기준이다. 유튜브 뮤직비디오와 사운드클라우드의 직접 업로드는 음악을 처음 알리는 경로로 다루며, 스트리밍 매출과 구분한다. [RIAA 2019년 보고서](https://www.riaa.com/wp-content/uploads/2020/02/RIAA-2019-Year-End-Music-Industry-Revenue-Report.pdf#page=1), [사운드클라우드 랩의 유통 방식](https://pitchfork.com/thepitch/how-raps-soundcloud-generation-changed-the-music-business-forever/)
+- 애틀랜타 트랩은 2003년 T.I.의 〈Trap Muzik〉 등에서 이미 확인된다. 미고스의 〈Bad and Boujee〉는 2016년 사운드클라우드에 공개되었고 2017년 빌보드 핫 100 1위에 올랐다. 밈 공유와 스트리밍은 대중화에 참여한 유통 경로로 설명한다. 시카고에서는 디게인즈가 2012년 치프 키프와 릴 리스의 〈I Don’t Like〉 영상을 유튜브에 게시하였다. 영 촙의 제작과 원본 영상의 역할은 후속 리믹스 및 발매 경로와 구분한다. [〈Trap Muzik〉 음반](https://music.apple.com/us/album/trap-muzik-deluxe-version/1260772249), [미고스의 공개 경위](https://time.com/6227100/takeoff-migos-dies/), [빌보드 당시 보도](https://www.worldradiohistory.com/Archive-All-Music/Billboard/00s/2017/Billboard-2017-03-18%20%28Double%20Issue%29.pdf#page=36), [디게인즈 원본 영상](https://www.youtube.com/watch?v=2WcRXJ4piHg)
+- Kanye West의 〈808s & Heartbreak〉(2008)과 Kid Cudi의 〈Man on the Moon: The End of Day〉(2009)는 후대 이모 랩과 비교 가능한 멜로디 중심의 2000년대 작품이다. Peep 유족의 제품 기록은 〈Star Shopping〉을 2015년 여름에 침실에서 만든 곡으로 설명한다. 〈Jocelyn Flores〉는 XXXTentacion의 〈17〉(2017) 수록곡이고, 〈Lucid Dreams〉는 2017년 6월 15일 사운드클라우드에 공개되었고, 2018년 공식 뮤직비디오와 함께 대중에 널리 알려졌다. 스웨덴의 Yung Lean은 〈Unknown Death 2002〉(2013, 2016년 재발매)의 사운드와 온라인 유통으로 클라우드 랩 사례에 포함할 수 있다. 이모 랩은 정서·음악적 영향, 클라우드 랩은 음향 질감과 공간감에 관한 비평 용어이며 한 곡에 함께 적용할 수 있다. [West 음반](https://music.apple.com/us/album/808s-heartbreak/1440895024), [Kid Cudi 영상](https://www.youtube.com/watch?v=7xzU9Qqdqww), [Peep 유족 기록](https://uk.lilpeep.com/products/star-shopping-7-lp), [EMPIRE 음원](https://www.youtube.com/watch?v=C1D3G2VGQ_8), [Juice WRLD의 사운드클라우드 원본](https://soundcloud.com/uiceheidd/lucid-dreams-forget-me), [Juice WRLD 공식 영상](https://www.youtube.com/watch?v=mzB1VGEGcSU), [YEAR0001 발매 기록](https://index.year0001.com/article/discography)
 - 〈Miss the Rage〉(2021)는 레이지의 신시사이저 질감, B-Lovee·Cash Cobain의 〈My Everything〉(2021)은 친숙한 R&B 음원과 드릴 리듬의 결합, Cash Cobain·Bay Swag의 〈fisherrr〉(2024)는 멜로디 중심 뉴욕 드릴의 사례로 활용한다. 장르명은 사운드 및 제작 방식을 설명하는 데 사용한다. 단일한 발명자, 장르 시장 규모, 행동상의 효과는 여기에서 추론하지 않는다. [〈Miss the Rage〉 공식 영상](https://www.youtube.com/watch?v=lqrVRKlVLXM), [B-Lovee·Cash Cobain 제작 인터뷰](https://blog.lyricallemonade.com/p/my-everything-b-lovee/), [Giant Music 음원](https://www.youtube.com/watch?v=KqXi4drGucY)
 
 ## 종교 표현과 국제 협업
@@ -238,9 +259,30 @@
 
 ## 발표 본문의 청중과 감상 비교
 
-- 2023년 8월 미국 성인 1,500명을 대상으로 한 Economist/YouGov 조사 69C에서 힙합·R&B를 하루 한 번 이상 듣는다는 응답은 18~29세 20%, 65세 이상 3%였다. 흑인 응답자 44%, 히스패닉 17%, 백인 9%였고, 연소득 5만 달러 미만·5만~10만 달러 미만·10만 달러 이상에서 각각 20%, 13%, 12%였다. 분모는 각 하위 집단이다. 이 횡단면 조사로 시기별 팬 구성 변화량을 계산할 수 없다. [조사 원표 69C](https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_TMQ976q.pdf#page=133)
-- 〈Can I Kick It?〉의 반복 베이스는 루 리드의 〈Walk on the Wild Side〉에서 가져왔다. 〈Ms. Jackson〉의 사과와 〈Bad and Boujee〉의 주고받는 짧은 구절을 대조한 본문은 애틀랜타권 그룹 두 팀의 개별 녹음에 대한 감상이다. [파이프 도그의 샘플 설명 보도](https://www.abc.net.au/listen/doublej/music-reads/music-news/lou-reed-got-all-the-money-from-a-tribe-called-quests-can-i-kick/10270744) · [Fresh Air의 동시대 음반 비평](https://freshairarchive.org/segments/ambition-and-accessibility-one-album).
+- 2023년 8월 미국 성인 시민 1,500명을 대상으로 한 Economist/YouGov 조사 69C에서 힙합·R&B를 하루 한 번 이상 듣는다는 응답은 18~29세 20%, 30~44세 23%, 45~64세 13%, 65세 이상 3%였다. 흑인 응답자 44%, 히스패닉 17%, 백인 9%였고, 연소득 5만 달러 미만·5만~10만 달러 미만·10만 달러 이상에서 각각 20%, 13%, 12%였다. 분모는 각 하위 집단이다. 이 횡단면 조사로 시기별 팬 구성 변화량을 계산할 수 없다. [조사 원표 69C](https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_TMQ976q.pdf#page=133)
+- 〈Can I Kick It?〉의 반복 베이스는 루 리드의 〈Walk on the Wild Side〉에서 가져왔다. 〈Ms. Jackson〉은 가족 서사와 남부의 성장, 〈Bad and Boujee〉는 트랩과 온라인 유통을 다루는 장면에서 각각 재생한다. [파이프 도그의 샘플 설명 보도](https://www.abc.net.au/listen/doublej/music-reads/music-news/lou-reed-got-all-the-money-from-a-tribe-called-quests-can-i-kick/10270744) · [Fresh Air의 동시대 음반 비평](https://freshairarchive.org/segments/ambition-and-accessibility-one-album).
 
-- 빈첸의 〈유재석〉은 방송에 출연한 십 대가 자신에게 익숙했던 진행자의 감정을 묻는 곡이다. 주스 월드와의 비교는 고백의 상대와 청자가 공유하는 문화적 배경에 한정한다. 두 음악가의 영향 관계나 빈첸의 장르를 추정하지 않는다. [SBS의 빈첸 인터뷰](https://news.sbs.co.kr/news/endPage.do?news_id=N1004999837).
+## 한국 드릴과 감정 표현의 비교 사례
 
-- 치프 키프의 〈Faneto〉(0:46~1:16)와 블라세의 〈Pop It〉 원곡(0:06~0:36)은 보컬이 반복 리듬을 채우는 방식을 비교하는 감상 구간이다. 블라세가 영국 음악을 선택한 이유는 본인 인터뷰에서 확인했다. 〈Faneto〉의 직접적 영향을 주장하지 않는다. [〈Faneto〉 음원](https://www.youtube.com/watch?v=zwKTB_-5gtE) · [〈Pop It〉 음원](https://www.youtube.com/watch?v=bmoLsbc906w) · [블라세 인터뷰](https://hypebeast.kr/2023/1/korea-drill-blase-nsw-yoon-deadbois).
+2026년 12월 5일 확인.
+
+### 블라세의 〈Pop It (feat. Koonta)〉
+
+- 블라세는 자신의 표현에 맞는 소리가 드릴과 영국 음악이었다고 설명하였다. 해외 드릴에서 말하는 갱 문화는 차용하지 않았다는 설명도 덧붙였다. 이는 자신의 드릴 작업 전반에 관한 발언이다. 〈Pop It〉을 직접 언급한 별도 인터뷰에서는 〈MultrillVerse〉에서 한 곡을 고르면 이 곡을 택하겠다고 답하였다. 후자의 문답은 포르투갈어로 게재되었다. [하입비스트 코리아 당사자 인터뷰, 2023-01-31](https://hypebeast.kr/2023/1/korea-drill-blase-nsw-yoon-deadbois) · [HIT! Magazine 당사자 문답, 2024-05-19](https://hitmagazine.com.br/rapper-blase-abre-o-jogo-sobre-tudo-que-viveu-em-seus-seis-anos-de-carreira-entrevista-blase/)
+- 2022년 6월 19일 발매된 〈MultrillVerse〉 3번 트랙이자 타이틀곡이다. 블라세와 쿤타가 작사하였고 CODEC이 작곡·편곡하였다. 기존 감상 구간인 〈Faneto〉 0:46~1:16과 〈Pop It〉 원곡 0:06~0:36에서는 반복 리듬 위의 랩과 후렴에서 한국어·영어를 오가는 방식을 비교할 수 있다. 특정 곡의 직접 영향에 관한 근거는 확인되지 않았다. [〈MultrillVerse〉 발매 기록](https://music.bugs.co.kr/album/4076912) · [〈Pop It〉 공식 음원](https://www.youtube.com/watch?v=bmoLsbc906w) · [〈Faneto〉 공식 음원](https://www.youtube.com/watch?v=zwKTB_-5gtE)
+
+### Alfredo의 〈긍정적 성격을 고쳐라〉
+
+- Alfredo는 2026년 1월 31일 발매한 〈멘헤라테이프〉의 첫 곡이자 타이틀곡 〈긍정적 성격을 고쳐라〉를 작사·편곡하였다. 작곡은 Basil Jet이다. Alfredo의 채널에 게시한 공식 영상과 국내 발매 기록에서 동일한 곡과 음반 제목을 확인하였다. [Alfredo 공식 뮤직비디오](https://www.youtube.com/watch?v=RIlf8M5EAG4) · [〈멘헤라테이프〉 발매 기록](https://music.bugs.co.kr/album/20787729)
+- 가사에서 화자는 연인에게 말을 건네고 상대가 떠날 상황을 상상한다. 반복 후렴의 어휘와 이별 장면은 김소월의 〈진달래꽃〉과 대조해 읽을 수 있다. 두 텍스트 사이의 유사성에 관한 해석이며 창작 의도를 밝힌 Alfredo의 발언은 확인되지 않았다. [지니 곡 정보·가사](https://www.genie.co.kr/detail/songInfo?xgnm=113680105) · [국립국어원 『새국어생활』에 수록된 시 전문, PDF 2쪽](https://www.korean.go.kr/nkview/nklife/2007_1/2007_0109.pdf#page=2)
+- 서울 행사 〈비참하기♡〉의 기획진은 2026년 프로그램 소개에서 인터넷에서 공유되는 이미지와 표현을 논하며 ‘멘헤라 코어’라는 말을 사용하였다. 중앙일보는 같은 해 일부 국내 음악 게시물에 붙은 ‘멘헤라’ 태그와 청취자·익명 가수의 발언을 보도하였다. 두 자료는 용어의 쓰임을 보여 준다. Alfredo가 자신의 음악을 ‘멘헤라코어’라고 분류한 발언은 확인되지 않았다. 발표에서는 ‘Alfredo의 〈멘헤라테이프〉에 수록된 곡’으로 소개한다. [미식회 행사 프로그램, 아트바바](https://www.artbava.com/exhibits/%EB%B9%84%EC%B0%B8%ED%95%98%EA%B8%B0) · [중앙일보의 국내 음악 태그 보도](https://www.joongang.co.kr/article/25413598)
+
+### 빈첸의 〈유재석〉과 주스 월드의 〈Lucid Dreams〉
+
+- 빈첸은 SBS D 포럼에서 어린 시절 보던 유재석의 방송에 직접 출연한 뒤, 진행자가 느낄 부담과 감정이 궁금해 곡을 썼다고 밝혔다. 하입비스트는 주스 월드의 음악을 이모 랩으로 소개하였다. 주스 월드는 인터뷰에서 상처와 취약함을 공개적으로 말하는 태도에 관해 답하였다. [SBS D 포럼에서의 빈첸 발언, 2018-11-02](https://news.sbs.co.kr/news/endPage.do?news_id=N1004999837) · [주스 월드 인터뷰, 2018-07-31](https://hypebeast.com/2018/7/juice-wrld-interview-goodbye-and-good-riddance)
+- 감상 비교의 기준은 화자가 말을 건네는 대상과 반복 구절의 역할이다. 〈유재석〉의 화자는 방송 진행자의 실명을 제목에 쓰고 그의 사적인 감정을 묻는다. 〈Lucid Dreams〉의 화자는 헤어진 상대가 남긴 감정을 멜로디가 반복되는 후렴으로 되짚는다. Alfredo의 곡은 상대가 떠날 가능성을 반복해서 상상한다. 이 비교는 세 곡의 가사와 녹음에 한정한다. 빈첸과 Alfredo의 곡에 미국 이모 랩의 직접적 영향이 있었다는 근거는 확인되지 않았다. [〈유재석〉 공식 영상](https://www.youtube.com/watch?v=eZExMa_ioAY) · [〈Lucid Dreams〉 공식 영상](https://www.youtube.com/watch?v=mzB1VGEGcSU) · [Alfredo 곡 정보·가사](https://www.genie.co.kr/detail/songInfo?xgnm=113680105)
+
+### 음반 구매와 온라인 유통
+
+- 미국 랩 음반 판매 추정치는 1997년 6,170만 장, 1998년 8,130만 장, 1999년 8,770만 장이다. 판매 단위에는 동일인의 복수 구매가 포함되며 장르 분류가 겹칠 수 있다. 2017년 R&B·힙합 합산 음반 환산량 및 2023년 조사와 별개의 지표다. [Billboard 1998년 집계](https://www.worldradiohistory.com/Archive-All-Music/Billboard/90s/1999/BB-1999-01-16.pdf#page=100) · [1999년 집계](https://www.worldradiohistory.com/Archive-All-Music/Billboard/00s/2000/BB-2000-01-15.pdf#page=72)
+- 시카고의 〈I Don’t Like〉 영상 확산과 후속 메이저 음반 계약은 2012년의 일이다. 발표에서 듣는 〈Faneto〉는 2014년 작품이다. 미고스의 〈Bad and Boujee〉는 2016년 공개 후 트위터의 패러디와 스트리밍을 거쳐 2017년 미국 싱글 차트 1위에 올랐다. 밈 하나로 순위 변동을 설명할 수는 없다. [치프 키프 현지 취재](https://www.thefader.com/2012/08/21/chief-keef-lost-boys/) · [미고스의 밈과 청취](https://www.thefader.com/2017/01/04/migos-bad-and-boujee-raindrop-meme)

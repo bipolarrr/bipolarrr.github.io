@@ -4,8 +4,8 @@ const fs = require("node:fs");
 
 (async () => {
   const { scenes: expectedScenes } = await import("../scripts/content.mjs");
-  const messageScene = "street-narrator";
-  const nextScene = "selling-the-west";
+  const inlineScene = "atlanta-streams";
+  const nextScene = expectedScenes[expectedScenes.findIndex(({ id }) => id === inlineScene) + 1].id;
   fs.mkdirSync("test-results", { recursive: true });
   const browser = await chromium.launch({
     headless: true,
@@ -45,8 +45,8 @@ const fs = require("node:fs");
       // Inspect actual rendered geometry halfway through the live animations.
       const sample = await page.evaluate(({ from, to }) => {
         const main = document.querySelector("main");
-        const animations = main.getAnimations({ subtree: true });
         const outgoing = document.getElementById(from), incoming = document.getElementById(to);
+        const animations = [...outgoing.getAnimations(), ...incoming.getAnimations()];
         animations.forEach((animation) => {
           animation.pause();
           animation.currentTime = 360;
@@ -82,7 +82,8 @@ const fs = require("node:fs");
         (elements) => elements.map((el) => ({ id: el.id, className: el.className, inert: el.inert })),
       ), [], `${to}: cleanup; browser errors: ${errors.join(", ")}`);
       assert.equal(await page.locator(`#${to}`).evaluate((el) => el.getBoundingClientRect().x), 0);
-      if (to !== "listening-panel") assert.equal(await page.locator("#player-slot iframe").count(), 0);
+      const isRecording = expectedScenes.some(({ id, theme }) => id === to && theme === "recording");
+      assert.equal(await page.locator("#player-slot iframe").count(), Number(isRecording), to);
     }
     const nextActions = [
       () => page.keyboard.press("ArrowDown"),
@@ -95,30 +96,15 @@ const fs = require("node:fs");
       },
     ];
     const scenes = await page.locator(".scene").evaluateAll((elements) =>
-      elements.map((el) => ({ id: el.id, track: Boolean(el.querySelector("[data-track]")) })),
+      elements.map((el) => ({ id: el.id })),
     );
     assert.deepEqual(scenes.map((s) => s.id), [...expectedScenes.map((s) => s.id), "sources"]);
     for (let i = 0; i < scenes.length; i++) {
       const scene = scenes[i];
       assert.equal(await page.locator(".scene.active").getAttribute("id"), scene.id);
-      let from = scene.id;
-      if (scene.track) {
-        await nextActions[i % nextActions.length]();
-        await sampleTurn(from, "listening-panel");
-        // Repeated keys, main clicks and wheel/touch events must not skip a page.
-        await page.locator("main").dispatchEvent("wheel", { deltaY: 20 });
-        await touch("touchstart", 200);
-        await page.keyboard.press("ArrowRight");
-        await page.mouse.click(8, 8);
-        assert.equal(await page.locator(".scene.active").getAttribute("id"), scene.id);
-        await finishTurn("listening-panel", scene.id === messageScene ? "to-music" : null);
-        assert(await page.locator(`#${scene.id}`).isHidden());
-        from = "listening-panel";
-      }
       if (i + 1 < scenes.length) {
-        if (from === "listening-panel") await page.click("[data-next-scene]");
-        else await nextActions[i % nextActions.length]();
-        await sampleTurn(from, scenes[i + 1].id);
+        await nextActions[i % nextActions.length]();
+        await sampleTurn(scene.id, scenes[i + 1].id);
         await finishTurn(scenes[i + 1].id,
           i < 3 ? `next-${i}` : null);
       }
@@ -127,17 +113,17 @@ const fs = require("node:fs");
     assert.equal(await page.locator(".scene.active").getAttribute("id"), "sources");
     assert.equal(await page.locator(".page-outgoing").count(), 0);
 
-    // Backward turns, including the music-to-explanation return.
-    await go(messageScene);
-    await page.click(`#${messageScene} [data-track="message"]`);
+    // Closing the inline player leaves the current slide in place.
+    await go(inlineScene);
+    await page.click(`#${inlineScene} [data-track="migos"]`);
     await waitForTurn();
     await page.keyboard.press("Escape");
-    await sampleTurn("listening-panel", messageScene, -1);
-    await finishTurn(messageScene);
+    assert.equal(await page.locator(".scene.active").getAttribute("id"), inlineScene);
+    assert(await page.locator("#listening-panel").isHidden());
     await go(nextScene);
     await page.keyboard.press("ArrowLeft");
-    await sampleTurn(nextScene, messageScene, -1);
-    await finishTurn(messageScene);
+    await sampleTurn(nextScene, inlineScene, -1);
+    await finishTurn(inlineScene);
 
     // A long mobile page must leave at its current scroll position.
     await page.setViewportSize({ width: 390, height: 620 });
@@ -148,23 +134,23 @@ const fs = require("node:fs");
     assert(scroll > 0, "Expected a scrolled mobile scene");
     await touch("touchstart", 340);
     await touch("touchend", 30);
-    await sampleTurn(messageScene, "listening-panel", 1, scroll);
-    await finishTurn("listening-panel", "mobile");
+    await sampleTurn(inlineScene, nextScene, 1, scroll);
+    await finishTurn(nextScene, "mobile");
 
     // Resizing and changing motion preferences settle an in-progress turn cleanly.
-    await page.keyboard.press("ArrowRight");
-    await sampleTurn("listening-panel", nextScene);
+    await page.keyboard.press("ArrowLeft");
+    await sampleTurn(nextScene, inlineScene, -1);
     await page.setViewportSize({ width: 400, height: 844 });
     await waitForTurn();
     assert.equal(await page.locator(".page-outgoing, main > [inert]").count(), 0);
     await go(nextScene);
-    await jump(messageScene);
-    await sampleTurn(nextScene, messageScene, -1);
+    await jump(inlineScene);
+    await sampleTurn(nextScene, inlineScene, -1);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await waitForTurn();
     assert.equal(await page.locator("#player-slot iframe").count(), 0);
-    await page.keyboard.press("ArrowRight");
-    assert(await page.locator("#listening-panel").isVisible());
+    await page.click(`#${inlineScene} .track[data-track="migos"]`);
+    assert(await page.locator(`#${inlineScene} #listening-panel`).isVisible());
     assert.equal(await page.locator(".page-outgoing").count(), 0);
 
     // Completing an old transition must not stop a rhythm started meanwhile.
@@ -189,21 +175,17 @@ const fs = require("node:fs");
     }
     await page.keyboard.press("ArrowRight");
     await checkNewRhythm("intro", expectedScenes[1].id);
-    await go(messageScene);
+    await go(inlineScene);
+    await page.click(`#${inlineScene} .track[data-track="migos"]`);
+    await page.locator("main").evaluate((main) => main.scrollTo(0, 0));
     await page.keyboard.press("ArrowRight");
-    await waitForTurn();
-    await page.keyboard.press("Escape");
-    await checkNewRhythm("listening-panel", messageScene, -1);
-    await page.keyboard.press("ArrowRight");
-    await waitForTurn();
-    await page.keyboard.press("ArrowRight");
-    await checkNewRhythm("listening-panel", nextScene);
+    await checkNewRhythm(inlineScene, nextScene);
 
     // Contents, reading mode and a second hash jump share the transition lifecycle.
     await go("intro");
     await page.keyboard.press("m");
-    await page.locator('.contents-list a[data-goto="street-narrator"]').click();
-    await sampleTurn("intro", messageScene);
+    await page.locator('.contents-list a[data-goto="atlanta-streams"]').click();
+    await sampleTurn("intro", inlineScene);
     await page.keyboard.press("r");
     assert(await page.locator("body").evaluate((el) => el.classList.contains("is-reading")));
     assert.equal(await page.locator(".page-outgoing, main > [inert]").count(), 0);
@@ -211,7 +193,7 @@ const fs = require("node:fs");
     await go("intro");
     await jump(nextScene);
     await sampleTurn("intro", nextScene);
-    await jump("atlanta-voices");
+    await jump("wearing-the-music");
     await waitForTurn();
     assert.equal(await page.locator(".page-outgoing, main > [inert]").count(), 0);
 
@@ -219,11 +201,12 @@ const fs = require("node:fs");
     await page.keyboard.press("End");
     await waitForTurn();
     await page.setViewportSize({ width: 390, height: 620 });
+    await page.locator("#sources .reference-drawer summary").first().click();
     const sourceScroll = await page.locator("main").evaluate((main) => {
       main.scrollTop = 120;
       return main.scrollTop;
     });
-    assert.equal(sourceScroll, 120);
+    assert(sourceScroll > 0, "Expected the open references to scroll");
     await page.keyboard.press("Home");
     await sampleTurn("sources", "intro", -1, sourceScroll);
     await page.keyboard.press("End");

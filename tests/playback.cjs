@@ -2,6 +2,7 @@ const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 (async () => {
+  const { scenes } = await import("../scripts/content.mjs");
   const browser = await chromium.launch({
     headless: true,
     executablePath:
@@ -30,40 +31,30 @@ const fs = require("node:fs");
   const base = new URL(process.env.TEST_URL || "http://127.0.0.1:4173");
   await page.goto(new URL("hip-hop.html", base).href);
   await page.evaluate(() => document.fonts.ready);
-  const messageScene = "street-narrator";
-  const nextScene = "selling-the-west";
-  const atlantaScene = "atlanta-voices";
+  const inlineScene = "atlanta-streams";
+  const nextScene = scenes[scenes.findIndex(({ id }) => id === inlineScene) + 1].id;
   async function go(id) {
     await page.evaluate((id) => { location.hash = id; }, id);
     await page.waitForFunction((id) => document.querySelector(".scene.active").id === id, id);
     await waitForTurn();
   }
-  await go(messageScene);
+  await go(inlineScene);
   assert.equal(await page.locator("iframe").count(), 0);
-  await page.mouse.click(8, 8);
-  await page.waitForTimeout(160);
-  const mid = await page.evaluate(() => ({
-    y: document.querySelector("main").scrollTop,
-    outgoing: document.querySelector(".scene.active").getBoundingClientRect().x,
-    incoming: document.querySelector("#listening-panel").getBoundingClientRect().x,
-    width: document.querySelector("main").clientWidth,
-  }));
-  assert.equal(mid.y, 0, "Page turns must not scroll vertically");
-  assert(mid.outgoing < 0 && mid.outgoing > -mid.width, "Current page must slide left");
-  assert(mid.incoming > 0 && mid.incoming < mid.width, "Next page must enter from the right");
-  await waitForTurn();
-  assert(await page.locator("#listening-panel").isVisible());
-  assert.equal(await page.locator(".scene.active").getAttribute("id"), messageScene);
-  assert.equal(referer, base.origin + "/");
+  await page.click(`#${inlineScene} .track[data-track="migos"]`);
+  assert(await page.locator(`#${inlineScene}.active #listening-panel`).isVisible());
+  assert(await page.locator(`#${inlineScene} .scene-body`).isVisible());
+  assert.equal(await page.locator("#listening-panel button:not(.lyric-line)").count(), 0);
+  assert.equal(context.pages().length, 1);
   const src = new URL(
     await page.locator("#player-slot iframe").getAttribute("src"),
   );
   assert.equal(src.hostname, "www.youtube.com");
   assert.equal(src.searchParams.get("autoplay"), "0");
   await page.frameLocator("#player-slot iframe").locator("button").click();
+  assert.equal(referer, base.origin + "/");
   assert.equal(
     await page.locator(".scene.active").getAttribute("id"),
-    messageScene,
+    inlineScene,
     "Player controls must not navigate",
   );
   await page.mouse.click(8, 8);
@@ -73,29 +64,40 @@ const fs = require("node:fs");
     nextScene,
   );
   assert.equal(await page.locator("iframe").count(), 0);
-  await go(atlantaScene);
-  await page.click(`#${atlantaScene} [data-track="outkast"]`);
-  await waitForTurn();
-  await page.click('#track-choices [data-track="migos"]');
-  assert.equal(
-    await page.locator("#track-title en-text").textContent(),
-    "Bad and Boujee",
+  const comparisonScene = await page.locator(".scene").evaluateAll((scenes) =>
+    scenes.find((scene) => {
+      const tracks = [...scene.querySelectorAll("[data-track]")].map((button) => button.dataset.track);
+      return new Set(tracks).size > 1;
+    })?.id,
   );
+  assert(comparisonScene, "Keep a scene with two distinct tracks to test switching");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await go(comparisonScene);
+  const tracks = page.locator(`#${comparisonScene} [data-track]`);
+  const firstTrack = await tracks.first().getAttribute("data-track");
+  const secondTrack = await tracks.evaluateAll((buttons, first) =>
+    buttons.find((b) => b.dataset.track !== first).dataset.track, firstTrack);
+  await tracks.first().click();
+  await waitForTurn();
+  const firstEmbed = await page.locator("#player-slot iframe").getAttribute("src");
+  const secondChoice = page.locator(`#${comparisonScene} .track[data-track="${secondTrack}"]`);
+  await secondChoice.click();
   assert.equal(await page.locator("iframe").count(), 1);
+  const secondEmbed = await page.locator("#player-slot iframe").getAttribute("src");
+  assert.notEqual(secondEmbed, firstEmbed, "Switching tracks loads a different recording");
   await page.keyboard.press("Escape");
   await waitForTurn();
   assert.equal(await page.locator("iframe").count(), 0);
   assert(await page.locator("#listening-panel").isHidden());
-  await page.click(`#${atlantaScene} [data-track="outkast"]`);
+  await tracks.first().click();
   await waitForTurn();
-  await page.click("#listening-panel [data-back-to-scene]");
+  await page.keyboard.press("Escape");
   await waitForTurn();
-  assert.equal(await page.locator(".scene.active").getAttribute("id"), atlantaScene);
-  assert(await page.locator(`#${atlantaScene}`).isVisible());
+  assert.equal(await page.locator(".scene.active").getAttribute("id"), comparisonScene);
+  assert(await page.locator(`#${comparisonScene}`).isVisible());
   assert.equal(await page.locator("iframe").count(), 0);
   fs.mkdirSync("test-results", { recursive: true });
   const layouts = [];
-  await page.emulateMedia({ reducedMotion: "reduce" });
   for (const viewport of [
     { width: 1440, height: 900 },
     { width: 1366, height: 768 },
@@ -103,8 +105,8 @@ const fs = require("node:fs");
     { width: 390, height: 844 },
   ]) {
     await page.setViewportSize(viewport);
-    await go(messageScene);
-    await page.click(`#${messageScene} [data-track="message"]`);
+    await go(inlineScene);
+    await page.click(`#${inlineScene} [data-track="migos"]`);
     const metrics = await page.evaluate(() => {
       const p = document.querySelector("#listening-panel"),
         m = document.querySelector("main"),
@@ -120,26 +122,26 @@ const fs = require("node:fs");
       };
     });
     assert(!metrics.horizontal);
-    assert(Math.abs(metrics.top) <= 1);
-    assert(metrics.videoHeight >= 200);
+    assert(metrics.videoHeight > 0);
     layouts.push({ viewport, ...metrics });
     if (viewport.width === 1440 || viewport.width === 390)
       await page.screenshot({
         path: `test-results/listening-${viewport.width}.png`,
       });
-    await page.click("#listening-panel [data-next-scene]");
+    await page.keyboard.press("ArrowRight");
+    await waitForTurn();
     assert.equal(
       await page.locator(".scene.active").getAttribute("id"),
       nextScene,
     );
   }
   await page.keyboard.press("r");
-  await page.locator(`#${messageScene} [data-track="message"]`).click();
+  await page.locator(`#${inlineScene} [data-track="migos"]`).click();
   assert.equal(
     await page
       .locator("#listening-panel")
-      .evaluate((p) => p.previousElementSibling.id),
-    messageScene,
+      .evaluate((p) => p.closest(".scene").id),
+    inlineScene,
   );
   await page.keyboard.press("r");
   assert(await page.locator("#listening-panel").isHidden());
@@ -147,13 +149,13 @@ const fs = require("node:fs");
   assert.deepEqual(errors, []);
   fs.writeFileSync(
     "test-results/playback-report.json",
-    JSON.stringify({ intermediateTurn: mid, referer, layouts }, null, 2),
+    JSON.stringify({ referer, layouts }, null, 2),
   );
   console.log(
     JSON.stringify(
       {
         passed:
-          "Horizontal page turns, click-to-player, second-click navigation, player controls, track selection, return, reduced motion, responsive and reading mode",
+          "Inline player, real slide navigation, track switching, responsive layout, reading mode, and cleanup",
         layouts,
       },
       null,

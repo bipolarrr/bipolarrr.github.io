@@ -4,38 +4,47 @@ import assert from "node:assert/strict";
 const html = await readFile("hip-hop.html", "utf8");
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
 assert.equal(ids.length, new Set(ids).size, "Duplicate HTML ids");
-for (const [button] of html.matchAll(/<button\b[^>]*>/g))
-  assert(/\bdata-track=|\bdata-back-to-scene\b|\bdata-next-scene\b|\bid="replay-excerpt"/.test(button),
-    `Only YouTube-related buttons belong in the presentation: ${button}`);
 const progress = html.match(/<ol class="era-timeline chapter-progress"[\s\S]*?<\/ol>/)?.[0];
 assert(progress && !/<(?:a|button|input|select)\b|tabindex=|role="button"/.test(progress),
-  "The footer chapter markers must remain non-interactive");
+  "The footer timeline markers must remain non-interactive");
+assert.deepEqual([...progress.matchAll(/<li data-chapters="([^"]+)"><span class="chapter-decade">([^<]+)<\/span>/g)]
+  .map(([, chapters, decade]) => [chapters, decade]), [
+  ["1 2", "1970s"], ["3 4", "1980s"], ["5", "1990s"], ["6", "2010s"], ["7", "2020s"],
+]);
 const chapterNumbers = [1, 2, 3, 4, 5, 6, 7, 8];
-assert.deepEqual([...progress.matchAll(/<li data-chapter="(\d+)"/g)].map((m) => Number(m[1])), chapterNumbers);
-assert.equal(scenes.length, 17, "The deck contains seventeen core scenes");
 assert(scenes.every((scene) => scene.core), "Only core scenes belong in the deck");
 assert.deepEqual([...new Set(scenes.map((s) => s.chapterNumber))], [0, ...chapterNumbers]);
 assert.deepEqual(scenes.map((s) => s.chapterNumber), scenes.map((s) => s.chapterNumber).sort((a, b) => a - b));
 assert.deepEqual(scenes.filter((s) => s.chapterNumber === 0), [scenes[0]], "One introductory scene starts the deck");
-assert.equal(scenes.at(-1).id, "conclusion", "The conclusion ends the core scenes");
+assert.deepEqual(scenes.filter(({ chapterNumber }) => chapterNumber === 7).map(({ id }) => id),
+  ["rappers-for-harris", "rappers-for-trump"], "Chapter 7 covers both sets of political appearances");
+assert.deepEqual(scenes.filter(({ chapterNumber }) => chapterNumber === 8).map(({ id }) => id),
+  ["conclusion", "who-gets-heard", "why-i-like-hip-hop"], "Chapter 8 ends with a personal reflection after two summary slides");
 const deckIds = [...scenes.map((s) => s.id), "sources"];
+const retainedScenes = [
+  "intro", "neighborhood-party", "making-the-break", "four-elements",
+  "listeners", "wearing-the-music", "beats-by-dre", "bedroom-audience", "hurt-in-public",
+];
+for (const id of retainedScenes) assert(deckIds.includes(id), `Missing scene bookmark: ${id}`);
+assert.equal(deckIds[0], "intro", "The introduction starts the deck");
 assert.deepEqual([...html.matchAll(/<section class="scene [^"]+" id="([^"]+)"/g)].map((m) => m[1]), deckIds);
 assert.deepEqual([...html.matchAll(/data-contents-chapter="(\d+)"/g)].map((m) => Number(m[1])), [0, ...chapterNumbers]);
 assert.deepEqual([...html.matchAll(/data-goto="([^"]+)"/g)].map((m) => m[1]), deckIds);
-assert(!/appendix-contents|route-label|route-select|exhibit-dialog|exhibit-template|data-exhibit/.test(html),
-  "Removed navigation and archive controls must be absent");
 for (const page of scenes) {
   assert(page.body && page.title && page.titleKo && page.notes, `${page.id}: missing bilingual content or notes`);
   for (const ref of page.refs)
     assert(sources.some((source) => source[0] === ref), `${page.id}: missing source ${ref}`);
 }
+const sourceFooters = [...html.matchAll(/<footer class="scene-source">([\s\S]*?)<\/footer>/g)];
+assert(sourceFooters.some(([, footer]) => /<a\b[^>]*\bhref="https?:\/\/[^"]+"/.test(footer)),
+  "Include external source links on slides");
 assert.equal(
   new Set(sources.map((s) => s[0])).size,
   sources.length,
   "Duplicate source keys",
 );
 for (const match of html.matchAll(/(?:src|href)="([^"#]+)"/g)) {
-  const path = match[1];
+  const path = match[1].split("?")[0];
   if (!/^(https?:|data:)/.test(path)) await access(path);
 }
 for (const [, destination] of html.matchAll(/href="#([^"]+)"/g))
@@ -51,8 +60,21 @@ assert.equal(creditedImages.length, new Set(creditedImages).size, "Each photogra
 assert.deepEqual(new Set(creditedImages), displayedImages, "Image credits cover only photographs in the deck");
 const js = await readFile("app.js", "utf8");
 const trackIds = new Set([...html.matchAll(/data-track="([^"]+)"/g)].map((m) => m[1]));
-assert(!trackIds.has("delight") && !trackIds.has("jesus"), "Removed tracks must be absent from the deck");
-for (const id of ["myAdidas", "war", "vinxenSong"]) assert(trackIds.has(id), `Missing listening example: ${id}`);
+for (const id of ["delight", "myAdidas", "migos", "peep", "lucid"])
+  assert(trackIds.has(id), `Missing listening example: ${id}`);
+const sceneTracks = (id) => [...scenes.find((scene) => scene.id === id).body.matchAll(/data-track="([^"]+)"/g)]
+  .map(([, trackId]) => trackId);
+assert.deepEqual(scenes.filter((scene) => scene.chapterNumber === 2).map((scene) => scene.id), ["four-elements"]);
+assert.deepEqual(scenes.filter((scene) => scene.chapterNumber === 3).map((scene) => scene.id),
+  ["party-to-social-commentary", "the-message", "fight-the-power"]);
+assert.deepEqual(sceneTracks("the-message"), ["message"]);
+assert.deepEqual(sceneTracks("fight-the-power"), ["fightThePower"]);
+assert.deepEqual(scenes.filter((scene) => scene.chapterNumber === 4).map((scene) => scene.id),
+  ["gangsta-rap-and-policing", "f-tha-police", "when-street-stories-sell"]);
+assert.deepEqual(sceneTracks("f-tha-police"), ["fThaPolice"]);
+assert.deepEqual(scenes.filter((scene) => scene.chapterNumber === 6).map((scene) => scene.id),
+  ["distribution", "atlanta-streams", "chicago-online", "i-dont-like", "eight-oh-eights", "bedroom-audience", "hurt-in-public"]);
+assert.deepEqual(sceneTracks("i-dont-like"), ["chiefKeefDontLike"]);
 for (const id of trackIds) assert(js.includes(`${id}: {`), `Missing music track: ${id}`);
 assert(!html.includes("kendrick-2016"), "Incorrect photograph date");
 assert(!/<iframe/.test(html), "No external media until user loads player");
@@ -67,7 +89,7 @@ console.log(
 const home = await readFile("index.html", "utf8");
 const deck = await readFile("nickname/index.html", "utf8");
 const { slides: nicknameSlides } = await import("./nickname/slides.mjs");
-for (const page of ["index.html", "hip-hop.html", "nickname/index.html"]) {
+for (const page of ["index.html", "hip-hop.html", "hip-hop-script.html", "research-notes.md", "nickname/index.html"]) {
   assert.equal(await readFile(page, "utf8"), await readFile("_site/" + page, "utf8"), page + " deployment copy");
 }
 for (const page of ["hip-hop.html", "nickname/index.html"]) assert(home.includes('href="' + page + '"'));

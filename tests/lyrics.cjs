@@ -7,29 +7,28 @@ vm.runInNewContext(fs.readFileSync("music-excerpts.js", "utf8"), catalog);
 const data = catalog.window.PRESENTATION_LYRICS;
 const expected = {
   myAdidas: ["Qx0huz6TiLo", 40, 70],
-  war: ["lIlMtVGI5Pg", 22, 52],
-  vinxenSong: ["eZExMa_ioAY", 41, 71],
 
-  tribe: ["O3pyCGnZzYA", 0, 30],
   migos: ["S-sJp1FfG7Q", 14, 44],
-  outkast: ["MYxAiK6VnXw", 29, 59],
-  message: ["PobrSpMwKk4", 62, 92],
-  gfunk: ["i4B5VcoaS9s", 64, 94],
-  alright: ["Z-48u_uWMHY", 174, 204],
+  delight: ["MyMta4RIrlg", 13, 43],
+  message: ["PobrSpMwKk4", 62, 77],
+  fightThePower: ["mmo3HFa2vjg", 44, 64],
+  fThaPolice: ["ADdpLv3RDhA", 0, 26],
   peep: ["m8QQR-wQA0I", 23, 53],
   lucid: ["mzB1VGEGcSU", 21, 51],
   chiefKeefFaneto: ["zwKTB_-5gtE", 46, 76],
-  blasePopIt: ["bmoLsbc906w", 6, 36],
+  chiefKeefDontLike: ["2WcRXJ4piHg", 0, 30],
 };
-const excerptOnly = new Set(["chiefKeefFaneto", "blasePopIt", "myAdidas", "war", "vinxenSong"]);
-const trackIds = [...new Set([...Object.keys(expected), ...excerptOnly])];
-for (const id of trackIds) {
+const excerptOnly = new Set(["chiefKeefFaneto", "chiefKeefDontLike", "myAdidas", "fThaPolice"]);
+const numberedRecordings = new Set(["delight", "message", "fightThePower", "fThaPolice", "chiefKeefDontLike"]);
+function checkMetadata(id) {
   const item = data[id];
   assert(item, `${id}: missing excerpt metadata`);
   if (expected[id]) assert.deepEqual([item.video, item.start, item.end], expected[id]);
   assert.match(item.video, /^[\w-]{11}$/);
-  assert(Number.isInteger(item.start) && item.start >= 0 && item.end - item.start === 30);
-  assert(excerptOnly.has(id) ? item.cues.length === 0 : item.cues.length > 1);
+  assert(Number.isInteger(item.start) && item.start >= 0 && Number.isInteger(item.end) && item.end > item.start);
+  assert(Array.isArray(item.cues), `${id}: missing cue list`);
+  if (excerptOnly.has(id)) assert.equal(item.cues.length, 0, `${id}: excerpt only`);
+  else if (expected[id]) assert(item.cues.length > 1, `${id}: missing bilingual lyrics`);
   item.cues.forEach((c, i) => {
     assert(
       c.start < item.end &&
@@ -75,13 +74,15 @@ const sdk = `window.players=[];window.YT={Player:class {
       r.fulfill({ contentType: "text/javascript", body: sdk }),
     );
     await page.goto(new URL("hip-hop.html", process.env.TEST_URL || "http://127.0.0.1:4173").href);
-    const displayedTracks = await page.locator(".scene [data-track]").evaluateAll(
+    const trackIds = await page.locator(".scene [data-track]").evaluateAll(
       (buttons) => [...new Set(buttons.map((button) => button.dataset.track))],
     );
-    assert.deepEqual(displayedTracks.sort(), trackIds.sort(), "Exercise each track in the deck");
+    assert.deepEqual([...trackIds].sort(), Object.keys(expected).sort(), "Exercise every selected recording");
+    Object.keys(expected).forEach(checkMetadata);
     const lines = page.locator("#lyrics-lines .lyric-line"),
       active = page.locator(".lyric-line[aria-current]");
     const open = async (id) => {
+      const before = await page.evaluate(() => window.players?.length || 0);
       const scene = await page.evaluate((id) => {
         const scene = document
           .querySelector(`.scene [data-track="${id}"]`)
@@ -93,14 +94,8 @@ const sdk = `window.players=[];window.YT={Player:class {
         (scene) => document.querySelector(".scene.active")?.id === scene,
         scene,
       );
-      const before = await page.evaluate(() => window.players?.length || 0);
-      if (
-        await page.locator(`#track-choices [data-track="${id}"]`).isVisible()
-      ) {
-        await page.click(`#track-choices [data-track="${id}"]`);
-      } else {
+      if (!numberedRecordings.has(id))
         await page.click(`#${scene} .track[data-track="${id}"]`);
-      }
       await page.waitForFunction(
         (before) =>
           window.players?.length > before && window.players.at(-1).sampled,
@@ -119,7 +114,7 @@ const sdk = `window.players=[];window.YT={Player:class {
       );
       await page.waitForFunction(() => window.players.at(-1).sampled);
     };
-    for (const id of trackIds) {
+    for (const id of Object.keys(expected)) {
       const item = data[id];
       await open(id);
       const src = new URL(
@@ -128,9 +123,10 @@ const sdk = `window.players=[];window.YT={Player:class {
       assert.equal(src.pathname, `/embed/${item.video}`);
       assert.equal(Number(src.searchParams.get("start")), item.start);
       assert.equal(Number(src.searchParams.get("end")), item.end);
+      assert.equal(src.searchParams.get("autoplay"), numberedRecordings.has(id) ? "1" : "0", id);
       assert.match(
         await page.locator("#excerpt-range").textContent(),
-        / · 30 s$/,
+        new RegExp(` · ${item.end - item.start} s$`),
       );
       assert.equal(
         await lines.count(),
@@ -154,7 +150,7 @@ const sdk = `window.players=[];window.YT={Player:class {
           window.players.slice(0, -1).every((p) => p.destroyed),
         ),
       );
-      if (excerptOnly.has(id)) {
+      if (!item.cues.length) {
         assert(await page.locator("#lyrics-scroll").isHidden());
       }
       const top = await page.locator("main").evaluate((e) => e.scrollTop);
@@ -174,8 +170,6 @@ const sdk = `window.players=[];window.YT={Player:class {
         assert(
           !/\b(?:fuck\w*|shit\w*|bitch\w*|nigg(?:a|as|er|ers))\b/i.test(en),
         );
-        if (id === "alright" && cue.en.startsWith("-,"))
-          assert(en.startsWith("-,"));
       }
       if (item.cues.length) {
         let end = item.start;
@@ -183,7 +177,7 @@ const sdk = `window.players=[];window.YT={Player:class {
           if (cue.start > end) {
             await setTime((end + cue.start) / 2, 2);
             assert.equal(await active.count(), 0);
-            assert.equal(await lines.first().isVisible(), false, `${id}: blank gap`);
+            assert.equal(await lines.first().isVisible(), numberedRecordings.has(id), `${id}: lyrics during gap`);
           }
           end = cue.end;
         }
@@ -201,17 +195,7 @@ const sdk = `window.players=[];window.YT={Player:class {
         2,
         `${id}: stop at end`,
       );
-      assert.equal(await lines.first().isVisible(), false);
-      await page.click("#replay-excerpt");
-      assert.equal(
-        await page.evaluate(() => window.players.at(-1).seek),
-        item.start,
-      );
-      assert.equal(
-        await page.locator("#lyrics-scroll").evaluate((e) => e.scrollTop),
-        0,
-        `${id}: reset scroll`,
-      );
+      assert.equal(await lines.first().isVisible(), numberedRecordings.has(id) && item.cues.length > 0);
       if (item.start) {
         await setTime(0);
         assert.equal(
@@ -227,12 +211,29 @@ const sdk = `window.players=[];window.YT={Player:class {
         cues: item.cues.length,
       });
     }
-    await open("migos");
+    await page.keyboard.press("Escape");
+    await open("fightThePower");
+    await page.frameLocator("#player-slot iframe").locator("button").click();
+    await page.evaluate(() => window.players.at(-1).events.onError({ data: 150 }));
+    assert(await lines.last().isVisible(), "The numbered listening slide keeps the lyrics visible when embedding fails");
+    assert(await page.locator("#official-track").evaluate(el => el === document.activeElement));
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await page.locator(".scene.active").getAttribute("id"), "gangsta-rap-and-policing");
+    assert.equal(await page.locator("#player-slot iframe").count(), 0);
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await page.locator(".scene.active").getAttribute("id"), "f-tha-police");
+    assert.equal(await page.locator("#player-slot iframe").count(), 1);
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await page.locator(".scene.active").getAttribute("id"), "when-street-stories-sell");
+    assert.equal(await page.locator("#player-slot iframe").count(), 0);
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await page.locator(".scene.active").getAttribute("id"), "wearing-the-music");
+    await open("delight");
     await page
       .locator("#lyrics-scroll")
       .dispatchEvent("wheel", { deltaY: -100 });
     await page.locator("#lyrics-scroll").evaluate((e) => (e.scrollTop = 0));
-    await setTime(data.migos.cues.at(-2).start + 0.1);
+    await setTime(data.delight.cues.at(-1).start + 0.1);
     assert.equal(
       await page.locator("#lyrics-scroll").evaluate((e) => e.scrollTop),
       0,
@@ -242,13 +243,8 @@ const sdk = `window.players=[];window.YT={Player:class {
       null,
       { timeout: 6000 },
     );
-    await page.click("#replay-excerpt");
-    assert.equal(
-      await page.locator("#lyrics-scroll").evaluate((e) => e.scrollTop),
-      0,
-    );
     for (const [id, video] of [
-      ["migos", "wrong-video"],
+      ["message", "wrong-video"],
       ["missing", "missing"],
     ]) {
       assert.equal(
@@ -262,8 +258,8 @@ const sdk = `window.players=[];window.YT={Player:class {
     }
     // Original fixture: masks, clipped boundaries, empty text, and HTML escaping.
     await page.evaluate(() => {
-      window.PRESENTATION_LYRICS.tribe = {
-        video: "O3pyCGnZzYA",
+      window.PRESENTATION_LYRICS.peep = {
+        video: "m8QQR-wQA0I",
         start: 100,
         end: 137,
         cues: [
@@ -306,7 +302,7 @@ const sdk = `window.players=[];window.YT={Player:class {
         ],
       };
     });
-    await open("tribe");
+    await open("peep");
     assert.match(
       await page.locator("#excerpt-range").textContent(),
       / · 37 s$/,
@@ -329,12 +325,12 @@ const sdk = `window.players=[];window.YT={Player:class {
     assert.equal(await active.getAttribute("data-cue"), "2");
     await setTime(137.1);
     assert.equal(await active.count(), 0);
-    await page.click("#listening-panel [data-next-scene]");
+    await page.keyboard.press("ArrowRight");
     assert.equal(await page.locator("#player-slot iframe").count(), 0);
     assert.equal(await lines.count(), 0);
     assert(await page.evaluate(() => window.players.every((p) => p.destroyed)));
-    await open("message");
-    await setTime(data.message.cues[2].start + 0.1);
+    await open("delight");
+    await setTime(data.delight.cues[2].start + 0.1);
     for (const viewport of [
       { width: 1440, height: 900 },
       { width: 1366, height: 768 },
@@ -380,7 +376,7 @@ const sdk = `window.players=[];window.YT={Player:class {
       ),
     );
     console.log(
-      `${trackIds.length} tracks passed: excerpt-only playback, lyrics, bounds, gaps, seeks, replay, switching, cleanup, masks, manual follow, and bilingual layout (mock API).`,
+      `${trackIds.length} tracks passed: excerpt-only playback, lyrics, bounds, gaps, seeks, switching, cleanup, masks, manual follow, and bilingual layout (mock API).`,
     );
   } finally {
     await browser.close();

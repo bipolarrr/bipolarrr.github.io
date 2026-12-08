@@ -37,7 +37,7 @@
     pane.classList.remove("has-lyrics");
   }
 
-  function load(id, video, seekTo) {
+  function load(id, video, seekTo, excerpt) {
     reset();
     const data = window.PRESENTATION_LYRICS?.[id];
     // Never apply timings for one recording to another video.
@@ -50,7 +50,7 @@
       data.end <= data.start
     )
       return false;
-    range = { start: data.start, end: data.end };
+    range = excerpt || { start: data.start, end: data.end };
     cues = data.cues
       .filter(
         (cue) =>
@@ -101,21 +101,10 @@
   }
 
   function showGap(empty) {
-    scroll.classList.toggle("is-gap", empty);
-    list.inert = empty;
-    list.setAttribute("aria-hidden", String(empty));
-  }
-
-  function restart() {
-    active = -1;
-    resumeAt = 0;
-    rows.forEach((row) => {
-      row.firstElementChild?.removeAttribute("aria-current");
-      row.firstElementChild?.classList.remove("is-past");
-    });
-    showGap(true);
-    if (range) update(range.start);
-    scroll.scrollTo({ top: 0, behavior: "instant" });
+    const hideLines = empty && !pane.closest(".recording-slot");
+    scroll.classList.toggle("is-gap", hideLines);
+    list.inert = hideLines;
+    list.setAttribute("aria-hidden", String(hideLines));
   }
 
   function center(index) {
@@ -213,5 +202,5 @@
     }
   });
   window.addEventListener("resize", () => center(active));
-  window.PresentationLyrics = { load, reset, restart, update };
+  window.PresentationLyrics = { load, reset, update };
 })();

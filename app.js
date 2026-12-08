@@ -52,6 +52,14 @@
       yearKo: "치프 키프 · 2014년",
       video: "zwKTB_-5gtE",
     },
+    chiefKeefDontLike: {
+      title: "I Don’t Like",
+      titleKo: "아이 돈트 라이크",
+      artist: "Chief Keef feat. Lil Reese",
+      year: "2012",
+      yearKo: "치프 키프와 릴 리스 · 2012년",
+      video: "2WcRXJ4piHg",
+    },
     blasePopIt: {
       title: "Pop It (feat. Koonta)",
       titleKo: "팝 잇 (쿤타 참여)",
@@ -94,6 +102,23 @@
       year: "1982",
       video: "PobrSpMwKk4",
       titleKo: "메시지",
+      yearKo: "그랜드마스터 플래시 앤 더 퓨리어스 파이브 · 1982년",
+    },
+    fightThePower: {
+      title: "Fight the Power",
+      artist: "Public Enemy",
+      year: "1989",
+      video: "mmo3HFa2vjg",
+      titleKo: "권력에 맞서라",
+      yearKo: "퍼블릭 에너미 · 1989년",
+    },
+    fThaPolice: {
+      title: "F*** tha Police",
+      artist: "N.W.A.",
+      year: "1988",
+      video: "ADdpLv3RDhA",
+      titleKo: "F*** tha Police",
+      yearKo: "N.W.A. · 1988년",
     },
     gfunk: {
       title: "Nuthin’ but a ‘G’ Thang",
@@ -134,12 +159,11 @@
       titleKo: "예수는 함께 걷는다",
     },
   };
-  let selectedTrack, selectedExcerpt;
+  let selectedTrackId, selectedTrack, selectedExcerpt;
   let youtubeAPI,
     youtubePlayer,
     playerGeneration = 0,
     lyricTimer;
-  let listening = false;
   let scrollFrame = 0;
   let transitioning = false;
   let finishPageTurn;
@@ -221,11 +245,10 @@
       if (link.dataset.goto === s.id) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
     });
-    $$(".chapter-progress [data-chapter]").forEach((item) => {
-      if (item.dataset.chapter === s.dataset.chapter) item.setAttribute("aria-current", "step");
+    $$(".chapter-progress [data-chapters]").forEach((item) => {
+      if (item.dataset.chapters.split(" ").includes(s.dataset.chapter)) item.setAttribute("aria-current", "step");
       else item.removeAttribute("aria-current");
     });
-    if (listening) $("#page-era").textContent += " · LISTEN";
   }
   function go(id, focus = true) {
     const index =
@@ -233,11 +256,11 @@
     if (index < 0 || index >= scenes.length) return;
     turnPage(scenes[index], index > current ? 1 : -1, () => {
       stopBeat();
-      pauseTrack();
-      listening = false;
+      hideTrack();
       current = index;
       scenes.forEach((s, i) => s.classList.toggle("active", i === current));
-    }, clearPlayer, focus);
+      showRecordingSlide();
+    }, focus);
     if (reading)
       scenes[current].scrollIntoView({ behavior: "instant", block: "start" });
     setHash(scenes[current].id);
@@ -251,10 +274,10 @@
   function cancelScroll() {
     cancelAnimationFrame(scrollFrame);
   }
-  function turnPage(target, direction, update, onFinish = () => {}, animate = true) {
+  function turnPage(target, direction, update, animate = true) {
     finishPageTurn?.();
     cancelScroll();
-    const outgoing = listening ? listeningPanel : scenes[current];
+    const outgoing = scenes[current];
     const offset = main.scrollTop;
     const shouldAnimate = animate && !reading && !reducedMotion.matches &&
       outgoing !== target && outgoing.getClientRects().length > 0;
@@ -263,13 +286,8 @@
       outgoing.inert = true;
     }
     update();
-    main.classList.toggle("is-listening", !reading && listening);
-    listeningPanel.hidden = !listening && !(shouldAnimate && outgoing === listeningPanel);
     if (!reading) main.scrollTo(0, 0);
-    if (!shouldAnimate) {
-      onFinish();
-      return;
-    }
+    if (!shouldAnimate) return;
     transitioning = true;
     main.classList.add("is-page-turning");
     const options = { duration: 720, easing: "cubic-bezier(0.65, 0, 0.35, 1)", fill: "both" };
@@ -291,9 +309,7 @@
       outgoing.classList.remove("page-outgoing");
       outgoing.inert = false;
       main.classList.remove("is-page-turning");
-      listeningPanel.hidden = !listening;
       transitioning = false;
-      onFinish();
     };
     finishPageTurn = finish;
     Promise.all(animations.map((animation) => animation.finished)).then(finish, finish);
@@ -332,23 +348,10 @@
     scrollFrame = requestAnimationFrame(tick);
   }
   function advance() {
-    if (transitioning) return;
-    const firstTrack = $("[data-track]", scenes[current]);
-    if (!reading && !listening && firstTrack)
-      openTrack(firstTrack.dataset.track);
-    else move(1);
+    if (!transitioning) move(1);
   }
   function retreat() {
-    if (transitioning) return;
-    if (!reading && listening) {
-      turnPage(scenes[current], -1, () => {
-        stopBeat();
-        listening = false;
-        pauseTrack();
-      }, clearPlayer);
-      updateNavigation();
-      main.focus({ preventScroll: true });
-    } else move(-1);
+    if (!transitioning) move(-1);
   }
   function openDialog(id) {
     stopBeat();
@@ -361,6 +364,11 @@
   function closeDialogs() {
     $$("dialog[open]").forEach((d) => d.close());
   }
+  const displayLanguage = $("#display-language");
+  displayLanguage.addEventListener("change", () => {
+    document.documentElement.dataset.displayLanguage = displayLanguage.value;
+  });
+
   function openNotes() {
     const notes = $(".notes-copy", scenes[current]);
     if (!notes) return;
@@ -371,10 +379,8 @@
   function setMode(value) {
     finishPageTurn?.();
     cancelScroll();
-    stopMedia();
-    listening = false;
-    listeningPanel.hidden = true;
-    main.classList.remove("is-listening");
+    stopBeat();
+    hideTrack();
     reading = value;
     document.body.classList.toggle("is-reading", reading);
     document.body.classList.toggle("is-deck", !reading);
@@ -388,7 +394,12 @@
               (a, b) => a.boundingClientRect.top - b.boundingClientRect.top,
             );
           if (visible.length) {
+            const previous = current;
             current = scenes.indexOf(visible[0].target);
+            if (current !== previous) {
+              hideTrack();
+              showRecordingSlide();
+            }
             updateNavigation();
             setHash(scenes[current].id);
           }
@@ -396,6 +407,7 @@
         { rootMargin: "-80px 0px -60% 0px", threshold: 0 },
       );
       scenes.forEach((s) => observer.observe(s));
+      showRecordingSlide();
       scenes[current].scrollIntoView({ behavior: "instant", block: "start" });
     } else {
       window.scrollTo(0, 0);
@@ -410,11 +422,9 @@
       console.warn("Fullscreen request failed", error);
     }
   }
-  function openTrack(id) {
+  function prepareTrack(id) {
     const t = tracks[id];
-    if (!t || transitioning) return;
-    closeDialogs();
-    stopBeat();
+    selectedTrackId = id;
     selectedTrack = t;
     selectedExcerpt = window.PRESENTATION_LYRICS[id];
     const timeLabel = (seconds) =>
@@ -429,33 +439,41 @@
     listeningPanel.classList.remove("embed-unavailable");
     setBilingual(official, "Open excerpt on YouTube ↗", "YouTube에서 이 구간 열기 ↗");
     official.href = `https://www.youtube.com/watch?v=${t.video}&t=${selectedExcerpt.start}s`;
-    const trackIds = [
-      ...new Set(
-        scenes.filter((scene) => scene.dataset.group === scenes[current].dataset.group)
-          .flatMap((scene) => $$("[data-track]", scene).map((b) => b.dataset.track)),
-      ),
-    ];
-    $("#track-choices").replaceChildren(
-      ...trackIds.map((trackId) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.dataset.track = trackId;
-        setBilingual(button, tracks[trackId].title, tracks[trackId].titleKo);
-        button.setAttribute("aria-pressed", String(trackId === id));
-        return button;
-      }),
-    );
-    $("#track-choices").hidden = trackIds.length < 2;
-    turnPage(listeningPanel, 1, () => {
-      if (reading) scenes[current].after(listeningPanel);
-      listeningPanel.hidden = false;
-      listening = true;
-      loadPlayer(id);
-    });
-    if (reading) scrollToPanel(listeningPanel);
-    updateNavigation();
+  }
+  function hideTrack() {
+    if (listeningPanel.hidden) return;
+    pauseTrack();
+    clearPlayer();
+    listeningPanel.hidden = true;
+    main.append(listeningPanel);
+  }
+  function showRecordingSlide() {
+    const slot = $(".recording-slot", scenes[current]);
+    if (slot) showTrack(slot.dataset.track, slot);
+  }
+  function showTrack(id, slot) {
+    if (slot) slot.append(listeningPanel);
+    else if (listeningPanel.parentElement !== scenes[current])
+      $(".scene-body", scenes[current]).after(listeningPanel);
+    listeningPanel.hidden = false;
+    prepareTrack(id);
+    loadPlayer(id);
+  }
+  function closeInlineTrack() {
+    const trigger = $(`.track[data-track="${selectedTrackId}"]`, scenes[current]) ||
+      $(".track[data-track]", scenes[current]);
+    hideTrack();
+    if (trigger) trigger.focus();
+    else main.focus({ preventScroll: true });
+  }
+  function openTrack(id) {
+    if (!tracks[id] || transitioning) return;
+    closeDialogs();
+    stopBeat();
+    showTrack(id, $(".recording-slot", scenes[current]));
+    scrollToPanel(listeningPanel);
     listeningPanel.focus({ preventScroll: true });
-    status(`${t.artist} — ${t.title}`);
+    status(`${selectedTrack.artist} — ${selectedTrack.title}`);
   }
   function getYouTubeAPI() {
     if (window.YT?.Player) return Promise.resolve(window.YT);
@@ -502,7 +520,7 @@
     frame.id = "youtube-player";
     const url = new URL(`https://www.youtube.com/embed/${selectedTrack.video}`);
     url.search = new URLSearchParams({
-      autoplay: "0",
+      autoplay: !reading && listeningPanel.parentElement.matches(".recording-slot") ? "1" : "0",
       cc_load_policy: "1",
       cc_lang_pref: "en",
       rel: "0",
@@ -530,6 +548,7 @@
           true,
         );
       },
+      excerpt,
     );
     // Ordinary embeds keep working even if the optional sync SDK is blocked.
     getYouTubeAPI()
@@ -556,6 +575,8 @@
             onError: () => {
               if (generation !== playerGeneration) return;
               listeningPanel.classList.add("embed-unavailable");
+              if (document.activeElement === frame && !reading)
+                $("#official-track").focus({ preventScroll: true });
               setBilingual($("#official-track"), "Open the official recording on YouTube ↗", "YouTube에서 공식 음원 열기 ↗");
               status("Embedded playback unavailable. Open the excerpt on YouTube.");
             },
@@ -766,29 +787,6 @@
     }
     const b = e.target.closest("button");
     if (!b) return;
-    if (b.hasAttribute("data-next-scene")) {
-      if (!transitioning) move(1);
-      return;
-    }
-    if (b.id === "replay-excerpt") {
-      window.PresentationLyrics.restart();
-      if (youtubePlayer?.seekTo) {
-        youtubePlayer.seekTo(selectedExcerpt.start, true);
-        youtubePlayer.playVideo();
-      } else
-        loadPlayer(
-          Object.keys(tracks).find((id) => tracks[id] === selectedTrack),
-        );
-      return;
-    }
-    if (b.hasAttribute("data-back-to-scene")) {
-      if (reading)
-        scenes[current].scrollIntoView({
-          behavior: reducedMotion.matches ? "instant" : "smooth",
-        });
-      else retreat();
-      return;
-    }
     if (b.dataset.track) {
       if (transitioning) return;
       const scene = b.closest(".scene");
@@ -801,7 +799,7 @@
     if (reading || transitioning || e.detail > 1 || $("dialog[open]")) return;
     if (
       e.target.closest(
-        "button,a,input,select,textarea,summary,iframe,details,[data-keep-scene]",
+        "button,a,input,select,textarea,summary,iframe,details,.listening-panel,[data-keep-scene]",
       )
     )
       return;
@@ -811,8 +809,7 @@
   $$("dialog").forEach((d) => {
     d.addEventListener("close", () => {
       stopBeat();
-      if (listening) listeningPanel.focus({ preventScroll: true });
-      else if (returnFocus?.isConnected)
+      if (returnFocus?.isConnected)
         returnFocus.focus({ preventScroll: true });
     });
     d.addEventListener("click", (e) => {
@@ -876,17 +873,23 @@
       setMode(!reading);
       return;
     }
-    if (reading) return;
-    if (e.key === "Escape" && listening) {
+    if (e.key === "Escape" && !listeningPanel.hidden) {
       e.preventDefault();
-      retreat();
+      if ($(".recording-slot", scenes[current])) {
+        if (!reading) retreat();
+      } else closeInlineTrack();
+      return;
+    }
+    if (reading) return;
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      if (!transitioning) move(1);
       return;
     }
     if (e.target.closest("[data-keep-scene]")) return;
     if (e.key === " " && e.target.closest("button,a,summary")) return;
     if (
       [
-        "ArrowRight",
         "ArrowDown",
         "PageDown",
         "ArrowLeft",
@@ -900,7 +903,7 @@
       e.preventDefault();
     if (transitioning) return;
     if (
-      ["ArrowRight", "ArrowDown", "PageDown"].includes(e.key) ||
+      ["ArrowDown", "PageDown"].includes(e.key) ||
       (e.key === " " && !e.shiftKey)
     )
       advance();

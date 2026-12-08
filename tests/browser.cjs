@@ -5,9 +5,9 @@ const path = require("node:path");
 const base = process.env.TEST_URL || "http://127.0.0.1:4173";
 
 (async () => {
-  const { scenes: core } = await import("../scripts/content.mjs");
+  const { scenes: core, timeline } = await import("../scripts/content.mjs");
   const { chapters } = await import("../scripts/slides.mjs");
-  fs.mkdirSync("test-results", { recursive: true });
+  fs.mkdirSync("test-results/story-final", { recursive: true });
   const browser = await chromium.launch({
     headless: true,
     executablePath:
@@ -31,38 +31,28 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
     .locator(".scene")
     .evaluateAll((els) => els.map((e) => e.id));
   assert.deepEqual(ids, [...core.map((scene) => scene.id), "sources"]);
-  assert.equal(ids.length, 18, "Expected seventeen core scenes followed by References");
-  assert.equal(await page.locator(".site-header").count(), 0);
+  const pageTotal = `/ ${ids.length}`;
   assert.equal(await page.locator("main").evaluate(el => el.getBoundingClientRect().top), 0);
   assert.equal(await page.locator(".scene.active").getAttribute("id"), "intro");
   assert.equal(await page.locator("iframe").count(), 0);
-  assert.equal(
-    await page.locator("#next, #previous, #presentation-tools, #contents-button, #notes-button, #mode-button, #fullscreen-button, #lab-button, #route-select, #route-label, #appendix-contents, #exhibit-dialog, .exhibit-template, [data-exhibit], [data-close]").count(),
-    0,
-    "Removed controls must be absent",
-  );
-  async function checkButtons() {
-    const unexpected = await page
-      .locator("button, [role=button], input[type=button], input[type=submit], input[type=reset]")
-      .evaluateAll((nodes) => nodes
-        .filter((node) => !node.matches(
-          ".scene button.track[data-track], #listening-panel #track-choices button[data-track], #listening-panel button:is(#replay-excerpt, [data-back-to-scene], [data-next-scene], .lyric-line[data-cue])",
-        ))
-        .map((node) => node.outerHTML));
-    assert.deepEqual(unexpected, [], "Every button must belong to YouTube listening");
-  }
-  await checkButtons();
-  const chapterNumbers = [1, 2, 3, 4, 5, 6, 7, 8];
-  const chapterItems = page.locator(".chapter-progress > li[data-chapter]");
-  const currentChapter = page.locator(".chapter-progress [aria-current=step]");
-  assert.deepEqual(await chapterItems.evaluateAll((items) => items.map((item) => Number(item.dataset.chapter))), chapterNumbers);
-  assert.deepEqual(await chapterItems.locator("en-text").allTextContents(), chapters.slice(1).map(([title]) => title));
-  assert.deepEqual(await chapterItems.locator("ko-text").allTextContents(), chapters.slice(1).map(([, title]) => title));
+  const chapterNumbers = chapters.slice(1).map((_, index) => index + 1);
+  const eraItems = page.locator(".chapter-progress > li[data-chapters]");
+  const currentEra = page.locator(".chapter-progress [aria-current=step]");
+  assert.deepEqual(await eraItems.locator("en-text").allTextContents(), timeline.map(({ title }) => title));
+  assert.deepEqual(await eraItems.locator("ko-text").allTextContents(), timeline.map(({ titleKo }) => titleKo));
   assert.equal(await page.locator(".chapter-progress :is(a, button, [tabindex], [role=button])").count(), 0);
   assert(
     requests.every((u) => u.startsWith(base)),
     "Unexpected remote asset on startup",
   );
+  await page.route("https://www.youtube.com/embed/**", (r) =>
+    r.fulfill({
+      status: 200,
+      contentType: "text/html",
+      body: "<p>Isolated player transport test</p>",
+    }),
+  );
+  await page.route("https://www.youtube.com/iframe_api", (r) => r.abort());
   for (const viewport of [
     { width: 1920, height: 1080 },
     { width: 1600, height: 900 },
@@ -73,8 +63,8 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
   ]) {
     await page.setViewportSize(viewport);
     if (viewport.width === 390) {
-      const labels = chapterItems.locator(".chapter-number:visible");
-      assert.deepEqual(await labels.allTextContents(), chapterNumbers.map((chapter) => `0${chapter}`));
+      const labels = eraItems.locator(".chapter-decade:visible");
+      assert.deepEqual(await labels.allTextContents(), timeline.map(({ decade }) => `${decade}s`));
       assert(await labels.evaluateAll((items) => items.every((item) => parseFloat(getComputedStyle(item).fontSize) >= 14)));
       await page.locator("#open-contents").click();
       assert(await page.locator("#contents-dialog").isVisible());
@@ -129,8 +119,12 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
           `${id} overflows the presentation viewport at ${viewport.width}`,
         );
       results.layouts.push({ width: viewport.width, id, ...metrics });
-      if ([1440, 390].includes(viewport.width) &&
-          ["intro", "neighborhood-party", "atlanta-voices", "korean-drill", "sources"].includes(id))
+      if (viewport.width === 1440) {
+        const number = String(ids.indexOf(id) + 1).padStart(2, "0");
+        await page.screenshot({ path: `test-results/story-final/${number}-${id}.png` });
+      }
+      if (viewport.width === 390 &&
+          ["intro", "neighborhood-party", "atlanta-streams", "conclusion", "why-i-like-hip-hop", "sources"].includes(id))
         await page.screenshot({
           path: `test-results/${id}-${viewport.width}.png`,
         });
@@ -151,17 +145,17 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
     await summary.click();
     assert.equal(await page.locator(".scene.active").getAttribute("id"), "sources");
   }
-  assert.equal(await page.locator("#page-number").textContent(), "18");
-  assert.equal(await currentChapter.count(), 0);
+  assert.equal(await page.locator("#page-number").textContent(), String(ids.length).padStart(2, "0"));
+  assert.equal(await currentEra.count(), 0);
   await page.keyboard.press("ArrowRight");
   assert.equal(await page.locator(".scene.active").getAttribute("id"), "sources");
   await page.keyboard.press("ArrowLeft");
-  assert.equal(await page.locator(".scene.active").getAttribute("id"), "conclusion");
+  assert.equal(await page.locator(".scene.active").getAttribute("id"), "why-i-like-hip-hop");
   await page.keyboard.press("Home");
   assert.equal(await page.locator(".scene.active").getAttribute("id"), "intro");
-  assert.equal(await currentChapter.count(), 0);
+  assert.equal(await currentEra.count(), 0);
   assert.equal(await page.locator("#page-number").textContent(), "01");
-  assert.equal(await page.locator("#page-total").textContent(), `/ ${core.length + 1}`);
+  assert.equal(await page.locator("#page-total").textContent(), pageTotal);
   await page.keyboard.press("ArrowRight");
   assert.equal(
     await page.locator(".scene.active").getAttribute("id"),
@@ -172,11 +166,14 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
     await page.locator("#page-era").textContent(),
     core[1].era,
   );
-  assert.equal(await currentChapter.count(), 1);
-  assert.equal(await currentChapter.getAttribute("data-chapter"), "1");
+  assert.equal(await currentEra.locator(".chapter-decade").textContent(), "1970s");
   const progress = await page.locator("#progress-bar").evaluate((bar) => parseFloat(bar.style.width));
-  assert(Math.abs(progress - 200 / (core.length + 1)) < 0.01);
+  assert(Math.abs(progress - 200 / ids.length) < 0.01);
   await page.keyboard.press("Space");
+  if (await page.locator("#listening-panel").isVisible()) {
+    assert.equal(await page.locator(".scene.active").getAttribute("id"), core[1].id);
+    await page.keyboard.press("Space");
+  }
   assert.equal(await page.locator(".scene.active").getAttribute("id"), core[2].id);
   await page.keyboard.press("Shift+Space");
   assert.equal(
@@ -185,7 +182,7 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
   );
   await page.keyboard.press("n");
   assert(await page.locator("#notes-dialog").isVisible());
-  await checkButtons();
+  assert(await page.locator("#notes-content > p").first().isVisible());
   await page.keyboard.press("Escape");
   assert(!(await page.locator("#notes-dialog").isVisible()));
   await page.keyboard.press("m");
@@ -195,7 +192,7 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
     const pages = core.filter((s) => s.chapterNumber === chapter);
     assert.deepEqual(await group.locator("[data-goto]").evaluateAll((links) => links.map((link) => link.dataset.goto)), pages.map((s) => s.id));
     if (chapter > 0) {
-      assert.equal(await group.locator("h3 en-text").textContent(), `0${chapter} · ${chapters[chapter][0]}`);
+      assert.equal(await group.locator("h3 en-text").textContent(), `${String(chapter).padStart(2, "0")} · ${chapters[chapter][0]}`);
       assert.equal(await group.locator("h3 ko-text").textContent(), chapters[chapter][1]);
     }
   }
@@ -206,56 +203,42 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
     ids.map((id) => ["A", `#${id}`]),
   );
   assert(await page.locator('#contents-dialog a[data-goto="sources"]').isVisible());
-  await checkButtons();
   const sourceLink = page.locator('#contents-dialog a[data-goto="sources"]');
-  await page.keyboard.press("c");
-  assert(await page.locator("#contents-dialog").isVisible());
   await sourceLink.click();
   assert.equal(await page.locator(".scene.active").getAttribute("id"), "sources");
   assert.equal(await sourceLink.getAttribute("aria-current"), "location");
   assert(await page.locator("#contents-dialog").isHidden());
-  await page.keyboard.press("a");
-  await page.keyboard.press("c");
-  assert.equal(await page.locator("dialog[open]").count(), 0);
-  assert.equal(await page.locator("#page-total").textContent(), "/ 18");
+  assert.equal(await page.locator("#page-total").textContent(), pageTotal);
   await page.keyboard.press("Home");
-  await page.route("https://www.youtube.com/embed/**", (r) =>
-    r.fulfill({
-      status: 200,
-      contentType: "text/html",
-      body: "<p>Isolated player transport test</p>",
-    }),
-  );
-  await page.route("https://www.youtube.com/iframe_api", (r) => r.abort());
   for (const scene of core) {
     assert.equal(await page.locator(".scene.active").getAttribute("id"), scene.id);
-    if (scene.chapterNumber) assert.equal(await currentChapter.getAttribute("data-chapter"), String(scene.chapterNumber));
-    if (scene.body.includes("data-track")) {
-      await page.keyboard.press("ArrowRight");
-      assert(await page.locator("#listening-panel").isVisible(), scene.id);
-      assert.equal(await page.locator(".scene.active").getAttribute("id"), scene.id);
-    }
+    const era = timeline.find(({ chapters }) => chapters.includes(scene.chapterNumber));
+    if (era) assert.equal(await currentEra.locator(".chapter-decade").textContent(), `${era.decade}s`);
+    else assert.equal(await currentEra.count(), 0);
+    assert.equal(await page.locator("#listening-panel").isVisible(), scene.theme === "recording", scene.id);
     await page.keyboard.press("ArrowRight");
   }
-  assert.equal(core.at(-1).id, "conclusion");
+  assert.equal(core.at(-1).id, "why-i-like-hip-hop");
   assert.equal(await page.locator(".scene.active").getAttribute("id"), "sources");
-  assert.equal(await currentChapter.count(), 0);
+  assert.equal(await currentEra.count(), 0);
   await page.keyboard.press("ArrowLeft");
-  assert.equal(await page.locator(".scene.active").getAttribute("id"), "conclusion");
+  assert.equal(await page.locator(".scene.active").getAttribute("id"), "why-i-like-hip-hop");
   await page.keyboard.press("m");
-  const migosScene = await page.locator('.scene [data-track="migos"]').first().evaluate((button) => button.closest(".scene").id);
-  await page.click(`.contents-list a[data-goto="${migosScene}"]`);
-  await page.click(`#${migosScene} [data-track="migos"]`);
+  await page.click('.contents-list a[data-goto="party-on-vinyl"]');
+  assert.equal(await page.locator("#party-on-vinyl [data-track]").count(), 0);
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await page.locator(".scene.active").getAttribute("id"), "rappers-delight");
   assert(await page.locator("#listening-panel").isVisible());
   assert.equal(
     await page.locator("iframe").count(),
     1,
-    "Selecting a track embeds YouTube directly",
+    "Entering the listening slide embeds YouTube directly",
   );
   assert(
-    (await page.locator("iframe").getAttribute("src")).includes("autoplay=0"),
+    (await page.locator("iframe").getAttribute("src")).includes("autoplay=1"),
   );
-  await checkButtons();
+  assert(await page.locator("#rappers-delight.active #listening-panel #lyrics-scroll").isVisible());
+  assert.equal(await page.locator("#listening-panel button:not(.lyric-line)").count(), 0);
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => !document.querySelector("iframe"));
   assert.equal(
@@ -264,8 +247,30 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
     "Media removed on close",
   );
   results.functional.push(
-    "Eight chapters, 18-scene navigation, Contents, notes, lazy embed and media cleanup",
+    `${chapterNumbers.length} chapters, navigation across ${ids.length} scenes, Contents, notes, lazy embed and media cleanup`,
   );
+
+  const linkSelector = 'a:is([href^="https://"], [href^="http://"])';
+  const linkScene = "beats-by-dre";
+  await page.evaluate((id) => { location.hash = id; }, linkScene);
+  await page.waitForFunction((id) => document.querySelector(".scene.active")?.id === id, linkScene);
+  const resource = page.locator(`.scene.active .scene-source ${linkSelector}:visible`).first();
+  const destination = await resource.evaluate((link) => link.href);
+  const requestUrl = new URL(destination);
+  requestUrl.hash = "";
+  await context.route((url) => url.href === requestUrl.href, (r) =>
+    r.fulfill({ contentType: "text/plain", body: "Linked resource" }),
+  );
+  const [linkedPage] = await Promise.all([
+    page.waitForEvent("popup"),
+    resource.click(),
+  ]);
+  await linkedPage.waitForURL((url) => url.href === destination);
+  assert.equal(await linkedPage.locator("body").textContent(), "Linked resource");
+  assert.equal(await page.locator(".scene.active").getAttribute("id"), linkScene);
+  assert(await page.locator("#listening-panel").isHidden());
+  await linkedPage.close();
+  results.functional.push("A slide resource opens separately and leaves the presentation on the same scene");
   await page.keyboard.press("r");
   assert(
     await page
@@ -322,7 +327,6 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
   await p.keyboard.press("l");
   const lab = p.locator("#lab-dialog");
   assert(await lab.isVisible());
-  assert.equal(await lab.locator("button, [role=button], input, select, [data-beat]:not(span), [data-beat][tabindex]").count(), 0);
   const beats = [["oldschool", 110], ["boombap", 90], ["gfunk", 92], ["trap", 140], ["emo", 80]];
   for (const [i, [beat, bpm]] of beats.entries()) {
     await p.keyboard.press(String(i + 1));
@@ -379,7 +383,7 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173";
   assert.equal(await page.locator(".scene.active").getAttribute("id"), "neighborhood-party");
   assert(
     await page
-      .locator("#neighborhood-party img")
+      .locator("#neighborhood-party img").first()
       .evaluate(async (el) => { await el.decode(); return el.naturalWidth > 0; }),
   );
   assert.equal(errors.length, 0, errors.join("\n"));
