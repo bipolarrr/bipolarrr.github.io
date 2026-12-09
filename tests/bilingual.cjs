@@ -41,6 +41,13 @@ const fs = require("node:fs");
         (id) => document.querySelector(".scene.active")?.id === id,
         id,
       );
+      if (id === "why-i-like-hip-hop") {
+        const closing = page.locator(".scene.active .scene-body");
+        assert.equal((await closing.textContent()).trim(), "Honesty");
+        assert(await closing.getByRole("heading", { name: "Honesty" }).isVisible());
+        report.push({ id, pairs: 0, untranslated: [], bad: [] });
+        continue;
+      }
       const result = await page
         .locator(".scene.active .scene-body")
         .evaluate((root) => {
@@ -68,8 +75,7 @@ const fs = require("node:fs");
               const primary = parseFloat(getComputedStyle(en).fontSize);
               if (ko.closest(".focus-exhibition")) {
                 const minimum = ko.closest(".focus-copy") ? 22
-                  : ko.closest(".ex-heading h2") ? 24
-                  : ko.closest(".listening-survey > div") ? 14 : 16;
+                  : ko.closest(".ex-heading h2") ? 24 : 16;
                 return size < minimum || ko.offsetTop < en.offsetTop + en.offsetHeight - 1;
               }
               const heading = !!ko.closest("h1,h2,.protest-type");
@@ -140,7 +146,7 @@ const fs = require("node:fs");
       JSON.stringify({
         scenes: report.length,
         translationPairs: report.reduce((n, r) => n + r.pairs, 0),
-        bodyKorean: "Focus pages: body >=22px, heading >=24px, captions/actions >=16px, chart row labels >=14px; Korean below English",
+      bodyKorean: "Focus pages: body >=22px, heading >=24px, captions/actions >=16px; Korean below English",
         dynamicCopy: "passed",
         englishNotes: "passed",
       }),

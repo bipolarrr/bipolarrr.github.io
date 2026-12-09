@@ -23,7 +23,7 @@ assert.deepEqual(scenes.filter(({ chapterNumber }) => chapterNumber === 8).map((
 const deckIds = [...scenes.map((s) => s.id), "sources"];
 const retainedScenes = [
   "intro", "neighborhood-party", "making-the-break", "four-elements",
-  "listeners", "wearing-the-music", "beats-by-dre", "bedroom-audience", "hurt-in-public",
+  "wearing-the-music", "beats-by-dre", "bedroom-audience", "hurt-in-public",
 ];
 for (const id of retainedScenes) assert(deckIds.includes(id), `Missing scene bookmark: ${id}`);
 assert.equal(deckIds[0], "intro", "The introduction starts the deck");

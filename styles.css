@@ -4350,36 +4350,39 @@ h2 ko-text,
 
 /* One idea per page: keep the exhibition palette and give its text and image room. */
 #main .focus-scene {
-  padding: 24px 4vw 12px;
+  padding: 20px 2.8vw 10px;
 }
 #main .focus-scene .scene-body {
   display: flex;
   justify-content: center;
 }
 #main .focus-exhibition {
-  gap: clamp(18px, 2.2svh, 28px);
+  gap: clamp(12px, 1.6svh, 20px);
 }
 #main .focus-exhibition .ex-heading h2 {
-  font-size: clamp(44px, 4.2vw, 64px);
+  font-size: clamp(56px, 5vw, 80px);
   line-height: 1.02;
   margin: 0;
 }
 #main .focus-exhibition .ex-heading h2 ko-text {
-  font-size: clamp(24px, 0.44em, 30px);
+  font-size: clamp(32px, 0.47em, 41px);
   margin-top: 9px;
 }
 #main .focus-exhibition .eyebrow {
   font-size: 16px;
-  margin: 0 0 10px;
+  line-height: 1.1;
+  margin: 0 0 8px;
 }
 #main .focus-exhibition .eyebrow ko-text {
   font-size: 16px;
+  line-height: inherit;
+  margin-top: 0;
 }
 #main .focus-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   align-items: center;
-  gap: clamp(28px, 4vw, 64px);
+  gap: clamp(24px, 2.7vw, 48px);
 }
 #main .focus-layout > * { min-width: 0; }
 #main .focus-text-only {
@@ -4394,8 +4397,8 @@ h2 ko-text,
 }
 #main .focus-copy p,
 #main .focus-copy .ex-caption {
-  font-size: clamp(28px, 2.25vw, 36px);
-  line-height: 1.35;
+  font-size: clamp(39px, 2.9vw, 48px);
+  line-height: 1.22;
   margin: 0;
 }
 #main .focus-copy h3 {
@@ -4404,27 +4407,27 @@ h2 ko-text,
   margin: 0 0 14px;
 }
 #main .focus-copy ko-text {
-  font-size: clamp(22px, 0.78em, 28px);
-  line-height: 1.4;
+  font-size: clamp(31px, 0.8em, 38px);
+  line-height: 1.28;
   margin-top: 10px;
 }
 #main .focus-copy .annotation {
-  padding-top: 16px;
+  padding-top: 10px;
 }
 #main .focus-media {
-  --photo-height: min(40svh, 460px);
+  --photo-height: min(36svh, 410px);
 }
 #main .focus-media .ex-photo img {
   max-height: var(--photo-height);
 }
 #main .focus-media .ex-photo figcaption {
-  font-size: 17px;
+  font-size: 22px;
   line-height: 1.35;
   padding-top: 12px;
   min-height: 0;
 }
 #main .focus-media .ex-photo figcaption ko-text {
-  font-size: 16px;
+  font-size: 20px;
   line-height: 1.35;
   margin-top: 5px;
 }
@@ -4449,9 +4452,9 @@ h2 ko-text,
   padding: 8px 0;
   gap: 16px;
 }
-#main .focus-copy .track b { font-size: 26px; line-height: 1.15; }
-#main .focus-copy .track ko-text { font-size: 22px; line-height: 1.3; margin-top: 5px; }
-#main .focus-copy .track small { font-size: 17px; line-height: 1.35; }
+#main .focus-copy .track b { font-size: 32px; line-height: 1.15; }
+#main .focus-copy .track ko-text { font-size: 27px; line-height: 1.25; margin-top: 5px; }
+#main .focus-copy .track small { font-size: 19px; line-height: 1.35; }
 #main .focus-copy .track-why { display: none; }
 #main .focus-scene .scene-source,
 #main .focus-scene .scene-source a {
@@ -4491,14 +4494,14 @@ h2 ko-text,
 #main .focus-visual .map-cities ko-text { font-size: 20px; line-height: 1.2; margin-top: 4px; }
 #main .focus-visual .map-cities .city-label::before { position: absolute; top: -5px; left: calc(50% - 3.5px); }
 @media (min-width: 1000px) and (max-height: 800px) {
-  #main .focus-scene { padding-top: 14px; padding-bottom: 8px; }
-  #main .focus-exhibition { gap: 12px; }
+  #main .focus-scene { padding-top: 10px; padding-bottom: 6px; }
+  #main .focus-exhibition { gap: 10px; }
   #main .focus-exhibition .eyebrow { margin-bottom: 4px; }
-  #main .focus-exhibition .ex-heading h2 { font-size: 44px; }
-  #main .focus-exhibition .ex-heading h2 ko-text { font-size: 24px; margin-top: 6px; }
-  #main .focus-copy { gap: 18px; }
-  #main .focus-copy p { font-size: 28px; }
+  #main .focus-exhibition .ex-heading h2 { font-size: 56px; }
+  #main .focus-exhibition .ex-heading h2 ko-text { font-size: 32px; margin-top: 6px; }
+  #main .focus-copy { gap: 12px; }
   #main .focus-copy h3 { font-size: 32px; }
+  #main .focus-copy .track { padding-block: 4px; }
   #main .focus-media { --photo-height: 32svh; }
   #main .focus-exhibition .ex-actions { padding-top: 4px; }
   #main .focus-exhibition .ex-actions button { padding-block: 0; }
@@ -4508,10 +4511,10 @@ h2 ko-text,
 @media (max-width: 999px) {
   #main .focus-scene { padding: 28px 23px 20px; }
   #main .focus-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  #main .focus-copy p { font-size: 27px; }
-  #main .focus-copy ko-text { font-size: 22px; }
-  #main .focus-exhibition .ex-heading h2 { font-size: 42px; }
-  #main .focus-exhibition .ex-heading h2 ko-text { font-size: 24px; }
+  #main .focus-copy p { font-size: clamp(35px, 4.6vw, 39px); }
+  #main .focus-copy ko-text { font-size: clamp(28px, 3.7vw, 31px); }
+  #main .focus-exhibition .ex-heading h2 { font-size: clamp(47px, 6vw, 55px); }
+  #main .focus-exhibition .ex-heading h2 ko-text { font-size: 30px; }
   #main .focus-media { --photo-height: min(46svh, 440px); }
   #main .focus-scene .scene-source ko-text { display: block; margin-left: 0; }
   #main .focus-visual > .focus-copy:has(> .annotation + .annotation) { grid-template-columns: minmax(0, 1fr); }
@@ -4621,19 +4624,12 @@ h2 ko-text,
 #main .recording-example .ex-photo figcaption { text-align: center; padding-top: 4px; }
 #main .recording-example .track { margin: 8px 0 0; width: 100%; }
 #main .recording-example .track-why { display: none; }
-#main .comparison-cue { font-size: clamp(26px, 2.2vw, 34px); line-height: 1.25; }
-#main .comparison-cue ko-text { font-size: 22px; margin-top: 5px; }
+#main .comparison-cue { font-size: clamp(35px, 2.9vw, 46px); line-height: 1.2; }
+#main .comparison-cue ko-text { font-size: clamp(28px, 2.35vw, 37px); line-height: 1.24; margin-top: 6px; }
 @media (max-width: 600px) {
   #main .compare-recordings { grid-template-columns: 1fr; gap: 20px; }
   #main .recording-example .ex-photo img { height: 175px; }
 }
-#main .listening-survey { margin: 0; width: 100%; }
-.listening-survey figcaption { font-weight: 650; margin-bottom: 1.25rem; }
-.listening-survey > div { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: .3rem 1rem; margin-bottom: 1rem; }
-.listening-survey strong { font: 700 clamp(2.5rem, 5vw, 5rem)/1 "Barlow Condensed", sans-serif; }
-.listening-survey meter { grid-column: 1 / -1; width: 100%; height: 18px; }
-.listening-survey meter::-webkit-meter-bar { background: #e2dfd8; border: 0; border-radius: 0; }
-.listening-survey meter::-webkit-meter-optimum-value { background: #bc3424; }
 
 #listening-panel.embed-unavailable #official-track {
   display: block;
@@ -4644,10 +4640,14 @@ h2 ko-text,
   text-decoration: underline;
 }
 
-#main .recording-example .track b { font-size: 22px; }
-#main .recording-example .track ko-text { font-size: 18px; line-height: 1.3; margin-top: 4px; }
+#main .recording-example .track b { font-size: 25px; }
+#main .recording-example .track ko-text { font-size: 20px; line-height: 1.3; margin-top: 4px; }
+#sources .heading h2 { font-size: clamp(39px, 4.4vw, 68px); }
+#sources .bibliography a { font-size: 1.1875rem; }
+#sources :is(.bibliography p, .credit-item figcaption) { font-size: 1.0625rem; }
+#sources .credit-item small { font-size: .875rem; }
 #main .reference-drawer { border-top: 1px solid currentColor; padding: 1rem 0; }
-#main .reference-drawer summary { cursor: pointer; font-size: clamp(19px, 2vw, 28px); }
+#main .reference-drawer summary { cursor: pointer; font-size: clamp(21px, 2.2vw, 31px); }
 #main .reference-drawer summary bi-text { display: inline-block; vertical-align: top; }
 #main .reference-drawer[open] summary { margin-bottom: 1.2rem; }
 
@@ -4658,9 +4658,9 @@ h2 ko-text,
 #main .wide-evidence {min-width:0;}
 .evidence-photos,.wide-evidence .history-sequence {display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:clamp(10px,1.6vw,28px);}
 #main .evidence-photos .ex-photo {margin:0;justify-content:flex-end;}
-#main .evidence-photos .ex-photo img {max-height:26vh;}
-#main .evidence-photos figcaption {font-size:20px;line-height:1.2;border-top:1px solid #9aa28d;margin-top:8px;padding-top:8px;}
-#main .evidence-photos figcaption ko-text,.history-sequence ko-text {font-size:16px;margin-top:4px;}
+#main .evidence-photos .ex-photo img {max-height:21svh;}
+#main .evidence-photos figcaption {font-size:25px;line-height:1.16;border-top:1px solid #9aa28d;margin-top:6px;padding-top:6px;}
+#main .evidence-photos figcaption ko-text,.history-sequence ko-text {font-size:21px;margin-top:4px;}
 #main .campaign-photos .ex-photo {
   display: grid;
   grid-template-rows: min(28svh, 320px) auto;
@@ -4673,52 +4673,45 @@ h2 ko-text,
   align-self: start;
   justify-self: stretch;
   line-height: 1.17;
-  padding: 8px 10px 0;
+  padding: 5px 5px 0;
 }
 #main .campaign-photos figcaption > bi-text {font-size: clamp(22px, 2.1vw, 32px); font-weight: 700;}
-#main .campaign-photos figcaption p {line-height: 1.22; margin: 5px 0;}
-#main .campaign-photos figcaption small {display: block; color: #526443;}
+#main .campaign-photos figcaption p {line-height: 1.18; margin: 4px 0;}
+#main .campaign-photos figcaption small {display: block; color: #526443; font-size: 16px; line-height: 1.18;}
+#main .campaign-photos figcaption small ko-text {font-size: 16px;}
 @media (min-width: 851px) and (max-height: 950px) {
-  #main .campaign-photos .ex-photo {grid-template-rows: clamp(150px, calc(50svh - 210px), 275px) auto;}
+  #main .campaign-photos .ex-photo {grid-template-rows: clamp(89px, calc(40svh - 202px), 195px) auto;}
 }
 @media (max-width: 600px) {
   #main .campaign-photos.evidence-photos {grid-template-columns: 1fr; gap: 20px;}
 }
 #main .comparison-cue {margin:0;max-width:58em;}
-#main .personal-closing {width: min(100%, 980px); gap: clamp(24px, 5svh, 56px);}
-#main .personal-closing .ex-heading h2 {font-size: clamp(30px, 4vw, 52px);}
 #why-i-like-hip-hop .scene-source {display: none;}
-.closing-keywords {
-  display: grid;
-  gap: clamp(16px, 3svh, 36px);
-  list-style: none;
+#main .personal-closing h2 {
+  font: 800 clamp(64px, min(19vw, 24svh), 240px)/.95 "Barlow Condensed", sans-serif;
   margin: 0;
-  padding: 0;
+  text-align: center;
 }
-.closing-keywords en-text {
-  font: 800 clamp(64px, min(13vw, 16svh), 180px)/.86 "Barlow Condensed", sans-serif;
-  text-transform: uppercase;
-}
-.closing-keywords ko-text {
-  font-size: clamp(20px, 2vw, 28px);
-  margin: 8px 0 0;
-}
-.closing-keywords li:last-child {color: var(--red);}
 .history-sequence {display:grid;gap:12px;list-style:none;padding:0;margin:0;}
-.history-sequence li {border-left:5px solid #72875f;background:#e5e9de;padding:12px 20px;}
+.history-sequence li {border-left:5px solid #72875f;background:#e5e9de;padding:10px 15px;}
 .history-sequence li strong,.history-sequence li span {display:block;}
-.history-sequence strong {font:700 clamp(22px,2.1vw,34px)/1.05 Barlow,sans-serif;}
-.history-sequence li span {font-size:clamp(18px,1.5vw,24px);margin-top:8px;}
+.history-sequence strong {font:700 clamp(27px,2.5vw,42px)/1.05 Barlow,sans-serif;}
+.history-sequence li span {font-size:clamp(23px,1.8vw,30px);line-height:1.22;margin-top:6px;}
 #main .focus-exhibition .record-link {display:inline-block;margin-top:12px;}
 #main .focus-exhibition .record-link ko-text {font-size:16px;}
 @media(min-width:851px) {
-  #faith-on-radio .focus-media,#bedroom-audience .focus-media,#selling-the-west .focus-media,#behind-the-camera .focus-media {order:2;}
+  #faith-on-radio .focus-media,#selling-the-west .focus-media,#behind-the-camera .focus-media {order:2;}
+}
+@media (min-width: 1000px) {
+  #main #bedroom-audience .focus-layout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  #bedroom-audience .focus-media { order: 2; }
+  #main #rappers-for-trump .comparison-cue { max-width: none; }
 }
 @media(max-width:850px) {
   #main .evidence-photos,.wide-evidence .history-sequence {grid-template-columns:repeat(2,minmax(0,1fr));}
+  #main .focus-exhibition .eyebrow {padding-right:0;}
   .era-stamp {position:static;display:block;margin-bottom:8px;}
 }
-#main #age-survey .listening-survey strong {font-size:clamp(30px,3.5vw,50px);}
 #main .focus-exhibition .atlas-key {grid-template-columns:1fr;}
 #main .focus-exhibition .atlas-key li {display:block;position:relative;padding-left:30px;}
 #main .focus-exhibition .atlas-key li::before {position:absolute;left:0;}
@@ -4733,6 +4726,14 @@ html[data-display-language="ko"] ko-text {margin-top:0;}
 #party-on-vinyl .history-sequence {gap:6px;}
 #party-on-vinyl .history-sequence li {padding-block:6px;}
 #party-on-vinyl .history-sequence li span {margin-top:4px;}
+@media (min-width: 1000px) and (max-height: 800px) {
+  #party-on-vinyl .break-groove {height: 6svh;}
+  #main .evidence-photos:not(.campaign-photos) .ex-photo img {max-height: 17svh;}
+  #main #hurt-in-public .recording-example img {height: 17svh;}
+  #main :is(#wearing-the-music, #atlanta-streams) .focus-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}
 #distribution .history-sequence li {background:#29382d;color:#faf8ef;border-color:#9ba983;}
 #distribution .history-sequence li ko-text {color:#d6dfce;}
 .music-cue {color:#5e7056;font-size:.9em;}
@@ -4763,13 +4764,15 @@ html[data-display-language="ko"] ko-text {margin-top:0;}
   grid-column: 1 / -1;
   margin: 0;
 }
-.listening-panel .listening-heading h2 { font-size: clamp(34px, 4vw, 62px); }
+#main :is(.listening-heading, .recording-intro) h2 {
+  font-size: clamp(43px, 4.8vw, 74px);
+}
 .listening-panel .lyrics-scroll {
   height: clamp(140px, 29svh, 315px);
   border-color: var(--line);
 }
 .listening-panel #lyrics-lines { padding: 0; }
-.listening-panel .lyric-line { color: var(--ink); }
+.listening-panel .lyric-line { color: var(--ink); font-size: clamp(28px, 2.55vw, 40px); }
 .listening-panel .lyric-line ko-text { color: var(--muted); }
 .listening-panel .lyric-line:is(:hover, :focus-visible, [aria-current="true"]) {
   color: var(--ink); background: #e1e6d9;
@@ -4794,12 +4797,16 @@ html[data-display-language="ko"] ko-text {margin-top:0;}
 }
 @media (max-width: 760px) {
   .scene .listening-panel { gap: 6px; }
-  .listening-panel .lyric-line { padding: 6px 4px; font-size: 22px; }
-  .listening-panel .lyric-line ko-text { margin-top: 3px; font-size: 19px; }
+  .listening-panel .lyric-line { padding: 6px 4px; }
+  .listening-panel .lyric-line ko-text { margin-top: 3px; font-size: 24px; }
 }
 
 .scene > .listening-panel {
   width: 100%;
   margin-block: 24px;
   scroll-margin-top: var(--header);
+}
+@media (min-width: 1000px) {
+  #hurt-in-public > .listening-panel { margin-block: 12px; }
+  #hurt-in-public .listening-video { max-width: min(100%, 65svh); }
 }
